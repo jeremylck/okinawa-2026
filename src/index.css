@@ -1,23 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #f8fafc;
+  --bg-canvas: #f5f6f3;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --border-hairline: #e2e8f0;
-  --ink-primary: #0f172a;
-  --ink-muted: #475569;
-  --phase1-blue: #0284c7;
-  --phase1-soft: #f0f9ff;
-  --phase2-orange: #ea580c;
-  --phase2-soft: #fff7ed;
-  --gold-ring: #d97706;
-  --gold-soft: #fef3c7;
-  --cat-sight: #0891b2;
-  --cat-shop: #7c3aed;
-  --cat-matcha: #15803d;
-  --cat-food: #dc2626;
-  --cat-transit: #334155;
+  --bg-subtle: #eceee9;
+  --border-hairline: #dcdfd9;
+  --border-strong: #c5cac1;
+  --ink-primary: #0f1e28;
+  --ink-secondary: #2e3e49;
+  --ink-muted: #4a5a66;
+  --phase1-kerama: #0e5a7a;
+  --phase1-soft: #ebf4f7;
+  --phase2-shuri: #b84426;
+  --phase2-soft: #faf0ec;
+  --accent-brass: #8a5e10;
+  --accent-brass-ring: #c59638;
+  --accent-brass-soft: #f8f4ea;
+  --cat-sight: #0d646e;
+  --cat-shop: #564587;
+  --cat-matcha: #265c42;
+  --cat-food: #a83232;
+  --cat-transit: #3b4d59;
 }
 
 @layer base {
@@ -27,9 +30,9 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: var(--bg-page);
+    background-color: var(--bg-canvas);
     color: var(--ink-primary);
-    font-family: "Work Sans", system-ui, -apple-system, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
     font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
@@ -37,9 +40,8 @@
 
   h1,
   h2,
-  h3,
   .font-display {
-    font-family: "Outfit", system-ui, -apple-system, sans-serif;
+    font-family: "Shippori Mincho", Georgia, serif;
     letter-spacing: -0.02em;
   }
 }
@@ -54,14 +56,80 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--phase1-blue);
+  outline: 2px solid var(--phase1-kerama);
   outline-offset: 2px;
 }
 
-/* Custom Leaflet overrides for crisp workspace markers & popups */
+/* Slim architectural scrollbar */
+.editorial-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c5cac1 transparent;
+}
+
+.editorial-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background-color: #c5cac1;
+  border-radius: 9999px;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #9aa5ad;
+}
+
+/* Subtle tab panel entrance */
+@keyframes tabPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-panel-enter {
+  animation: tabPanelEnter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Custom Leaflet overrides for cohesive cartographic workspace */
 .leaflet-container {
-  font-family: "Work Sans", system-ui, -apple-system, sans-serif;
-  background-color: #e2e8f0;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  background-color: #dde3e0;
+}
+
+.leaflet-bar {
+  border: 1px solid #dcdfd9 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(15, 30, 40, 0.08) !important;
+  overflow: hidden;
+}
+
+.leaflet-control-zoom a {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #0f1e28 !important;
+  border-bottom: 1px solid #dcdfd9 !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  font-size: 15px !important;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.leaflet-control-zoom a:last-child {
+  border-bottom: none !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #f5f6f3 !important;
+  color: #0f1e28 !important;
 }
 
 .ok-div-icon {
@@ -77,24 +145,34 @@ textarea:focus-visible {
 
 .leaflet-popup-content-wrapper {
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 10px 25px -5px rgb(15 23 42 / 0.14);
+  border: 1px solid #dcdfd9;
+  background-color: #ffffff;
+  box-shadow: 0 14px 32px -8px rgb(15 30 40 / 0.18);
   padding: 0;
 }
 
 .leaflet-popup-content {
   margin: 0;
-  min-width: 240px;
-  max-width: 290px;
+  min-width: 248px;
+  max-width: 296px;
   font-size: 13px;
-  line-height: 1.45;
-  color: #0f172a;
+  line-height: 1.5;
+  color: #0f1e28;
+}
+
+.leaflet-popup-tip {
+  background-color: #ffffff;
+  box-shadow: 0 4px 12px rgb(15 30 40 / 0.12);
 }
 
 .leaflet-popup-close-button {
-  top: 8px !important;
-  right: 8px !important;
-  color: #475569 !important;
+  top: 10px !important;
+  right: 10px !important;
+  color: #4a5a66 !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #0f1e28 !important;
 }
 
 /* Smooth transitions on named properties only */
@@ -114,5 +192,9 @@ textarea:focus-visible {
   .transition-surface,
   .transition-panel {
     transition-duration: 0ms;
+  }
+
+  .tab-panel-enter {
+    animation: none;
   }
 }

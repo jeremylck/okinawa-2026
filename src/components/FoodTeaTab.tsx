@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle, Clock, Copy, Leaf, MapPin, NavigationArrow, Sparkle } from '@phosphor-icons/react';
+import { CheckCircle, Clock, Copy, Leaf, MapPin, NavigationArrow } from '@phosphor-icons/react';
 import { HOTELS } from '../data/hotels';
 import { POIS } from '../data/pois';
 import type { ActiveRoute, Area, POI } from '../data/types';
@@ -45,7 +45,7 @@ export function FoodTeaTab({
     onShowRoute(
       {
         kind: 'poi-focus',
-        title: `${baseHotel.id} -> ${poi.name}`,
+        title: `${baseHotel.id} → ${poi.name}`,
         subtitle: `${poi.area} · Est. ${formatDuration(mins)} from ${baseHotel.name}`,
         originCoords: baseHotel.coords,
         originLabel: baseHotel.name,
@@ -74,20 +74,22 @@ export function FoodTeaTab({
   };
 
   return (
-    <div className="space-y-3.5">
-      {/* Sub-tabs: Matcha Trail (8) | Okinawa Food (14) */}
+    <div className="space-y-4">
+      {/* Primary Sub-tabs: Matcha Trail (8) | Okinawa Food (14) */}
       <div
         role="tablist"
         aria-label="Food and tea categories"
-        className="grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1"
+        className="grid grid-cols-2 rounded-lg border border-[#DCDFD9] bg-[#ECEEE9] p-1"
       >
         <button
           type="button"
           role="tab"
           aria-selected={subTab === 'matcha'}
           onClick={() => setSubTab('matcha')}
-          className={`rounded-lg py-1.5 text-[14px] font-semibold transition-surface cursor-pointer ${
-            subTab === 'matcha' ? 'bg-white text-[#15803D] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`rounded-md py-1.5 text-[14px] font-semibold transition-surface cursor-pointer ${
+            subTab === 'matcha'
+              ? 'bg-white text-[#265C42] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+              : 'text-[#4A5A66] hover:text-[#0F1E28]'
           }`}
         >
           Matcha Trail (8)
@@ -97,85 +99,100 @@ export function FoodTeaTab({
           role="tab"
           aria-selected={subTab === 'food'}
           onClick={() => setSubTab('food')}
-          className={`rounded-lg py-1.5 text-[14px] font-semibold transition-surface cursor-pointer ${
-            subTab === 'food' ? 'bg-white text-[#DC2626] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          className={`rounded-md py-1.5 text-[14px] font-semibold transition-surface cursor-pointer ${
+            subTab === 'food'
+              ? 'bg-white text-[#A83232] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+              : 'text-[#4A5A66] hover:text-[#0F1E28]'
           }`}
         >
           Okinawa Food (14)
         </button>
       </div>
 
-      {/* Area filter */}
+      {/* Secondary Area filter: clean underline bar */}
       <div
         role="group"
         aria-label="Area filter"
-        className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1"
+        className="grid grid-cols-4 border-b border-[#DCDFD9]"
       >
-        {(['All', 'North', 'Central', 'Naha'] as const).map((area) => (
-          <button
-            key={area}
-            type="button"
-            onClick={() => setAreaFilter(area)}
-            aria-pressed={areaFilter === area}
-            className={`flex-1 rounded-md py-1 text-[13px] font-medium transition-surface cursor-pointer ${
-              areaFilter === area
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
-          >
-            {area}
-          </button>
-        ))}
+        {(['All', 'North', 'Central', 'Naha'] as const).map((area) => {
+          const active = areaFilter === area;
+          return (
+            <button
+              key={area}
+              type="button"
+              onClick={() => setAreaFilter(area)}
+              aria-pressed={active}
+              className={`border-b-2 py-2 text-[13px] transition-surface cursor-pointer ${
+                active
+                  ? 'border-[#0F1E28] font-semibold text-[#0F1E28]'
+                  : 'border-transparent font-medium text-[#4A5A66] hover:text-[#0F1E28]'
+              }`}
+            >
+              {area}
+            </button>
+          );
+        })}
       </div>
 
       {subTab === 'matcha' && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-[13px] text-slate-800">
-          <div className="flex items-start gap-2">
-            <Leaf size={17} weight="fill" className="mt-0.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+        <div className="rounded-lg border border-[#DCDFD9] border-l-[3px] border-l-[#265C42] bg-white px-3.5 py-3 text-[13px] text-[#2E3E49]">
+          <div className="flex items-start gap-2.5">
+            <Leaf size={16} weight="fill" className="mt-0.5 shrink-0 text-[#265C42]" aria-hidden="true" />
             <div>
-              <strong className="font-semibold text-slate-900">Ceremonial Tea Tip:</strong> Kyoto
+              <strong className="font-semibold text-[#0F1E28]">Ceremonial Tea Tip:</strong> Kyoto
               flagships (Ippodo / Marukyu) do not have standalone Okinawa shops. Stock up on tins
-              at <strong>LUPICIA</strong>, <strong>NIPPONCHA WORKS</strong>, and{' '}
-              <strong>RYUBO B1F</strong>, and try Okinawa&apos;s signature{' '}
-              <strong>Kokuto (Black Sugar) Matcha Lattes</strong>.
+              at <strong className="font-medium text-[#0F1E28]">LUPICIA</strong>,{' '}
+              <strong className="font-medium text-[#0F1E28]">NIPPONCHA WORKS</strong>, and{' '}
+              <strong className="font-medium text-[#0F1E28]">RYUBO B1F</strong>, and try Okinawa&apos;s
+              signature <strong className="font-medium text-[#0F1E28]">Kokuto (Black Sugar) Matcha Lattes</strong>.
             </div>
           </div>
         </div>
       )}
 
-      {/* Cards list */}
-      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+      {/* Curated Index Ledger */}
+      <div className="divide-y divide-[#DCDFD9] rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
         {items.map((poi) => {
           const baseHotel = getActiveBaseForPoi(poi);
           const mins = estimateDriveMinutes(baseHotel.coords, poi.coords);
           const isVisited = visitedIds.includes(poi.id);
+          const catColor = getCategoryColor(poi.category);
 
           return (
             <div key={poi.id} className="p-3.5 space-y-2">
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start justify-between gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleSelectPoi(poi)}
                   className="flex-1 text-left cursor-pointer group"
                 >
-                  <div className="flex items-center gap-1.5 text-[13px] text-slate-600">
-                    <span className="font-semibold" style={{ color: getCategoryColor(poi.category) }}>
+                  <div className="flex items-center gap-1.5 text-[13px] text-[#4A5A66]">
+                    <span className="font-semibold" style={{ color: catColor }}>
                       {poi.area}
                     </span>
                     {poi.badge && (
                       <>
-                        <span>·</span>
-                        <span className="font-medium text-slate-900 inline-flex items-center gap-1">
+                        <span className="text-[#C5CAC1]" aria-hidden="true">·</span>
+                        <span
+                          className={`inline-flex items-center gap-1 font-medium ${
+                            poi.badge === 'Must-Visit' ? 'text-[#8A5E10]' : 'text-[#2E3E49]'
+                          }`}
+                        >
                           {poi.badge === 'Must-Visit' && (
-                            <Sparkle size={12} weight="fill" className="text-amber-600" aria-hidden="true" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#C59638]" aria-hidden="true" />
                           )}
-                          {poi.badge}
+                          <span>{poi.badge}</span>
                         </span>
                       </>
                     )}
                   </div>
-                  <div className="mt-0.5 text-[14px] font-semibold text-slate-900 group-hover:text-[#0284C7] transition-surface">
-                    {poi.indexNumber ? `${poi.indexNumber}. ` : ''}
+                  <div className="mt-0.5 text-[14px] font-semibold text-[#0F1E28] group-hover:text-[#0E5A7A] transition-surface">
+                    {poi.indexNumber ? (
+                      <span className="font-display mr-1.5 tabular-nums text-[#4A5A66]">
+                        {String(poi.indexNumber).padStart(2, '0')}
+                      </span>
+                    ) : null}
                     {poi.name}
                   </div>
                 </button>
@@ -185,22 +202,22 @@ export function FoodTeaTab({
                   onClick={() => onToggleVisited(poi.id)}
                   aria-pressed={isVisited}
                   aria-label={`Mark ${poi.name} as visited`}
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
+                  className={`inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
                     isVisited
-                      ? 'bg-emerald-700 text-white'
-                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      ? 'bg-[#265C42] text-white'
+                      : 'border border-[#DCDFD9] bg-white text-[#2E3E49] hover:border-[#C5CAC1] hover:bg-[#F5F6F3]'
                   }`}
                 >
                   <CheckCircle size={14} weight={isVisited ? 'fill' : 'regular'} aria-hidden="true" />
-                  <span>{isVisited ? 'Visited' : 'Check'}</span>
+                  <span>{isVisited ? 'Visited' : 'Mark'}</span>
                 </button>
               </div>
 
-              <p className="text-[13px] text-slate-700">{poi.description}</p>
+              <p className="text-[13px] text-[#2E3E49]">{poi.description}</p>
 
               {poi.hours && (
-                <div className="flex items-center gap-1.5 text-[13px] text-slate-600">
-                  <Clock size={14} className="shrink-0 text-slate-500" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 text-[13px] text-[#4A5A66]">
+                  <Clock size={14} className="shrink-0 text-[#4A5A66]" aria-hidden="true" />
                   <span>{poi.hours}</span>
                 </div>
               )}
@@ -209,9 +226,9 @@ export function FoodTeaTab({
                 <button
                   type="button"
                   onClick={() => handleSelectPoi(poi)}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[13px] font-medium text-slate-800 hover:bg-slate-100 transition-surface cursor-pointer tabular-nums"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#DCDFD9] bg-[#F5F6F3] px-2.5 py-1 text-[13px] font-medium text-[#0F1E28] hover:border-[#C5CAC1] hover:bg-[#ECEEE9] transition-surface cursor-pointer tabular-nums"
                 >
-                  <NavigationArrow size={13} style={{ color: getCategoryColor(poi.category) }} aria-hidden="true" />
+                  <NavigationArrow size={13} style={{ color: catColor }} aria-hidden="true" />
                   <span>
                     {formatDuration(mins)} from {baseHotel.id}
                   </span>
@@ -220,7 +237,7 @@ export function FoodTeaTab({
                 <button
                   type="button"
                   onClick={() => handleCopyJapanese(poi.japaneseName)}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[13px] text-slate-700 hover:bg-slate-50 transition-surface cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#DCDFD9] bg-white px-2.5 py-1 text-[13px] font-medium text-[#2E3E49] hover:border-[#C5CAC1] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
                 >
                   <Copy size={13} aria-hidden="true" />
                   <span>Copy JP</span>
@@ -230,7 +247,7 @@ export function FoodTeaTab({
                   href={buildGoogleMapsUrl(poi.coords, poi.japaneseName)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[13px] text-[#0284C7] hover:bg-slate-50 transition-surface"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#DCDFD9] bg-white px-2.5 py-1 text-[13px] font-medium text-[#0E5A7A] hover:border-[#C5CAC1] hover:bg-[#F5F6F3] transition-surface"
                 >
                   <MapPin size={13} aria-hidden="true" />
                   <span>Maps</span>

@@ -97,15 +97,15 @@ export function buildGoogleMapsUrl(coords: [number, number], query: string): str
 export function getCategoryColor(cat: POICategory): string {
   switch (cat) {
     case 'sight':
-      return '#0891B2';
+      return '#0D646E';
     case 'shop':
-      return '#7C3AED';
+      return '#564587';
     case 'matcha':
-      return '#15803D';
+      return '#265C42';
     case 'food':
-      return '#DC2626';
+      return '#A83232';
     case 'transit':
-      return '#334155';
+      return '#3B4D59';
   }
 }
 

@@ -1,4 +1,4 @@
-import { AirplaneTilt, Compass, ListBullets, MapTrifold } from '@phosphor-icons/react';
+import { AirplaneTilt, ListBullets, MapTrifold } from '@phosphor-icons/react';
 import type { Currency } from '../data/types';
 
 interface HeaderProps {
@@ -7,6 +7,9 @@ interface HeaderProps {
   mobileView: 'list' | 'map';
   onMobileViewChange: (view: 'list' | 'map') => void;
   onJumpToFlights: () => void;
+  selectedPhase1Id?: string;
+  selectedPhase2Id?: string;
+  onJumpToMatrix?: () => void;
 }
 
 export function Header({
@@ -15,41 +18,67 @@ export function Header({
   mobileView,
   onMobileViewChange,
   onJumpToFlights,
+  selectedPhase1Id,
+  selectedPhase2Id,
+  onJumpToMatrix,
 }: HeaderProps) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-2.5 sm:px-4">
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <Compass size={20} weight="bold" className="shrink-0 text-[#0284C7]" aria-hidden="true" />
-          <h1 className="font-display text-[17px] sm:text-[20px] font-bold tracking-tight text-slate-900 whitespace-nowrap">
-            Okinawa 2026
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#DCDFD9] bg-white px-3 sm:px-5">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <h1 className="font-display text-[22px] font-semibold tracking-tight text-[#0F1E28] whitespace-nowrap leading-none">
+            Okinawa
           </h1>
+          <span className="hidden sm:inline-block h-4 w-px bg-[#DCDFD9]" aria-hidden="true" />
+          <span className="hidden sm:inline text-[13px] font-medium text-[#4A5A66] tabular-nums whitespace-nowrap">
+            Dec 10–21, 2026
+          </span>
         </div>
+
         <button
           type="button"
           onClick={onJumpToFlights}
-          className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-surface cursor-pointer tabular-nums"
+          className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[#DCDFD9] bg-[#FAFBF9] px-2.5 py-1 text-[13px] font-medium text-[#2E3E49] hover:border-[#C5CAC1] hover:bg-[#F5F6F3] hover:text-[#0F1E28] transition-surface cursor-pointer tabular-nums whitespace-nowrap"
           title="Jump to Scoot flight timeline"
         >
-          <AirplaneTilt size={15} weight="bold" className="text-[#0284C7]" aria-hidden="true" />
-          <span>TR834 Dec 10 (01:50) · TR835 Dec 21 (09:15)</span>
+          <AirplaneTilt size={14} weight="bold" className="text-[#0E5A7A] shrink-0" aria-hidden="true" />
+          <span>TR834 · Dec 10 01:50 → TR835 · Dec 21 09:15</span>
         </button>
       </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
+        {selectedPhase1Id && selectedPhase2Id && onJumpToMatrix && (
+          <button
+            type="button"
+            onClick={onJumpToMatrix}
+            className="hidden xl:inline-flex items-center gap-2 rounded-md border border-[#DCDFD9] bg-white px-2.5 py-1 text-[13px] font-medium text-[#2E3E49] hover:border-[#C5CAC1] hover:bg-[#F5F6F3] transition-surface cursor-pointer tabular-nums"
+            title="Open cost & base hotel simulator"
+          >
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-[#0E5A7A]" aria-hidden="true" />
+              <span className="text-[#0F1E28] font-semibold">{selectedPhase1Id}</span>
+            </span>
+            <span className="text-[#C5CAC1]" aria-hidden="true">/</span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-[#B84426]" aria-hidden="true" />
+              <span className="text-[#0F1E28] font-semibold">{selectedPhase2Id}</span>
+            </span>
+          </button>
+        )}
+
         <div
           role="group"
           aria-label="Currency toggle"
-          className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+          className="inline-flex rounded-lg border border-[#DCDFD9] bg-[#ECEEE9] p-0.5"
         >
           <button
             type="button"
             onClick={() => onCurrencyChange('SGD')}
             aria-pressed={currency === 'SGD'}
-            className={`rounded-md px-2 sm:px-2.5 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
+            className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
               currency === 'SGD'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                : 'text-[#4A5A66] hover:text-[#0F1E28]'
             }`}
           >
             SGD $
@@ -58,10 +87,10 @@ export function Header({
             type="button"
             onClick={() => onCurrencyChange('JPY')}
             aria-pressed={currency === 'JPY'}
-            className={`rounded-md px-2 sm:px-2.5 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
+            className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
               currency === 'JPY'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                : 'text-[#4A5A66] hover:text-[#0F1E28]'
             }`}
           >
             JPY ¥
@@ -71,7 +100,7 @@ export function Header({
         <div
           role="group"
           aria-label="Mobile view switch"
-          className="inline-flex lg:hidden rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+          className="inline-flex lg:hidden rounded-lg border border-[#DCDFD9] bg-[#ECEEE9] p-0.5"
         >
           <button
             type="button"
@@ -79,8 +108,8 @@ export function Header({
             aria-pressed={mobileView === 'list'}
             className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
               mobileView === 'list'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                : 'text-[#4A5A66] hover:text-[#0F1E28]'
             }`}
           >
             <ListBullets size={14} aria-hidden="true" />
@@ -92,8 +121,8 @@ export function Header({
             aria-pressed={mobileView === 'map'}
             className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
               mobileView === 'map'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                : 'text-[#4A5A66] hover:text-[#0F1E28]'
             }`}
           >
             <MapTrifold size={14} aria-hidden="true" />
