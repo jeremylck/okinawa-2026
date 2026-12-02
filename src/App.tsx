@@ -1,0 +1,347 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Bed,
+  Calculator,
+  CalendarBlank,
+  CheckSquare,
+  Coffee,
+} from '@phosphor-icons/react';
+import { ChecklistTab, type ChecklistState } from './components/ChecklistTab';
+import { FoodTeaTab } from './components/FoodTeaTab';
+import { Header } from './components/Header';
+import { HotelsTab } from './components/HotelsTab';
+import { ItineraryTab } from './components/ItineraryTab';
+import { MapPanel } from './components/MapPanel';
+import { MatrixTab } from './components/MatrixTab';
+import type {
+  ActiveRoute,
+  BasemapId,
+  Currency,
+  MapCategory,
+  SidebarTab,
+} from './data/types';
+
+const STORAGE_KEY = 'okinawa-2026-planner-v1';
+
+interface PersistedState {
+  currency: Currency;
+  selectedPhase1Id: string;
+  selectedPhase2Id: string;
+  selectedCarId: string;
+  phase1BreakfastMornings: number;
+  phase2BreakfastMornings: number;
+  visitedIds: string[];
+  checklist: ChecklistState;
+}
+
+const DEFAULT_PERSISTED: PersistedState = {
+  currency: 'SGD',
+  selectedPhase1Id: 'P5',
+  selectedPhase2Id: 'N2',
+  selectedCarId: 'aquakyara-opt-a',
+  phase1BreakfastMornings: 2,
+  phase2BreakfastMornings: 3,
+  visitedIds: [],
+  checklist: { checked: {}, notes: {} },
+};
+
+function loadInitialState(): PersistedState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_PERSISTED;
+    const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    return {
+      ...DEFAULT_PERSISTED,
+      ...parsed,
+      checklist: {
+        checked: parsed.checklist?.checked ?? {},
+        notes: parsed.checklist?.notes ?? {},
+      },
+    };
+  } catch {
+    return DEFAULT_PERSISTED;
+  }
+}
+
+export function App() {
+  const [persisted, setPersisted] = useState<PersistedState>(loadInitialState);
+  const [activeTab, setActiveTab] = useState<SidebarTab>('hotels');
+  const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+  const [categoryFilter, setCategoryFilter] = useState<MapCategory>('all');
+  const [basemap, setBasemap] = useState<BasemapId>('esri-street');
+  const [activeRoute, setActiveRoute] = useState<ActiveRoute | null>(null);
+  const [focusTarget, setFocusTarget] = useState<{
+    coords: [number, number];
+    id: string;
+    zoom?: number;
+  } | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const toastTimerRef = useRef<number | null>(null);
+  const flightCardRef = useRef<HTMLDivElement | null>(null);
+  const sidebarScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (sidebarScrollRef.current) {
+      sidebarScrollRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [persisted]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+    }, 3200);
+  }, []);
+
+  const handleShowRoute = useCallback(
+    (route: ActiveRoute, coords?: [number, number], focusId?: string) => {
+      setActiveRoute(route);
+      if (coords && focusId) {
+        setFocusTarget({ coords, id: focusId, zoom: route.kind === 'hotel-all' ? 12 : 14 });
+      }
+    },
+    []
+  );
+
+  const handleJumpToFlights = () => {
+    setActiveTab('itinerary');
+    setMobileView('list');
+    setTimeout(() => {
+      flightCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const handleExportState = () => {
+    const blob = new Blob([JSON.stringify(persisted, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'okinawa-2026-trip-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported trip backup JSON');
+  };
+
+  const handleImportState = (jsonText: string) => {
+    try {
+      const parsed = JSON.parse(jsonText) as Partial<PersistedState>;
+      setPersisted((prev) => ({
+        ...prev,
+        ...parsed,
+        checklist: {
+          checked: parsed.checklist?.checked ?? prev.checklist.checked,
+          notes: parsed.checklist?.notes ?? prev.checklist.notes,
+        },
+      }));
+      showToast('Imported trip backup JSON');
+    } catch {
+      showToast('Invalid JSON backup file');
+    }
+  };
+
+  const tabs: Array<{ id: SidebarTab; label: string; icon: typeof Bed }> = [
+    { id: 'hotels', label: 'Hotels', icon: Bed },
+    { id: 'itinerary', label: '12-Day', icon: CalendarBlank },
+    { id: 'food', label: 'Food & Tea', icon: Coffee },
+    { id: 'matrix', label: 'Matrix', icon: Calculator },
+    { id: 'checklist', label: 'Checklist', icon: CheckSquare },
+  ];
+
+  return (
+    <div className="flex h-dvh flex-col overflow-hidden bg-slate-50 text-slate-900">
+      <Header
+        currency={persisted.currency}
+        onCurrencyChange={(currency) => setPersisted((p) => ({ ...p, currency }))}
+        mobileView={mobileView}
+        onMobileViewChange={setMobileView}
+        onJumpToFlights={handleJumpToFlights}
+      />
+
+      <main className="relative flex min-h-0 flex-1 overflow-hidden">
+        {/* Left Sidebar */}
+        <aside
+          aria-label="Trip planning sidebar"
+          className={`${
+            mobileView === 'list' ? 'flex' : 'hidden'
+          } lg:flex h-full w-full lg:w-[485px] xl:w-[510px] shrink-0 flex-col border-r border-slate-200 bg-slate-50`}
+        >
+          {/* 5-Tab Navigation Bar */}
+          <nav
+            aria-label="Planner sections"
+            role="tablist"
+            className="grid grid-cols-5 shrink-0 border-b border-slate-200 bg-white px-1.5 pt-1"
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center justify-center gap-1 border-b-2 px-1 py-2 text-[13px] font-semibold transition-surface cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'border-[#0284C7] text-[#0284C7]'
+                      : 'border-transparent text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon size={14} weight={isActive ? 'fill' : 'regular'} aria-hidden="true" className="hidden sm:inline shrink-0" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Scrollable Tab Content */}
+          <div ref={sidebarScrollRef} className="min-h-0 flex-1 overflow-y-auto p-3.5">
+            {activeTab === 'hotels' && (
+              <HotelsTab
+                currency={persisted.currency}
+                selectedPhase1Id={persisted.selectedPhase1Id}
+                selectedPhase2Id={persisted.selectedPhase2Id}
+                onSelectBaseHotel={(phase, id) =>
+                  setPersisted((p) =>
+                    phase === 1 ? { ...p, selectedPhase1Id: id } : { ...p, selectedPhase2Id: id }
+                  )
+                }
+                onShowRoute={handleShowRoute}
+                onNotify={showToast}
+              />
+            )}
+
+            {activeTab === 'itinerary' && (
+              <ItineraryTab
+                selectedPhase1Id={persisted.selectedPhase1Id}
+                selectedPhase2Id={persisted.selectedPhase2Id}
+                onShowRoute={handleShowRoute}
+                flightCardRef={flightCardRef}
+              />
+            )}
+
+            {activeTab === 'food' && (
+              <FoodTeaTab
+                selectedPhase1Id={persisted.selectedPhase1Id}
+                selectedPhase2Id={persisted.selectedPhase2Id}
+                visitedIds={persisted.visitedIds}
+                onToggleVisited={(poiId) =>
+                  setPersisted((p) => ({
+                    ...p,
+                    visitedIds: p.visitedIds.includes(poiId)
+                      ? p.visitedIds.filter((x) => x !== poiId)
+                      : [...p.visitedIds, poiId],
+                  }))
+                }
+                onShowRoute={handleShowRoute}
+                onNotify={showToast}
+              />
+            )}
+
+            {activeTab === 'matrix' && (
+              <MatrixTab
+                currency={persisted.currency}
+                selectedPhase1Id={persisted.selectedPhase1Id}
+                selectedPhase2Id={persisted.selectedPhase2Id}
+                onSelectPhase1={(id) => setPersisted((p) => ({ ...p, selectedPhase1Id: id }))}
+                onSelectPhase2={(id) => setPersisted((p) => ({ ...p, selectedPhase2Id: id }))}
+                selectedCarId={persisted.selectedCarId}
+                onSelectCar={(id) => setPersisted((p) => ({ ...p, selectedCarId: id }))}
+                phase1BreakfastMornings={persisted.phase1BreakfastMornings}
+                phase2BreakfastMornings={persisted.phase2BreakfastMornings}
+                onChangePhase1Breakfast={(n) =>
+                  setPersisted((p) => ({ ...p, phase1BreakfastMornings: n }))
+                }
+                onChangePhase2Breakfast={(n) =>
+                  setPersisted((p) => ({ ...p, phase2BreakfastMornings: n }))
+                }
+              />
+            )}
+
+            {activeTab === 'checklist' && (
+              <ChecklistTab
+                checklistState={persisted.checklist}
+                onToggleItem={(id) =>
+                  setPersisted((p) => ({
+                    ...p,
+                    checklist: {
+                      ...p.checklist,
+                      checked: {
+                        ...p.checklist.checked,
+                        [id]: !p.checklist.checked[id],
+                      },
+                    },
+                  }))
+                }
+                onUpdateNote={(id, note) =>
+                  setPersisted((p) => ({
+                    ...p,
+                    checklist: {
+                      ...p.checklist,
+                      notes: {
+                        ...p.checklist.notes,
+                        [id]: note,
+                      },
+                    },
+                  }))
+                }
+                onExportState={handleExportState}
+                onImportState={handleImportState}
+              />
+            )}
+          </div>
+        </aside>
+
+        {/* Right Interactive Map */}
+        <section
+          aria-label="Interactive Okinawa map"
+          className={`${
+            mobileView === 'map' ? 'flex' : 'hidden'
+          } lg:flex min-w-0 flex-1 h-full`}
+        >
+          <MapPanel
+            currency={persisted.currency}
+            categoryFilter={categoryFilter}
+            onCategoryFilterChange={setCategoryFilter}
+            basemap={basemap}
+            onBasemapChange={setBasemap}
+            activeRoute={activeRoute}
+            onClearRoute={() => setActiveRoute(null)}
+            focusTarget={focusTarget}
+            selectedPhase1Id={persisted.selectedPhase1Id}
+            selectedPhase2Id={persisted.selectedPhase2Id}
+            isVisibleOnMobile={mobileView === 'map'}
+            onNotify={showToast}
+          />
+        </section>
+
+        {/* Clean Toast Notification (clear of Leaflet bottomright zoom controls) */}
+        {toastMsg && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 lg:left-auto lg:right-14 lg:translate-x-0 z-[900] rounded-lg border border-slate-800 bg-slate-900 px-3.5 py-2 text-[13px] font-medium text-white shadow-lg whitespace-nowrap"
+          >
+            {toastMsg}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default App;
