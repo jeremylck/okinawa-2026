@@ -216,40 +216,40 @@ export function MapPanel({
     if (showHotels) {
       HOTELS.forEach((hotel) => {
         const isPhase1 = hotel.phase === 1;
-        const bg = isPhase1 ? '#0284C7' : '#EA580C';
+        const bg = isPhase1 ? '#0E5A7A' : '#B84426';
         const isActiveBase =
           hotel.id === selectedPhase1Id || hotel.id === selectedPhase2Id;
         const ringStyle = hotel.isTopPick
-          ? 'box-shadow: 0 0 0 3px #F59E0B, 0 4px 10px rgba(15,23,42,0.3);'
+          ? 'box-shadow: 0 0 0 2.5px #C59638, 0 4px 12px rgba(15,30,40,0.3);'
           : isActiveBase
-          ? 'box-shadow: 0 0 0 2.5px #0F172A, 0 4px 10px rgba(15,23,42,0.28);'
-          : 'box-shadow: 0 2px 8px rgba(15,23,42,0.28);';
+          ? 'box-shadow: 0 0 0 2.5px #0F1E28, 0 4px 12px rgba(15,30,40,0.28);'
+          : 'box-shadow: 0 2px 8px rgba(15,30,40,0.28);';
 
         const icon = L.divIcon({
           className: 'ok-div-icon',
           iconSize: [34, 26],
           iconAnchor: [17, 13],
           popupAnchor: [0, -14],
-          html: `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:26px;border-radius:7px;background:${bg};color:#fff;font-family:Outfit,sans-serif;font-weight:700;font-size:12px;border:2px solid #fff;${ringStyle}">${escapeHtml(
+          html: `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:26px;border-radius:6px;background:${bg};color:#fff;font-family:Inter,sans-serif;font-weight:600;font-size:12px;border:2px solid #fff;${ringStyle}">${escapeHtml(
             hotel.id
           )}</div>`,
         });
 
         const gmaps = buildGoogleMapsUrl(hotel.coords, hotel.japaneseName);
         const popupHtml = `
-          <div style="padding:12px 14px;">
-            <div style="font-family:Outfit,sans-serif;font-weight:700;font-size:14px;color:#0F172A;margin-bottom:2px;">
+          <div style="padding:14px 16px;">
+            <div style="font-family:'Shippori Mincho',Georgia,serif;font-weight:600;font-size:15px;color:#0F1E28;margin-bottom:2px;">
               ${escapeHtml(hotel.id)} · ${escapeHtml(hotel.name)}
             </div>
-            <div style="font-size:12px;color:#475569;margin-bottom:6px;">
+            <div style="font-size:12px;color:#4A5A66;margin-bottom:8px;">
               Phase ${hotel.phase} (${hotel.nights} nights) · ${escapeHtml(hotel.locationLabel)}
             </div>
-            <div style="font-size:13px;font-weight:600;color:${bg};margin-bottom:4px;font-variant-numeric:tabular-nums;">
+            <div style="font-size:13px;font-weight:600;color:${bg};margin-bottom:6px;font-variant-numeric:tabular-nums;">
               ${escapeHtml(formatDualMoney(hotel.nightlyJpy, currency))}/nt · Total ${escapeHtml(
           formatDualMoney(hotel.totalJpy, currency)
         )}
             </div>
-            <div style="font-size:12px;color:#334155;margin-bottom:8px;">
+            <div style="font-size:12px;color:#2E3E49;margin-bottom:10px;line-height:1.45;">
               ${escapeHtml(hotel.roomSummary)}<br/>
               Breakfast: ${
                 hotel.breakfastJpyPerAdult === 0
@@ -260,10 +260,10 @@ export function MapPanel({
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" data-copy-jp="${escapeHtml(
                 hotel.japaneseName
-              )}" style="cursor:pointer;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:500;color:#0F172A;">
+              )}" style="cursor:pointer;border:1px solid #DCDFD9;background:#F5F6F3;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;color:#0F1E28;">
                 Copy JP Name
               </button>
-              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" style="border:1px solid #CBD5E1;background:#FFFFFF;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:500;color:#0284C7;text-decoration:none;">
+              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" style="border:1px solid #DCDFD9;background:#FFFFFF;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;color:#0E5A7A;text-decoration:none;">
                 Google Maps
               </a>
             </div>
@@ -286,26 +286,26 @@ export function MapPanel({
         iconSize: [26, 26],
         iconAnchor: [13, 13],
         popupAnchor: [0, -14],
-        html: `<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:${color};color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,0.28);">${svg}</div>`,
+        html: `<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:${color};color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(15,30,40,0.28);">${svg}</div>`,
       });
 
       const gmaps = buildGoogleMapsUrl(poi.coords, poi.japaneseName);
       const popupHtml = `
-        <div style="padding:12px 14px;">
+        <div style="padding:14px 16px;">
           <div style="font-size:12px;font-weight:600;color:${color};margin-bottom:2px;">
             ${escapeHtml(getCategoryLabel(poi.category))} · ${escapeHtml(poi.area)}${
         poi.badge ? ` · ${escapeHtml(poi.badge)}` : ''
       }
           </div>
-          <div style="font-family:Outfit,sans-serif;font-weight:700;font-size:14px;color:#0F172A;margin-bottom:4px;">
+          <div style="font-family:'Shippori Mincho',Georgia,serif;font-weight:600;font-size:15px;color:#0F1E28;margin-bottom:5px;">
             ${escapeHtml(poi.name)}
           </div>
-          <div style="font-size:12px;color:#334155;margin-bottom:6px;">
+          <div style="font-size:12px;color:#2E3E49;margin-bottom:6px;line-height:1.45;">
             ${escapeHtml(poi.description)}
           </div>
           ${
             poi.hours
-              ? `<div style="font-size:12px;color:#475569;margin-bottom:8px;">Hours: ${escapeHtml(
+              ? `<div style="font-size:12px;color:#4A5A66;margin-bottom:10px;">Hours: ${escapeHtml(
                   poi.hours
                 )}</div>`
               : ''
@@ -313,10 +313,10 @@ export function MapPanel({
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" data-copy-jp="${escapeHtml(
               poi.japaneseName
-            )}" style="cursor:pointer;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:500;color:#0F172A;">
+            )}" style="cursor:pointer;border:1px solid #DCDFD9;background:#F5F6F3;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;color:#0F1E28;">
               Copy JP Name
             </button>
-            <a href="${gmaps}" target="_blank" rel="noopener noreferrer" style="border:1px solid #CBD5E1;background:#FFFFFF;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:500;color:#0284C7;text-decoration:none;">
+            <a href="${gmaps}" target="_blank" rel="noopener noreferrer" style="border:1px solid #DCDFD9;background:#FFFFFF;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;color:#0E5A7A;text-decoration:none;">
               Google Maps
             </a>
           </div>
@@ -367,10 +367,10 @@ export function MapPanel({
         iconSize: [68, 22],
         iconAnchor: [34, 11],
         html: isSequential
-          ? `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#0F172A;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,0.3);font-variant-numeric:tabular-nums;">${formatDuration(
+          ? `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#0F1E28;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(15,30,40,0.3);font-variant-numeric:tabular-nums;">${formatDuration(
               minutes
             )}</div>`
-          : `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#fff;color:#0F172A;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid ${activeRoute.color};box-shadow:0 2px 6px rgba(15,23,42,0.22);font-variant-numeric:tabular-nums;">${formatDuration(
+          : `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#fff;color:#0F1E28;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid ${activeRoute.color};box-shadow:0 2px 6px rgba(15,30,40,0.22);font-variant-numeric:tabular-nums;">${formatDuration(
               minutes
             )}</div>`,
       });
@@ -585,15 +585,15 @@ export function MapPanel({
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-slate-200">
+    <div className="relative h-full w-full overflow-hidden bg-[#DDE3E0]">
       <div ref={mapContainerRef} className="h-full w-full" aria-label="Okinawa interactive map" />
 
       {/* Top-Left Category Filter Pills */}
-      <div className="pointer-events-none absolute top-3 left-3 right-3 z-[450] flex flex-wrap items-start justify-between gap-2">
+      <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-[450] flex flex-wrap items-start justify-between gap-2">
         <div
           role="group"
           aria-label="Map category filters"
-          className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-xs"
+          className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-lg border border-[#DCDFD9] bg-white/92 p-1 shadow-[0_4px_18px_rgba(15,30,40,0.09)] backdrop-blur-md"
         >
           {FILTER_OPTIONS.map((opt) => {
             const active = categoryFilter === opt.id;
@@ -603,10 +603,10 @@ export function MapPanel({
                 type="button"
                 onClick={() => onCategoryFilterChange(opt.id)}
                 aria-pressed={active}
-                className={`rounded-lg px-2.5 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
+                className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
                   active
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-[#0F1E28] text-white'
+                    : 'text-[#2E3E49] hover:bg-[#F5F6F3] hover:text-[#0F1E28]'
                 }`}
               >
                 {opt.label}
@@ -622,12 +622,12 @@ export function MapPanel({
               type="button"
               onClick={() => setBasemapMenuOpen((v) => !v)}
               aria-expanded={basemapMenuOpen}
-              className="rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-[13px] font-medium text-slate-800 shadow-sm hover:bg-slate-50 transition-surface cursor-pointer"
+              className="rounded-lg border border-[#DCDFD9] bg-white/92 px-3 py-1.5 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_18px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer"
             >
               {BASEMAPS[basemap].label}
             </button>
             {basemapMenuOpen && (
-              <div className="absolute right-0 mt-1 w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+              <div className="absolute right-0 mt-1.5 w-36 rounded-lg border border-[#DCDFD9] bg-white p-1 shadow-[0_12px_28px_rgba(15,30,40,0.14)]">
                 {(Object.keys(BASEMAPS) as BasemapId[]).map((bmId) => (
                   <button
                     key={bmId}
@@ -638,8 +638,8 @@ export function MapPanel({
                     }}
                     className={`block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] transition-surface cursor-pointer ${
                       basemap === bmId
-                        ? 'bg-slate-900 font-medium text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
+                        ? 'bg-[#0F1E28] font-medium text-white'
+                        : 'text-[#2E3E49] hover:bg-[#F5F6F3] hover:text-[#0F1E28]'
                     }`}
                   >
                     {BASEMAPS[bmId].label}
@@ -653,7 +653,7 @@ export function MapPanel({
             <button
               type="button"
               onClick={onClearRoute}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-[13px] font-medium text-slate-800 shadow-sm hover:bg-slate-50 transition-surface cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#DCDFD9] bg-white/92 px-3 py-1.5 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_18px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer"
             >
               <X size={14} aria-hidden="true" />
               <span>Clear Routes</span>
@@ -663,7 +663,7 @@ export function MapPanel({
           <button
             type="button"
             onClick={handleResetView}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-[13px] font-medium text-slate-800 shadow-sm hover:bg-slate-50 transition-surface cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#DCDFD9] bg-white/92 px-3 py-1.5 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_18px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer"
           >
             <ArrowsOutSimple size={14} aria-hidden="true" />
             <span>Reset View</span>
@@ -673,14 +673,17 @@ export function MapPanel({
 
       {/* Bottom-Left Active Route Summary Banner */}
       {activeRoute && (
-        <div className="pointer-events-auto absolute bottom-4 left-3 z-[450] max-w-sm rounded-xl border border-slate-200 bg-white/95 px-3.5 py-2.5 shadow-md backdrop-blur-xs">
+        <div
+          className="pointer-events-auto absolute bottom-4 left-3.5 z-[450] max-w-[calc(100%-4.75rem)] sm:max-w-sm rounded-lg border border-[#DCDFD9] bg-white/95 px-3.5 py-2.5 shadow-[0_8px_24px_rgba(15,30,40,0.12)] backdrop-blur-md"
+          style={{ borderLeftWidth: '3px', borderLeftColor: activeRoute.color }}
+        >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[14px] font-semibold text-slate-900">
+              <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0F1E28]">
                 <Path size={16} weight="bold" style={{ color: activeRoute.color }} aria-hidden="true" />
                 <span className="truncate">{activeRoute.title}</span>
               </div>
-              <p className="mt-0.5 text-[13px] text-slate-600 tabular-nums">
+              <p className="mt-0.5 text-[13px] text-[#4A5A66] tabular-nums">
                 {routeMeta.loading
                   ? `${activeRoute.subtitle} · Fetching road route...`
                   : routeMeta.summaryOverride ?? activeRoute.subtitle}
@@ -690,7 +693,7 @@ export function MapPanel({
               type="button"
               onClick={onClearRoute}
               aria-label="Clear active route"
-              className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-surface cursor-pointer"
+              className="rounded-md p-1 text-[#4A5A66] hover:bg-[#F5F6F3] hover:text-[#0F1E28] transition-surface cursor-pointer"
             >
               <X size={15} aria-hidden="true" />
             </button>

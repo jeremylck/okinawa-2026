@@ -93,90 +93,104 @@ export function MatrixTab({
   }, [sortBy]);
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3.5">
-        <h2 className="font-display text-[17px] font-semibold text-slate-900">
-          Combo &amp; Cost Simulator (2 Adults)
-        </h2>
+    <div className="space-y-5">
+      {/* Unified Cost Simulator Gallery Sheet */}
+      <div className="rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
+        {/* Section 1: Hotel & Car Selectors */}
+        <div className="p-4 space-y-3.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-display text-[18px] font-semibold text-[#0F1E28]">
+              Combo &amp; Cost Simulator
+            </h2>
+            <span className="text-[13px] font-medium text-[#4A5A66]">2 Adults</span>
+          </div>
 
-        {/* Hotel Selectors */}
-        <div className="grid grid-cols-1 gap-2.5">
-          <label className="block space-y-1 text-[13px]">
-            <span className="font-medium text-[#0284C7]">Phase 1 Hotel (4 Nights: Dec 10 to 14)</span>
-            <select
-              value={h1.id}
-              onChange={(e) => onSelectPhase1(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-[13px] font-medium text-slate-900"
-            >
-              {phase1Hotels.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.id} · {h.name} ({h.sqm} sqm · {formatMoney(h.totalJpy, currency)})
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="grid grid-cols-1 gap-3">
+            <label className="block space-y-1.5 text-[13px]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#0F1E28]">
+                <span className="h-2 w-2 rounded-full bg-[#0E5A7A]" aria-hidden="true" />
+                <span>Phase 1 Hotel (4 nights: Dec 10–14)</span>
+              </span>
+              <select
+                value={h1.id}
+                onChange={(e) => onSelectPhase1(e.target.value)}
+                className="h-10 w-full rounded-md border border-[#C5CAC1] bg-white px-3 text-[14px] font-medium text-[#0F1E28] transition-surface hover:border-[#4A5A66]"
+              >
+                {phase1Hotels.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.id} · {h.name} ({h.sqm} sqm · {formatMoney(h.totalJpy, currency)})
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <label className="block space-y-1 text-[13px]">
-            <span className="font-medium text-[#EA580C]">Phase 2 Hotel (7 Nights: Dec 14 to 21)</span>
-            <select
-              value={h2.id}
-              onChange={(e) => onSelectPhase2(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-[13px] font-medium text-slate-900"
-            >
-              {phase2Hotels.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.id} · {h.name} ({h.sqm} sqm · {formatMoney(h.totalJpy, currency)})
-                </option>
-              ))}
-            </select>
-          </label>
+            <label className="block space-y-1.5 text-[13px]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#0F1E28]">
+                <span className="h-2 w-2 rounded-full bg-[#B84426]" aria-hidden="true" />
+                <span>Phase 2 Hotel (7 nights: Dec 14–21)</span>
+              </span>
+              <select
+                value={h2.id}
+                onChange={(e) => onSelectPhase2(e.target.value)}
+                className="h-10 w-full rounded-md border border-[#C5CAC1] bg-white px-3 text-[14px] font-medium text-[#0F1E28] transition-surface hover:border-[#4A5A66]"
+              >
+                {phase2Hotels.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.id} · {h.name} ({h.sqm} sqm · {formatMoney(h.totalJpy, currency)})
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <label className="block space-y-1 text-[13px]">
-            <span className="font-medium text-slate-800">
-              Full-Trip Car Rental (Dec 10 to Dec 20/21)
-            </span>
-            <select
-              value={car.id}
-              onChange={(e) => onSelectCar(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-[13px] font-medium text-slate-900"
-            >
-              {CAR_RENTAL_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label} ({formatMoney(opt.totalJpy, currency)})
-                </option>
-              ))}
-            </select>
-          </label>
+            <label className="block space-y-1.5 text-[13px]">
+              <span className="font-medium text-[#0F1E28]">
+                Full-Trip Car Rental (Dec 10 to Dec 20/21)
+              </span>
+              <select
+                value={car.id}
+                onChange={(e) => onSelectCar(e.target.value)}
+                className="h-10 w-full rounded-md border border-[#C5CAC1] bg-white px-3 text-[14px] font-medium text-[#0F1E28] transition-surface hover:border-[#4A5A66]"
+              >
+                {CAR_RENTAL_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label} ({formatMoney(opt.totalJpy, currency)})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
 
-        {/* Selected Car Details */}
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[13px] text-slate-700 space-y-1">
-          <div className="flex items-center gap-1.5 font-semibold text-slate-900">
-            <Car size={15} className="text-[#0284C7]" aria-hidden="true" />
+        {/* Section 2: Selected Car Spec Readout */}
+        <div className="border-t border-[#ECEEE9] bg-[#FAFBF9] px-4 py-3 text-[13px] text-[#2E3E49]">
+          <div className="flex items-start gap-2 font-semibold text-[#0F1E28] mb-2">
+            <Car size={15} className="mt-0.5 text-[#0E5A7A] shrink-0" aria-hidden="true" />
             <span>{car.scheduleLabel}</span>
           </div>
-          <div>
-            <strong>Insurance:</strong> {car.insuranceSummary}
-          </div>
-          <div>
-            <strong>ETC:</strong> {car.etcSummary}
-          </div>
-          <div>
-            <strong>Handover:</strong> {car.dropoffSummary}
+          <div className="divide-y divide-[#ECEEE9]">
+            <div className="py-1.5">
+              <strong className="font-medium text-[#0F1E28]">Insurance:</strong> {car.insuranceSummary}
+            </div>
+            <div className="py-1.5">
+              <strong className="font-medium text-[#0F1E28]">ETC:</strong> {car.etcSummary}
+            </div>
+            <div className="pt-1.5">
+              <strong className="font-medium text-[#0F1E28]">Handover:</strong> {car.dropoffSummary}
+            </div>
           </div>
         </div>
 
-        {/* À La Carte Breakfast Steppers */}
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 space-y-2 text-[13px]">
-          <div className="flex items-center gap-1.5 font-semibold text-slate-900">
-            <Coffee size={15} className="text-amber-700" aria-hidden="true" />
-            <span>À La Carte Front-Desk Breakfast Buffet Mornings</span>
+        {/* Section 3: À La Carte Breakfast Steppers */}
+        <div className="border-t border-[#ECEEE9] p-4 space-y-3 text-[13px]">
+          <div className="flex items-center gap-2 font-semibold text-[#0F1E28]">
+            <Coffee size={15} className="text-[#8A5E10] shrink-0" aria-hidden="true" />
+            <span>À La Carte Front-Desk Breakfast Mornings</span>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="font-medium text-slate-900">Phase 1 ({h1.id}) · 0 to 4 mornings</div>
-              <div className="text-slate-600 tabular-nums">
+              <div className="font-medium text-[#0F1E28]">Phase 1 ({h1.id}) · 0 to 4 mornings</div>
+              <div className="text-[#4A5A66] tabular-nums">
                 {h1.breakfastIncluded
                   ? 'Included in Emerald Suite'
                   : h1.breakfastJpyPerAdult === 0
@@ -184,55 +198,55 @@ export function MatrixTab({
                   : `${formatMoney(h1.breakfastJpyPerAdult * 2, currency)} / couple`}
               </div>
             </div>
-            <div className="inline-flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-2">
               <button
                 type="button"
                 aria-label="Decrease Phase 1 breakfast mornings"
                 onClick={() => onChangePhase1Breakfast(Math.max(0, phase1BreakfastMornings - 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Minus size={14} aria-hidden="true" />
               </button>
-              <span className="w-5 text-center font-semibold text-slate-900 tabular-nums">
+              <span className="w-5 text-center text-[14px] font-semibold text-[#0F1E28] tabular-nums">
                 {phase1BreakfastMornings}
               </span>
               <button
                 type="button"
                 aria-label="Increase Phase 1 breakfast mornings"
                 onClick={() => onChangePhase1Breakfast(Math.min(4, phase1BreakfastMornings + 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Plus size={14} aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-3 pt-1">
             <div>
-              <div className="font-medium text-slate-900">
+              <div className="font-medium text-[#0F1E28]">
                 Phase 2 ({h2.id}) · 0 to 6 usable mornings
               </div>
-              <div className="text-slate-600 tabular-nums">
+              <div className="text-[#4A5A66] tabular-nums">
                 {formatMoney(h2.breakfastJpyPerAdult * 2, currency)} / couple (Dec 21 5 AM excluded)
               </div>
             </div>
-            <div className="inline-flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-2">
               <button
                 type="button"
                 aria-label="Decrease Phase 2 breakfast mornings"
                 onClick={() => onChangePhase2Breakfast(Math.max(0, phase2BreakfastMornings - 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Minus size={14} aria-hidden="true" />
               </button>
-              <span className="w-5 text-center font-semibold text-slate-900 tabular-nums">
+              <span className="w-5 text-center text-[14px] font-semibold text-[#0F1E28] tabular-nums">
                 {phase2BreakfastMornings}
               </span>
               <button
                 type="button"
                 aria-label="Increase Phase 2 breakfast mornings"
                 onClick={() => onChangePhase2Breakfast(Math.min(6, phase2BreakfastMornings + 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Plus size={14} aria-hidden="true" />
               </button>
@@ -240,38 +254,40 @@ export function MatrixTab({
           </div>
         </div>
 
-        {/* Live Cost Breakdown */}
-        <div className="rounded-xl border border-slate-900 bg-slate-900 p-3.5 text-white space-y-2">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[13px] text-slate-300">Combined Trip Total (11 nts)</span>
-            <span className="font-display text-[20px] font-bold tabular-nums">
+        {/* Section 4: Deep Kuroshio Ink Live Cost Ledger */}
+        <div className="bg-[#0F1E28] p-4 text-[#F5F6F3] space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-[13px] font-medium text-[#B7C4CE]">
+              Combined Trip Total (11 nights)
+            </span>
+            <span className="font-display text-[22px] font-semibold text-white tabular-nums">
               {formatDualMoney(grandTotalJpy, currency)}
             </span>
           </div>
-          <div className="divide-y divide-slate-800 text-[13px] tabular-nums">
-            <div className="flex justify-between py-1">
-              <span className="text-slate-300">
+          <div className="divide-y divide-[#1E3342] text-[13px] tabular-nums">
+            <div className="flex justify-between py-1.5">
+              <span className="text-[#B7C4CE]">
                 Hotels ({h1.id} + {h2.id})
               </span>
-              <span>{formatMoney(hotelTotalJpy, currency)}</span>
+              <span className="font-medium text-white">{formatMoney(hotelTotalJpy, currency)}</span>
             </div>
-            <div className="flex justify-between py-1">
-              <span className="text-slate-300">
+            <div className="flex justify-between py-1.5">
+              <span className="text-[#B7C4CE]">
                 À La Carte Breakfast ({phase1BreakfastMornings + phase2BreakfastMornings} mornings)
               </span>
-              <span>{formatMoney(breakfastTotalJpy, currency)}</span>
+              <span className="font-medium text-white">{formatMoney(breakfastTotalJpy, currency)}</span>
             </div>
-            <div className="flex justify-between py-1">
-              <span className="text-slate-300">{car.agency} Car Rental</span>
-              <span>{formatMoney(car.totalJpy, currency)}</span>
+            <div className="flex justify-between py-1.5">
+              <span className="text-[#B7C4CE]">{car.agency} Car Rental</span>
+              <span className="font-medium text-white">{formatMoney(car.totalJpy, currency)}</span>
             </div>
-            <div className="flex justify-between py-1">
-              <span className="text-slate-300">
+            <div className="flex justify-between py-1.5">
+              <span className="text-[#B7C4CE]">
                 Naha Parking ({car.nahaParkingNights} nights @ ¥{h2.parkingJpyPerNight.toLocaleString()})
               </span>
-              <span>{formatMoney(parkingTotalJpy, currency)}</span>
+              <span className="font-medium text-white">{formatMoney(parkingTotalJpy, currency)}</span>
             </div>
-            <div className="flex justify-between pt-1.5 text-slate-300">
+            <div className="flex justify-between pt-2 text-[#B7C4CE]">
               <span>Est. Total Trip Driving</span>
               <span className="font-semibold text-white">
                 ~{formatDuration(totalTripDrivingMins)} ({car.skipsDec21Taxi ? 'No OKA taxi needed' : '+Dec 21 6 AM taxi'})
@@ -281,19 +297,19 @@ export function MatrixTab({
         </div>
       </div>
 
-      {/* Room Size vs. Price ($/sqm) & Breakfast Value Matrix */}
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <Trophy size={16} weight="fill" className="text-amber-600" aria-hidden="true" />
-            <h3 className="font-display text-[17px] font-semibold text-slate-900">
-              Room Size vs. Price Value Matrix
-            </h3>
+      {/* Room Size vs. Price Value Matrix */}
+      <div className="rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEEE9] px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Trophy size={16} weight="fill" className="text-[#8A5E10] shrink-0" aria-hidden="true" />
+            <h2 className="font-display text-[18px] font-semibold text-[#0F1E28]">
+              Room Size vs. Price
+            </h2>
           </div>
           <div
             role="group"
             aria-label="Sort hotel matrix"
-            className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[13px]"
+            className="inline-flex rounded-lg border border-[#DCDFD9] bg-[#ECEEE9] p-0.5 text-[13px]"
           >
             {(
               [
@@ -307,8 +323,10 @@ export function MatrixTab({
                 type="button"
                 onClick={() => setSortBy(s.id)}
                 aria-pressed={sortBy === s.id}
-                className={`rounded-md px-2 py-0.5 font-medium cursor-pointer ${
-                  sortBy === s.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                className={`rounded-md px-2.5 py-0.5 font-medium transition-surface cursor-pointer ${
+                  sortBy === s.id
+                    ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                    : 'text-[#4A5A66] hover:text-[#0F1E28]'
                 }`}
               >
                 {s.label}
@@ -317,47 +335,55 @@ export function MatrixTab({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto px-3 pb-2">
           <table className="w-full border-collapse text-left text-[13px] tabular-nums">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-600">
-                <th className="py-2 pr-1 font-semibold">Hotel</th>
-                <th className="py-2 px-1 font-semibold text-right">Size</th>
-                <th className="py-2 px-1 font-semibold text-right">Nightly</th>
-                <th className="py-2 px-1 font-semibold text-right">Per sqm</th>
-                <th className="py-2 pl-1 font-semibold text-right">Buffet</th>
+              <tr className="border-b border-[#DCDFD9] text-[#4A5A66]">
+                <th className="py-2.5 pr-1.5 font-semibold">Hotel</th>
+                <th className="py-2.5 px-1 font-semibold text-right">Size</th>
+                <th className="py-2.5 px-1 font-semibold text-right">Nightly</th>
+                <th className="py-2.5 px-1 font-semibold text-right">Per sqm</th>
+                <th className="py-2.5 pl-1 font-semibold text-right">Buffet</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#ECEEE9]">
               {sortedHotels.map((hotel) => {
                 const isSelected = hotel.id === h1.id || hotel.id === h2.id;
-                const phaseBg = hotel.phase === 1 ? '#0284C7' : '#EA580C';
+                const phaseBg = hotel.phase === 1 ? '#0E5A7A' : '#B84426';
                 return (
                   <tr
                     key={hotel.id}
-                    className={isSelected ? 'bg-amber-50/60 font-medium' : 'hover:bg-slate-50'}
+                    className={`transition-surface ${
+                      isSelected ? 'bg-[#F8F4EA] font-medium' : 'hover:bg-[#FAFBF9]'
+                    }`}
+                    style={isSelected ? { boxShadow: 'inset 2px 0 0 #8A5E10' } : undefined}
                   >
-                    <td className="py-2 pr-1">
-                      <div className="flex items-center gap-1">
+                    <td className="py-2.5 pr-1.5">
+                      <div className="flex items-center gap-1.5">
                         <span
-                          className="inline-flex h-5 w-6 shrink-0 items-center justify-center rounded text-[12px] font-bold text-white"
+                          className="inline-flex h-5 w-6 shrink-0 items-center justify-center rounded text-[13px] font-semibold text-white"
                           style={{ backgroundColor: phaseBg }}
                         >
                           {hotel.id}
                         </span>
-                        <span className="text-slate-900 truncate max-w-[96px] sm:max-w-[112px]" title={hotel.name}>
+                        <span
+                          className="text-[#0F1E28] truncate max-w-[96px] sm:max-w-[114px]"
+                          title={hotel.name}
+                        >
                           {hotel.name}
                         </span>
                       </div>
                     </td>
-                    <td className="py-2 px-1 text-right text-slate-700 whitespace-nowrap">{hotel.sqm}m²</td>
-                    <td className="py-2 px-1 text-right text-slate-900 whitespace-nowrap">
+                    <td className="py-2.5 px-1 text-right text-[#2E3E49] whitespace-nowrap">
+                      {hotel.sqm}m²
+                    </td>
+                    <td className="py-2.5 px-1 text-right text-[#0F1E28] whitespace-nowrap">
                       {formatMoney(hotel.nightlyJpy, currency)}
                     </td>
-                    <td className="py-2 px-1 text-right font-semibold text-slate-900 whitespace-nowrap">
+                    <td className="py-2.5 px-1 text-right font-semibold text-[#0F1E28] whitespace-nowrap">
                       {formatSqmRate(hotel.totalJpy, hotel.nights, hotel.sqm, currency)}
                     </td>
-                    <td className="py-2 pl-1 text-right text-slate-700 whitespace-nowrap">
+                    <td className="py-2.5 pl-1 text-right text-[#2E3E49] whitespace-nowrap">
                       {hotel.breakfastJpyPerAdult === 0
                         ? 'Light ¥0'
                         : hotel.breakfastIncluded

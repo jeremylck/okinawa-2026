@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   AirplaneTilt,
-  ArrowsClockwise,
   CloudRain,
   MapPin,
   WarningCircle,
@@ -64,7 +63,7 @@ export function ItineraryTab({
             id: baseHotel.id,
             name: `${baseHotel.id} · ${baseHotel.name} (Check-in)`,
             coords: baseHotel.coords,
-            color: '#0284C7',
+            color: '#0E5A7A',
           });
         }
         day1Seq.push({
@@ -113,7 +112,7 @@ export function ItineraryTab({
           name: `${phase2Hotel.id} · ${phase2Hotel.name} (Check-in)`,
           coords: phase2Hotel.coords,
           minutes: transferMins,
-          color: '#EA580C',
+          color: '#B84426',
           stepNumber: stops.length + 1,
         });
       }
@@ -129,15 +128,14 @@ export function ItineraryTab({
       originCoords,
       originLabel,
       stops,
-      color: day.phase === 1 ? '#0284C7' : '#EA580C',
+      color: day.phase === 1 ? '#0E5A7A' : '#B84426',
       isSequential: true,
     });
   };
 
-  const togglePlanB = (day: ItineraryDay) => {
-    const nextState = !planBActive[day.day];
-    setPlanBActive((prev) => ({ ...prev, [day.day]: nextState }));
-    plotDayRoute(day, nextState);
+  const setDayPlanMode = (day: ItineraryDay, nextPlanB: boolean) => {
+    setPlanBActive((prev) => ({ ...prev, [day.day]: nextPlanB }));
+    plotDayRoute(day, nextPlanB);
   };
 
   const focusSinglePoi = (poiId: string, phase: 1 | 2) => {
@@ -148,7 +146,7 @@ export function ItineraryTab({
     onShowRoute(
       {
         kind: 'poi-focus',
-        title: `${baseHotel.id} -> ${poi.name}`,
+        title: `${baseHotel.id} → ${poi.name}`,
         subtitle: `${poi.area} · Est. ${formatDuration(mins)}`,
         originCoords: baseHotel.coords,
         originLabel: baseHotel.name,
@@ -170,107 +168,141 @@ export function ItineraryTab({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Locked-In Scoot Flights Timeline Card */}
+    <div className="space-y-5">
+      {/* Locked-In Scoot Flights Boarding Ledger */}
       <div
         ref={flightCardRef}
-        className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5"
+        className="rounded-lg border border-[#DCDFD9] bg-white overflow-hidden"
       >
-        <div className="flex items-center gap-2">
-          <AirplaneTilt size={18} weight="bold" className="text-[#0284C7]" aria-hidden="true" />
-          <h2 className="font-display text-[17px] font-semibold text-slate-900">
-            Locked-In Scoot Flights (SIN ↔ OKA)
-          </h2>
+        <div className="flex items-center justify-between gap-2 border-b border-[#ECEEE9] px-4 py-3">
+          <div className="flex items-center gap-2">
+            <AirplaneTilt size={16} weight="bold" className="text-[#0E5A7A]" aria-hidden="true" />
+            <h2 className="font-display text-[18px] font-semibold text-[#0F1E28]">
+              Locked-In Scoot Flights
+            </h2>
+          </div>
+          <span className="text-[13px] font-medium text-[#4A5A66]">SIN ↔ OKA</span>
         </div>
-        <div className="divide-y divide-slate-100 text-[13px]">
+        <div className="divide-y divide-[#ECEEE9] px-4 text-[13px]">
           {FLIGHTS.map((f) => (
-            <div key={f.flightNumber} className="py-2 first:pt-0 last:pb-0 space-y-0.5 tabular-nums">
-              <div className="flex items-center justify-between font-semibold text-slate-900">
+            <div key={f.flightNumber} className="py-2.5 space-y-0.5 tabular-nums">
+              <div className="flex items-center justify-between gap-2 font-semibold text-[#0F1E28]">
                 <span>
                   {f.sector} · {f.flightNumber}
                 </span>
-                <span className="text-[#0284C7]">
+                <span className="text-[#0E5A7A]">
                   {f.depart.split('·')[1]?.trim()} → {f.arrive.split('·')[1]?.trim()}
                 </span>
               </div>
-              <div className="text-slate-600">{f.prep}</div>
+              <div className="text-[#4A5A66]">{f.prep}</div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* 12 Clickable Day Cards */}
-      <div className="space-y-2.5">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-[17px] font-semibold text-slate-900">
-            12-Day Schedule (Dec 10 to 21)
+      {/* 12-Day Architectural Timeline */}
+      <section aria-labelledby="schedule-heading" className="space-y-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="schedule-heading" className="font-display text-[18px] font-semibold text-[#0F1E28]">
+            12-Day Schedule
           </h2>
-          <span className="text-[13px] text-slate-600">
-            Bases: {selectedPhase1Id} &amp; {selectedPhase2Id}
+          <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums">
+            Bases: {selectedPhase1Id} · {selectedPhase2Id}
           </span>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="divide-y divide-[#DCDFD9] rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
           {ITINERARY_DAYS.map((day) => {
             const isSelected = activeDay === day.day;
             const usePlanB = Boolean(planBActive[day.day]);
             const poiList = usePlanB && day.planBPoiIds ? day.planBPoiIds : day.poiIds;
-            const phaseColor = day.phase === 1 ? '#0284C7' : '#EA580C';
+            const phaseColor = day.phase === 1 ? '#0E5A7A' : '#B84426';
+            const dayNum = String(day.day).padStart(2, '0');
 
             return (
               <div
                 key={day.day}
-                className={`rounded-xl border bg-white p-3.5 transition-surface ${
-                  isSelected ? 'border-slate-900 ring-1 ring-slate-900' : 'border-slate-200'
+                className={`p-3.5 transition-surface ${
+                  isSelected ? 'bg-[#F5F6F3]' : 'bg-white'
                 }`}
+                style={{
+                  boxShadow: `inset ${isSelected ? '4px' : '3px'} 0 0 ${phaseColor}`,
+                }}
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-2.5">
                   <button
                     type="button"
                     onClick={() => plotDayRoute(day, usePlanB)}
-                    className="flex-1 text-left cursor-pointer"
+                    className="flex flex-1 items-start gap-3 text-left cursor-pointer group"
                   >
-                    <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold tabular-nums">
-                      <span style={{ color: phaseColor }}>
-                        Day {day.day} · {day.dateLabel}
-                      </span>
-                      <span className="text-slate-400">·</span>
-                      <span className="text-slate-700">{day.modeLabel}</span>
-                      {day.weatherSensitivity === 'High' && (
-                        <span className="inline-flex items-center gap-1 text-amber-700">
-                          <CloudRain size={14} aria-hidden="true" />
-                          <span>Weather-sensitive</span>
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 text-[14px] font-semibold text-slate-900">
-                      {day.title}
+                    <span
+                      className="font-display text-[18px] font-semibold leading-none tabular-nums pt-0.5 shrink-0"
+                      style={{ color: phaseColor }}
+                    >
+                      {dayNum}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-[#4A5A66] tabular-nums">
+                        <span className="font-medium text-[#2E3E49]">{day.dateLabel}</span>
+                        <span className="text-[#C5CAC1]" aria-hidden="true">·</span>
+                        <span>{day.modeLabel}</span>
+                        {day.weatherSensitivity === 'High' && (
+                          <>
+                            <span className="text-[#C5CAC1]" aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 font-medium text-[#8A5E10]">
+                              <CloudRain size={13} aria-hidden="true" />
+                              <span>Weather-sensitive</span>
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <div className="mt-0.5 text-[14px] font-semibold text-[#0F1E28] group-hover:text-[#0E5A7A] transition-surface">
+                        {day.title}
+                      </div>
                     </div>
                   </button>
 
                   {day.planBPoiIds && (
-                    <button
-                      type="button"
-                      onClick={() => togglePlanB(day)}
-                      aria-pressed={usePlanB}
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
-                        usePlanB
-                          ? 'bg-amber-600 text-white'
-                          : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                      }`}
+                    <div
+                      role="group"
+                      aria-label={`Route option for Day ${day.day}`}
+                      className="inline-flex shrink-0 rounded-md border border-[#DCDFD9] bg-[#ECEEE9] p-0.5 text-[13px]"
                     >
-                      <ArrowsClockwise size={13} aria-hidden="true" />
-                      <span>{usePlanB ? 'Plan B On' : 'Try Plan B'}</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setDayPlanMode(day, false)}
+                        aria-pressed={!usePlanB}
+                        className={`rounded px-2 py-0.5 font-medium transition-surface cursor-pointer ${
+                          !usePlanB
+                            ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                            : 'text-[#4A5A66] hover:text-[#0F1E28]'
+                        }`}
+                      >
+                        Primary
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDayPlanMode(day, true)}
+                        aria-pressed={usePlanB}
+                        className={`rounded px-2 py-0.5 font-medium transition-surface cursor-pointer ${
+                          usePlanB
+                            ? 'bg-[#8A5E10] text-white shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                            : 'text-[#4A5A66] hover:text-[#0F1E28]'
+                        }`}
+                      >
+                        Plan B
+                      </button>
+                    </div>
                   )}
                 </div>
 
-                <p className="mt-1.5 text-[13px] text-slate-600">
+                <p className="mt-1.5 pl-8 text-[13px] text-[#4A5A66]">
                   {usePlanB && day.planBNote ? day.planBNote : day.summary}
                 </p>
 
-                {/* Interactive POI pills with live weekday closed-day guard */}
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {/* Interactive POI stops with live weekday closed-day guard */}
+                <div className="mt-2.5 pl-8 flex flex-wrap gap-1.5">
                   {poiList.map((poiId) => {
                     const poi = POI_BY_ID[poiId];
                     if (!poi) return null;
@@ -280,10 +312,10 @@ export function ItineraryTab({
                         key={poi.id}
                         type="button"
                         onClick={() => focusSinglePoi(poi.id, day.phase)}
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[13px] transition-surface cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[13px] transition-surface cursor-pointer ${
                           isClosedToday
-                            ? 'border-red-300 bg-red-50 text-red-800 hover:bg-red-100'
-                            : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 hover:bg-slate-100'
+                            ? 'border-[#D68A8A] bg-[#FDF2F2] text-[#8E2424] hover:bg-[#FCE8E8]'
+                            : 'border-[#DCDFD9] bg-[#F5F6F3] text-[#2E3E49] hover:border-[#C5CAC1] hover:bg-[#ECEEE9] hover:text-[#0F1E28]'
                         }`}
                         title={
                           isClosedToday
@@ -294,12 +326,12 @@ export function ItineraryTab({
                         <MapPin
                           size={12}
                           weight="fill"
-                          style={{ color: isClosedToday ? '#DC2626' : getCategoryColor(poi.category) }}
+                          style={{ color: isClosedToday ? '#A83232' : getCategoryColor(poi.category) }}
                           aria-hidden="true"
                         />
                         <span>{poi.name}</span>
                         {isClosedToday && (
-                          <WarningCircle size={13} weight="fill" className="text-red-600" aria-hidden="true" />
+                          <WarningCircle size={13} weight="fill" className="text-[#A83232]" aria-hidden="true" />
                         )}
                       </button>
                     );
@@ -309,7 +341,7 @@ export function ItineraryTab({
             );
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
