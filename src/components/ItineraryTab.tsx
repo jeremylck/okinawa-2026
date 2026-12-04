@@ -163,7 +163,7 @@ export function ItineraryTab({
         prevCoords = poi.coords;
       });
 
-      if (day.day === 5) {
+      if (day.day === 6) {
         const transferMins = estimateDriveMinutes(prevCoords, phase2Hotel.coords);
         totalMins += transferMins;
         stops.push({
@@ -321,11 +321,11 @@ export function ItineraryTab({
         </div>
       </div>
 
-      {/* 12-Day Architectural Timeline */}
+      {/* 14-Day Architectural Timeline */}
       <section aria-labelledby="schedule-heading" className="space-y-2.5">
         <div className="flex items-baseline justify-between gap-2">
           <h2 id="schedule-heading" className="font-display text-[18px] font-semibold text-[#0F1E28]">
-            12-Day Schedule
+            14-Day Schedule
           </h2>
           <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums">
             Bases: {selectedPhase1Id} · {selectedPhase2Id}
@@ -434,7 +434,7 @@ export function ItineraryTab({
                   </p>
                 )}
 
-                {!usePlanB && day.day === 9 && day.planBNote && (
+                {!usePlanB && day.day === 11 && day.planBNote && (
                   <p className="mt-1.5 pl-8 text-[13px] text-[#4A5A66]">
                     {day.planBNote}
                   </p>

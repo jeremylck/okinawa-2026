@@ -13,6 +13,8 @@ import { HotelsTab } from './components/HotelsTab';
 import { ItineraryTab } from './components/ItineraryTab';
 import { MapPanel } from './components/MapPanel';
 import { MatrixTab } from './components/MatrixTab';
+import { HOTELS } from './data/hotels';
+import { POI_BY_ID } from './data/pois';
 import type {
   ActiveRoute,
   BasemapId,
@@ -24,6 +26,15 @@ import type {
 } from './data/types';
 
 const STORAGE_KEY = 'okinawa-2026-planner-v1';
+
+const ALL_MAP_CATEGORIES: MapCategory[] = [
+  'hotels',
+  'sight',
+  'shop',
+  'matcha',
+  'food',
+  'transit',
+];
 
 interface PersistedState {
   currency: Currency;
@@ -72,7 +83,7 @@ export function App() {
   const [persisted, setPersisted] = useState<PersistedState>(loadInitialState);
   const [activeTab, setActiveTab] = useState<SidebarTab>('hotels');
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
-  const [categoryFilter, setCategoryFilter] = useState<MapCategory>('all');
+  const [activeCategories, setActiveCategories] = useState<MapCategory[]>(ALL_MAP_CATEGORIES);
   const [basemap, setBasemap] = useState<BasemapId>('esri-street');
   const [activeRoute, setActiveRoute] = useState<ActiveRoute | null>(null);
   const [focusTarget, setFocusTarget] = useState<{
@@ -111,10 +122,31 @@ export function App() {
     }, 3200);
   }, []);
 
+  const handleToggleCategory = useCallback((cat: MapCategory) => {
+    setActiveCategories((prev) => {
+      if (prev.length === ALL_MAP_CATEGORIES.length) {
+        return [cat];
+      }
+      if (prev.includes(cat)) {
+        const next = prev.filter((item) => item !== cat);
+        return next.length === 0 ? ALL_MAP_CATEGORIES : next;
+      }
+      return [...prev, cat];
+    });
+  }, []);
+
   const handleShowRoute = useCallback(
     (route: ActiveRoute, coords?: [number, number], focusId?: string) => {
       setActiveRoute(route);
       if (coords && focusId) {
+        const focusLayer: MapCategory | undefined = HOTELS.some((h) => h.id === focusId)
+          ? 'hotels'
+          : POI_BY_ID[focusId]?.category;
+        if (focusLayer) {
+          setActiveCategories((prev) =>
+            prev.includes(focusLayer) ? prev : [...prev, focusLayer]
+          );
+        }
         setFocusTarget({ coords, id: focusId, zoom: route.kind === 'hotel-all' ? 12 : 14 });
       } else {
         setFocusTarget(null);
@@ -185,7 +217,7 @@ export function App() {
 
   const tabs: Array<{ id: SidebarTab; label: string; icon: typeof Bed }> = [
     { id: 'hotels', label: 'Hotels', icon: Bed },
-    { id: 'itinerary', label: '12-Day', icon: CalendarBlank },
+    { id: 'itinerary', label: '14-Day', icon: CalendarBlank },
     { id: 'food', label: 'Food & Tea', icon: Coffee },
     { id: 'matrix', label: 'Matrix', icon: Calculator },
     { id: 'checklist', label: 'Checklist', icon: CheckSquare },
@@ -378,8 +410,8 @@ export function App() {
         >
           <MapPanel
             currency={persisted.currency}
-            categoryFilter={categoryFilter}
-            onCategoryFilterChange={setCategoryFilter}
+            activeCategories={activeCategories}
+            onToggleCategory={handleToggleCategory}
             basemap={basemap}
             onBasemapChange={setBasemap}
             activeRoute={activeRoute}

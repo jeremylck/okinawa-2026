@@ -33,6 +33,9 @@ export function FoodTeaTab({
   const [subTab, setSubTab] = useState<'matcha' | 'food'>('matcha');
   const [areaFilter, setAreaFilter] = useState<'All' | Area>('All');
 
+  const matchaCount = POIS.filter((p) => p.category === 'matcha').length;
+  const foodCount = POIS.filter((p) => p.category === 'food').length;
+
   const items = POIS.filter(
     (p) => p.category === subTab && (areaFilter === 'All' || p.area === areaFilter)
   );
@@ -97,7 +100,7 @@ export function FoodTeaTab({
               : 'text-[#4A5A66] hover:text-[#0F1E28]'
           }`}
         >
-          Matcha Trail (8)
+          Matcha Trail ({matchaCount})
         </button>
         <button
           type="button"
@@ -110,7 +113,7 @@ export function FoodTeaTab({
               : 'text-[#4A5A66] hover:text-[#0F1E28]'
           }`}
         >
-          Okinawa Food (14)
+          Okinawa Food ({foodCount})
         </button>
       </div>
 
