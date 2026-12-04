@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Car, Coffee, Minus, Plus, Trophy } from '@phosphor-icons/react';
+import { Car, CaretDown, Coffee, Minus, Plus, Trophy } from '@phosphor-icons/react';
 import { HOTELS } from '../data/hotels';
 import { ITINERARY_DAYS } from '../data/itinerary';
 import { POI_BY_ID } from '../data/pois';
@@ -64,11 +64,11 @@ export function MatrixTab({
 
   const grandTotalJpy = hotelTotalJpy + breakfastTotalJpy + car.totalJpy + parkingTotalJpy;
 
-  // Estimate total trip driving hours across Days 1–11 using active bases
+  // Estimate total trip driving hours across Days 1–13 using active bases
   const totalTripDrivingMins = useMemo(() => {
     let mins = 0;
     ITINERARY_DAYS.forEach((day) => {
-      if (day.day === 12) return;
+      if (day.day === 14) return;
       const base = day.phase === 1 ? h1 : h2;
       let prev = base.coords;
       day.poiIds.forEach((id) => {
@@ -105,58 +105,114 @@ export function MatrixTab({
             <span className="text-[13px] font-medium text-[#4A5A66]">2 Adults</span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 gap-3.5">
             <label className="block space-y-1.5 text-[13px]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#0F1E28]">
-                <span className="h-2 w-2 rounded-full bg-[#0E5A7A]" aria-hidden="true" />
-                <span>Phase 1 Hotel (4 nights: Dec 10–14)</span>
-              </span>
-              <select
-                value={h1.id}
-                onChange={(e) => onSelectPhase1(e.target.value)}
-                className="h-10 w-full rounded-md border border-[#C5CAC1] bg-white px-3 text-[14px] font-medium text-[#0F1E28] transition-surface hover:border-[#4A5A66]"
-              >
-                {phase1Hotels.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.id} · {h.name} ({h.sqm} sqm · {formatMoney(h.totalJpy, currency)})
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#0F1E28]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#0E5A7A]" aria-hidden="true" />
+                  <span>Phase 1 Hotel</span>
+                </span>
+                <span className="text-[12px] font-medium text-[#4A5A66] tabular-nums">
+                  5 nights · Dec 10–15
+                </span>
+              </div>
+              <div className="relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface hover:border-[#C5CAC1] hover:bg-white focus-within:border-[#0E5A7A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0E5A7A]/20">
+                <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]">
+                  <span className="shrink-0 font-semibold text-[#0E5A7A]">{h1.id}</span>
+                  <span className="truncate font-medium text-[#0F1E28]">{h1.name}</span>
+                </div>
+                <div className="flex shrink-0 items-center gap-2 text-[13px] tabular-nums">
+                  <span className="text-[12px] text-[#4A5A66]">{h1.sqm}m²</span>
+                  <span className="font-semibold text-[#0F1E28]">
+                    {formatMoney(h1.totalJpy, currency)}
+                  </span>
+                  <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                </div>
+                <select
+                  value={h1.id}
+                  onChange={(e) => onSelectPhase1(e.target.value)}
+                  aria-label="Phase 1 Hotel"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                >
+                  {phase1Hotels.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.id} · {h.name} · {h.sqm} sqm · {formatMoney(h.totalJpy, currency)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </label>
 
             <label className="block space-y-1.5 text-[13px]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#0F1E28]">
-                <span className="h-2 w-2 rounded-full bg-[#B84426]" aria-hidden="true" />
-                <span>Phase 2 Hotel (7 nights: Dec 14–21)</span>
-              </span>
-              <select
-                value={h2.id}
-                onChange={(e) => onSelectPhase2(e.target.value)}
-                className="h-10 w-full rounded-md border border-[#C5CAC1] bg-white px-3 text-[14px] font-medium text-[#0F1E28] transition-surface hover:border-[#4A5A66]"
-              >
-                {phase2Hotels.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.id} · {h.name} ({h.sqm} sqm · {formatMoney(h.totalJpy, currency)})
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#0F1E28]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#B84426]" aria-hidden="true" />
+                  <span>Phase 2 Hotel</span>
+                </span>
+                <span className="text-[12px] font-medium text-[#4A5A66] tabular-nums">
+                  8 nights · Dec 15–23
+                </span>
+              </div>
+              <div className="relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface hover:border-[#C5CAC1] hover:bg-white focus-within:border-[#0E5A7A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0E5A7A]/20">
+                <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]">
+                  <span className="shrink-0 font-semibold text-[#B84426]">{h2.id}</span>
+                  <span className="truncate font-medium text-[#0F1E28]">{h2.name}</span>
+                </div>
+                <div className="flex shrink-0 items-center gap-2 text-[13px] tabular-nums">
+                  <span className="text-[12px] text-[#4A5A66]">{h2.sqm}m²</span>
+                  <span className="font-semibold text-[#0F1E28]">
+                    {formatMoney(h2.totalJpy, currency)}
+                  </span>
+                  <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                </div>
+                <select
+                  value={h2.id}
+                  onChange={(e) => onSelectPhase2(e.target.value)}
+                  aria-label="Phase 2 Hotel"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                >
+                  {phase2Hotels.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.id} · {h.name} · {h.sqm} sqm · {formatMoney(h.totalJpy, currency)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </label>
 
             <label className="block space-y-1.5 text-[13px]">
-              <span className="font-medium text-[#0F1E28]">
-                Full-Trip Car Rental (Dec 10 to Dec 20/21)
-              </span>
-              <select
-                value={car.id}
-                onChange={(e) => onSelectCar(e.target.value)}
-                className="h-10 w-full rounded-md border border-[#C5CAC1] bg-white px-3 text-[14px] font-medium text-[#0F1E28] transition-surface hover:border-[#4A5A66]"
-              >
-                {CAR_RENTAL_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label} ({formatMoney(opt.totalJpy, currency)})
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#0F1E28]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#3B4D59]" aria-hidden="true" />
+                  <span>Full-Trip Car Rental</span>
+                </span>
+                <span className="text-[12px] font-medium text-[#4A5A66] tabular-nums">
+                  Dec 10–22/23
+                </span>
+              </div>
+              <div className="relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface hover:border-[#C5CAC1] hover:bg-white focus-within:border-[#0E5A7A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0E5A7A]/20">
+                <div className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#0F1E28]">
+                  {car.label}
+                </div>
+                <div className="flex shrink-0 items-center gap-2 text-[13px] tabular-nums">
+                  <span className="font-semibold text-[#0F1E28]">
+                    {formatMoney(car.totalJpy, currency)}
+                  </span>
+                  <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                </div>
+                <select
+                  value={car.id}
+                  onChange={(e) => onSelectCar(e.target.value)}
+                  aria-label="Full-Trip Car Rental"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                >
+                  {CAR_RENTAL_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label} · {formatMoney(opt.totalJpy, currency)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </label>
           </div>
         </div>
@@ -189,7 +245,7 @@ export function MatrixTab({
 
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="font-medium text-[#0F1E28]">Phase 1 ({h1.id}) · 0 to 4 mornings</div>
+              <div className="font-medium text-[#0F1E28]">Phase 1 ({h1.id}) · 0 to 5 mornings</div>
               <div className="text-[#4A5A66] tabular-nums">
                 {h1.breakfastIncluded
                   ? 'Included in Emerald Suite'
@@ -213,7 +269,7 @@ export function MatrixTab({
               <button
                 type="button"
                 aria-label="Increase Phase 1 breakfast mornings"
-                onClick={() => onChangePhase1Breakfast(Math.min(4, phase1BreakfastMornings + 1))}
+                onClick={() => onChangePhase1Breakfast(Math.min(5, phase1BreakfastMornings + 1))}
                 className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Plus size={14} aria-hidden="true" />
@@ -224,10 +280,10 @@ export function MatrixTab({
           <div className="flex items-center justify-between gap-3 pt-1">
             <div>
               <div className="font-medium text-[#0F1E28]">
-                Phase 2 ({h2.id}) · 0 to 6 usable mornings
+                Phase 2 ({h2.id}) · 0 to 7 usable mornings
               </div>
               <div className="text-[#4A5A66] tabular-nums">
-                {formatMoney(h2.breakfastJpyPerAdult * 2, currency)} / couple (Dec 21 5 AM excluded)
+                {formatMoney(h2.breakfastJpyPerAdult * 2, currency)} / couple (Dec 23 5 AM excluded)
               </div>
             </div>
             <div className="inline-flex items-center gap-2">
@@ -245,7 +301,7 @@ export function MatrixTab({
               <button
                 type="button"
                 aria-label="Increase Phase 2 breakfast mornings"
-                onClick={() => onChangePhase2Breakfast(Math.min(6, phase2BreakfastMornings + 1))}
+                onClick={() => onChangePhase2Breakfast(Math.min(7, phase2BreakfastMornings + 1))}
                 className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Plus size={14} aria-hidden="true" />
@@ -258,7 +314,7 @@ export function MatrixTab({
         <div className="bg-[#0F1E28] p-4 text-[#F5F6F3] space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-[13px] font-medium text-[#B7C4CE]">
-              Combined Trip Total (11 nights)
+              Combined Trip Total (13 nights)
             </span>
             <span className="font-display text-[22px] font-semibold text-white tabular-nums">
               {formatDualMoney(grandTotalJpy, currency)}
@@ -290,7 +346,7 @@ export function MatrixTab({
             <div className="flex justify-between pt-2 text-[#B7C4CE]">
               <span>Est. Total Trip Driving</span>
               <span className="font-semibold text-white">
-                ~{formatDuration(totalTripDrivingMins)} ({car.skipsDec21Taxi ? 'No OKA taxi needed' : '+Dec 21 6 AM taxi'})
+                ~{formatDuration(totalTripDrivingMins)} ({car.skipsDepartureTaxi ? 'No OKA taxi needed' : '+Dec 23 6 AM taxi'})
               </span>
             </div>
           </div>

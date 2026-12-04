@@ -31,7 +31,7 @@ export function Header({
           </h1>
           <span className="hidden sm:inline-block h-4 w-px bg-[#DCDFD9]" aria-hidden="true" />
           <span className="hidden sm:inline text-[13px] font-medium text-[#4A5A66] tabular-nums whitespace-nowrap">
-            Dec 10–21, 2026
+            Dec 10–23, 2026
           </span>
         </div>
 
@@ -42,7 +42,7 @@ export function Header({
           title="Jump to Scoot flight timeline"
         >
           <AirplaneTilt size={14} weight="bold" className="text-[#0E5A7A] shrink-0" aria-hidden="true" />
-          <span>TR834 · Dec 10 01:50 → TR835 · Dec 21 09:15</span>
+          <span>TR834 · Dec 10 01:50 → TR835 · Dec 23 09:15</span>
         </button>
       </div>
 

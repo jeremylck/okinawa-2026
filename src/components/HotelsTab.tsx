@@ -46,6 +46,12 @@ export function HotelsTab({
 
   const phase1Hotels = HOTELS.filter((h) => h.phase === 1);
   const phase2Hotels = HOTELS.filter((h) => h.phase === 2);
+  const topP5 = HOTELS.find((h) => h.id === 'P5') ?? phase1Hotels[0];
+  const topP4 = HOTELS.find((h) => h.id === 'P4') ?? phase1Hotels[0];
+  const topN2 = HOTELS.find((h) => h.id === 'N2') ?? phase2Hotels[0];
+  const totalNights = topP5.nights + topN2.nights;
+  const recommendedTotalJpy = topP5.totalJpy + topN2.totalJpy;
+  const runnerUpSavingsJpy = topP5.totalJpy - topP4.totalJpy;
 
   // Prefetch real OSRM road driving times for the expanded hotel's key destinations
   useEffect(() => {
@@ -397,12 +403,14 @@ export function HotelsTab({
             Recommended Pairing: Kafuu Resort (P5) &amp; THE NEST Naha (N2)
           </div>
           <p className="tabular-nums">
-            Official Room-Only total: <strong className="text-[#0F1E28]">{formatDualMoney(95060 + 101688, currency)}</strong>{' '}
-            for 11 nights (70 sqm condo suite + 26 sqm Superior Twin).
+            Scaled Room-Only total:{' '}
+            <strong className="text-[#0F1E28]">{formatDualMoney(recommendedTotalJpy, currency)}</strong>{' '}
+            for {totalNights} nights ({topP5.nights}N + {topN2.nights}N · scaled from Dec 3 nightly rates).
+            If Dec 14 night is sold out at Kafuu, keep 4N North + 9N Naha &amp; run Day 5&apos;s east-coast loop from Naha.
           </p>
           <p className="text-[#4A5A66]">
             Budget &amp; breakfast runner-up: <strong className="font-medium text-[#0F1E28]">REF Arena (P4) + THE NEST Naha (N2)</strong>{' '}
-            saves {formatMoney(95060 - 71800, currency)} with Vessel&apos;s ¥2,000/adult buffet.
+            saves {formatMoney(runnerUpSavingsJpy, currency)} with Vessel&apos;s ¥2,000/adult buffet.
           </p>
         </div>
       </div>
@@ -414,7 +422,7 @@ export function HotelsTab({
             <span>Phase 1 · North / Central</span>
           </h2>
           <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums whitespace-nowrap">
-            Dec 10–14 · 4 nights
+            Dec 10–15 · 5 nights
           </span>
         </div>
         {renderHotelList(phase1Hotels, 1)}
@@ -427,7 +435,7 @@ export function HotelsTab({
             <span>Phase 2 · Naha City Base</span>
           </h2>
           <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums whitespace-nowrap">
-            Dec 14–21 · 7 nights
+            Dec 15–23 · 8 nights
           </span>
         </div>
         {renderHotelList(phase2Hotels, 2)}

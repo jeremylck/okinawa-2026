@@ -2,7 +2,7 @@ export type Currency = 'SGD' | 'JPY';
 
 export type SidebarTab = 'hotels' | 'itinerary' | 'food' | 'matrix' | 'checklist';
 
-export type MapCategory = 'all' | 'hotels' | 'sight' | 'shop' | 'matcha' | 'food' | 'transit';
+export type MapCategory = 'hotels' | 'sight' | 'shop' | 'matcha' | 'food' | 'transit';
 
 export type BasemapId = 'esri-street' | 'esri-topo' | 'esri-sat' | 'gsi-std';
 
@@ -98,7 +98,7 @@ export interface CarRentalOption {
   totalJpy: number;
   days: number;
   nahaParkingNights: number;
-  skipsDec21Taxi: boolean;
+  skipsDepartureTaxi: boolean;
   insuranceSummary: string;
   etcSummary: string;
   dropoffSummary: string;

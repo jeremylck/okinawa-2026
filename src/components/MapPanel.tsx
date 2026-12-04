@@ -16,8 +16,8 @@ import { fetchRoadRoute, makeRoutePairKey, type RoadLeg } from '../utils/routing
 
 interface MapPanelProps {
   currency: Currency;
-  categoryFilter: MapCategory;
-  onCategoryFilterChange: (cat: MapCategory) => void;
+  activeCategories: MapCategory[];
+  onToggleCategory: (cat: MapCategory) => void;
   basemap: BasemapId;
   onBasemapChange: (bm: BasemapId) => void;
   activeRoute: ActiveRoute | null;
@@ -60,14 +60,13 @@ const BASEMAPS: Record<
   },
 };
 
-const FILTER_OPTIONS: Array<{ id: MapCategory; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'hotels', label: 'Hotels' },
-  { id: 'sight', label: 'Sights' },
-  { id: 'shop', label: 'Shop' },
-  { id: 'matcha', label: 'Matcha' },
-  { id: 'food', label: 'Food' },
-  { id: 'transit', label: 'Port / Air' },
+const FILTER_OPTIONS: Array<{ id: MapCategory; label: string; color: string }> = [
+  { id: 'hotels', label: 'Hotels', color: '#0E5A7A' },
+  { id: 'sight', label: 'Sights', color: '#0D646E' },
+  { id: 'shop', label: 'Shop', color: '#564587' },
+  { id: 'matcha', label: 'Matcha', color: '#265C42' },
+  { id: 'food', label: 'Food', color: '#A83232' },
+  { id: 'transit', label: 'Port / Air', color: '#3B4D59' },
 ];
 
 const OKINAWA_CENTER: [number, number] = [26.43, 127.80];
@@ -98,8 +97,8 @@ function getPoiIconSvg(cat: string): string {
 
 export function MapPanel({
   currency,
-  categoryFilter,
-  onCategoryFilterChange,
+  activeCategories,
+  onToggleCategory,
   basemap,
   onBasemapChange,
   activeRoute,
@@ -275,14 +274,14 @@ export function MapPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisibleOnMobile]);
 
-  // Render markers whenever filter, currency, or selected bases change
+  // Render markers whenever active layers, currency, or selected bases change
   useEffect(() => {
     const layer = markersLayerRef.current;
     if (!layer) return;
     layer.clearLayers();
     markerMapRef.current = {};
 
-    const showHotels = categoryFilter === 'all' || categoryFilter === 'hotels';
+    const showHotels = activeCategories.includes('hotels');
 
     if (showHotels) {
       HOTELS.forEach((hotel) => {
@@ -349,7 +348,7 @@ export function MapPanel({
     }
 
     POIS.forEach((poi) => {
-      if (categoryFilter !== 'all' && categoryFilter !== poi.category) return;
+      if (!activeCategories.includes(poi.category)) return;
       const color = getCategoryColor(poi.category);
       const svg = getPoiIconSvg(poi.category);
       const icon = L.divIcon({
@@ -399,7 +398,7 @@ export function MapPanel({
         .addTo(layer);
       markerMapRef.current[poi.id] = marker;
     });
-  }, [categoryFilter, currency, selectedPhase1Id, selectedPhase2Id]);
+  }, [activeCategories, currency, selectedPhase1Id, selectedPhase2Id]);
 
   // Draw routes (instant curved fallback, then upgrade to real OSRM road-following routes)
   useEffect(() => {
@@ -724,31 +723,50 @@ export function MapPanel({
     <div className="relative h-full w-full overflow-hidden bg-[#DDE3E0]">
       <div ref={mapContainerRef} className="h-full w-full" aria-label="Okinawa interactive map" />
 
-      {/* Top-Left Category Filter Pills */}
-      <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-[450] flex flex-wrap items-start justify-between gap-2">
+      {/* Top Floating Map Controls (Matched h-9 across Layer Pills & Right Controls) */}
+      <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-[450] flex flex-wrap items-center justify-between gap-2">
         <div
           role="group"
-          aria-label="Map category filters"
-          className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-lg border border-[#DCDFD9] bg-white/92 p-1 shadow-[0_4px_18px_rgba(15,30,40,0.09)] backdrop-blur-md"
+          aria-label="Map layer filters"
+          className="pointer-events-auto flex flex-wrap items-center gap-1.5"
         >
-          {FILTER_OPTIONS.map((opt) => {
-            const active = categoryFilter === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => onCategoryFilterChange(opt.id)}
-                aria-pressed={active}
-                className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-surface cursor-pointer ${
-                  active
-                    ? 'bg-[#0F1E28] text-white'
-                    : 'text-[#2E3E49] hover:bg-[#F5F6F3] hover:text-[#0F1E28]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+          {(() => {
+            const isAllActive = activeCategories.length === FILTER_OPTIONS.length;
+            return FILTER_OPTIONS.map((opt) => {
+              const active = activeCategories.includes(opt.id);
+              const pillCls = isAllActive
+                ? 'border-[#DCDFD9] bg-white/95 text-[#0F1E28] shadow-[0_4px_14px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3]'
+                : active
+                ? 'border-[#0F1E28] bg-[#0F1E28] text-white shadow-[0_4px_14px_rgba(15,30,40,0.16)] hover:bg-[#19303F]'
+                : 'border-[#DCDFD9]/85 bg-white/68 text-[#5B6B76] shadow-none backdrop-blur-sm hover:bg-white/92 hover:text-[#0F1E28]';
+              const dotCls = isAllActive
+                ? 'h-2 w-2 shrink-0 rounded-full'
+                : active
+                ? 'h-2 w-2 shrink-0 rounded-full ring-1 ring-white/80'
+                : 'h-2 w-2 shrink-0 rounded-full border-[1.5px] bg-transparent';
+
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onToggleCategory(opt.id)}
+                  aria-pressed={active}
+                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[13px] font-medium transition-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E5A7A] ${pillCls}`}
+                >
+                  <span
+                    className={dotCls}
+                    style={
+                      isAllActive || active
+                        ? { backgroundColor: opt.color }
+                        : { borderColor: opt.color }
+                    }
+                    aria-hidden="true"
+                  />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            });
+          })()}
         </div>
 
         {/* Top-Right Basemap Switcher & Map Actions */}
@@ -758,7 +776,7 @@ export function MapPanel({
               type="button"
               onClick={() => setBasemapMenuOpen((v) => !v)}
               aria-expanded={basemapMenuOpen}
-              className="rounded-lg border border-[#DCDFD9] bg-white/92 px-3 py-1.5 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_18px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer"
+              className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg border border-[#DCDFD9] bg-white/95 px-3 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_14px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E5A7A]"
             >
               {BASEMAPS[basemap].label}
             </button>
@@ -789,7 +807,7 @@ export function MapPanel({
             <button
               type="button"
               onClick={onClearRoute}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#DCDFD9] bg-white/92 px-3 py-1.5 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_18px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer"
+              className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#DCDFD9] bg-white/95 px-3 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_14px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E5A7A]"
             >
               <X size={14} aria-hidden="true" />
               <span>Clear Routes</span>
@@ -799,7 +817,7 @@ export function MapPanel({
           <button
             type="button"
             onClick={handleResetView}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#DCDFD9] bg-white/92 px-3 py-1.5 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_18px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DCDFD9] bg-white/95 px-3 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_14px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E5A7A]"
           >
             <ArrowsOutSimple size={14} aria-hidden="true" />
             <span>Reset View</span>

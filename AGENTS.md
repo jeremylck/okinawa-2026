@@ -1,6 +1,6 @@
 # Okinawa 2026 Trip Planner — Agent Guidelines
 
-Interactive 2-base Okinawa holiday planner (Dec 10–21, 2026) built with React 19, TypeScript, Vite 6, Tailwind CSS v4, Leaflet, and Phosphor Icons.
+Interactive 2-base Okinawa holiday planner (Dec 10–23, 2026) built with React 19, TypeScript, Vite 6, Tailwind CSS v4, Leaflet, and Phosphor Icons.
 
 ## Tech Stack & Commands
 
