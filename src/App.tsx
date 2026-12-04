@@ -116,6 +116,11 @@ export function App() {
       setActiveRoute(route);
       if (coords && focusId) {
         setFocusTarget({ coords, id: focusId, zoom: route.kind === 'hotel-all' ? 12 : 14 });
+      } else {
+        setFocusTarget(null);
+      }
+      if (typeof window !== 'undefined' && window.innerWidth < 1024 && route.kind !== 'hotel-all') {
+        setMobileView('map');
       }
     },
     []

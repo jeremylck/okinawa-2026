@@ -117,11 +117,65 @@ export function MapPanel({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routesLayerRef = useRef<L.LayerGroup | null>(null);
   const markerMapRef = useRef<Record<string, L.Marker>>({});
+  const pendingBoundsRef = useRef<L.LatLngBounds | null>(null);
+  const pendingFocusRef = useRef<{ coords: [number, number]; id: string; zoom: number } | null>(null);
   const [basemapMenuOpen, setBasemapMenuOpen] = useState(false);
   const [routeMeta, setRouteMeta] = useState<{
     loading: boolean;
     summaryOverride: string | null;
   }>({ loading: false, summaryOverride: null });
+
+  const isMapReadyVisible = (map: L.Map): boolean => {
+    const el = map.getContainer();
+    return Boolean(el && el.clientWidth >= 50 && el.clientHeight >= 50);
+  };
+
+  const safeFitBounds = (map: L.Map, bounds: L.LatLngBounds, animate = true): boolean => {
+    if (!bounds.isValid()) return false;
+    if (!isMapReadyVisible(map)) {
+      pendingBoundsRef.current = bounds;
+      return false;
+    }
+    map.invalidateSize({ animate: false });
+    const size = map.getSize();
+    if (size.x < 50 || size.y < 50) {
+      pendingBoundsRef.current = bounds;
+      return false;
+    }
+    const pad = Math.max(16, Math.min(56, Math.floor(Math.min(size.x, size.y) * 0.14)));
+    pendingBoundsRef.current = null;
+    map.fitBounds(bounds, {
+      padding: [pad, pad],
+      maxZoom: 14,
+      animate,
+    });
+    return true;
+  };
+
+  const flushPendingCamera = (map: L.Map) => {
+    if (!isMapReadyVisible(map)) return;
+    map.invalidateSize({ animate: false });
+    if (pendingBoundsRef.current) {
+      const b = pendingBoundsRef.current;
+      pendingBoundsRef.current = null;
+      safeFitBounds(map, b, false);
+    }
+    if (pendingFocusRef.current) {
+      const f = pendingFocusRef.current;
+      pendingFocusRef.current = null;
+      if (!pendingBoundsRef.current && !activeRoute) {
+        map.flyTo(f.coords, f.zoom, { duration: 0.45 });
+      }
+      const marker = markerMapRef.current[f.id];
+      if (marker) {
+        setTimeout(() => {
+          if (isMapReadyVisible(map)) {
+            marker.openPopup();
+          }
+        }, 220);
+      }
+    }
+  };
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -149,7 +203,15 @@ export function MapPanel({
     markersLayerRef.current = markersLayer;
     routesLayerRef.current = routesLayer;
 
+    const ro = new ResizeObserver(() => {
+      if (isMapReadyVisible(map)) {
+        requestAnimationFrame(() => flushPendingCamera(map));
+      }
+    });
+    ro.observe(mapContainerRef.current);
+
     return () => {
+      ro.disconnect();
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
@@ -196,14 +258,21 @@ export function MapPanel({
     tileLayerRef.current = nextLayer;
   }, [basemap]);
 
-  // Recalculate size when toggled on mobile
+  // Recalculate size and flush any queued bounds/focus when toggled on mobile
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !isVisibleOnMobile) return;
-    const t = setTimeout(() => {
-      map.invalidateSize();
-    }, 60);
-    return () => clearTimeout(t);
+    let rafId = 0;
+    const t = window.setTimeout(() => {
+      rafId = requestAnimationFrame(() => {
+        flushPendingCamera(map);
+      });
+    }, 40);
+    return () => {
+      window.clearTimeout(t);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisibleOnMobile]);
 
   // Render markers whenever filter, currency, or selected bases change
@@ -273,7 +342,7 @@ export function MapPanel({
         `;
 
         const marker = L.marker(hotel.coords, { icon, zIndexOffset: hotel.isTopPick ? 300 : 200 })
-          .bindPopup(popupHtml)
+          .bindPopup(popupHtml, { autoPanPaddingTopLeft: L.point(12, 138) })
           .addTo(layer);
         markerMapRef.current[hotel.id] = marker;
       });
@@ -326,7 +395,7 @@ export function MapPanel({
       `;
 
       const marker = L.marker(poi.coords, { icon, zIndexOffset: 50 })
-        .bindPopup(popupHtml)
+        .bindPopup(popupHtml, { autoPanPaddingTopLeft: L.point(12, 138) })
         .addTo(layer);
       markerMapRef.current[poi.id] = marker;
     });
@@ -420,11 +489,7 @@ export function MapPanel({
     }
 
     if (initialBounds.length >= 2) {
-      map.fitBounds(L.latLngBounds(initialBounds), {
-        padding: [56, 56],
-        maxZoom: 14,
-        animate: true,
-      });
+      safeFitBounds(map, L.latLngBounds(initialBounds), true);
     }
 
     // If single stop is walk or rail, keep its transit/walk time directly without OSRM driving lookup
@@ -504,11 +569,7 @@ export function MapPanel({
         drawStopBadges();
 
         if (roadBounds.length >= 2) {
-          map.fitBounds(L.latLngBounds(roadBounds), {
-            padding: [56, 56],
-            maxZoom: 14,
-            animate: true,
-          });
+          safeFitBounds(map, L.latLngBounds(roadBounds), true);
         }
 
         const summaryText = activeRoute.isSequential
@@ -607,11 +668,7 @@ export function MapPanel({
       });
 
       if (roadBounds.length >= 2) {
-        map.fitBounds(L.latLngBounds(roadBounds), {
-          padding: [56, 56],
-          maxZoom: 14,
-          animate: true,
-        });
+        safeFitBounds(map, L.latLngBounds(roadBounds), true);
       }
 
       setRouteMeta({
@@ -627,19 +684,40 @@ export function MapPanel({
     };
   }, [activeRoute, onRoadTimesResolved]);
 
-  // Fly to focused POI / Hotel and open popup
+  // Fly to focused POI / Hotel and open popup (only when map container is visible & sized)
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !focusTarget) return;
-    map.flyTo(focusTarget.coords, focusTarget.zoom ?? 14, { duration: 0.55 });
+    if (!map) return;
+    if (!focusTarget) {
+      pendingFocusRef.current = null;
+      map.closePopup();
+      return;
+    }
+    const zoom = focusTarget.zoom ?? 14;
+    if (!isMapReadyVisible(map)) {
+      pendingFocusRef.current = { coords: focusTarget.coords, id: focusTarget.id, zoom };
+      return;
+    }
+    pendingFocusRef.current = null;
+    if (!activeRoute || activeRoute.kind === 'hotel-all') {
+      map.flyTo(focusTarget.coords, zoom, { duration: 0.5 });
+    }
     const marker = markerMapRef.current[focusTarget.id];
     if (marker) {
-      setTimeout(() => marker.openPopup(), 260);
+      const t = window.setTimeout(() => {
+        if (isMapReadyVisible(map)) {
+          marker.openPopup();
+        }
+      }, 260);
+      return () => window.clearTimeout(t);
     }
-  }, [focusTarget]);
+  }, [focusTarget, activeRoute]);
 
   const handleResetView = () => {
-    mapRef.current?.flyTo(OKINAWA_CENTER, OKINAWA_ZOOM, { duration: 0.5 });
+    const map = mapRef.current;
+    if (!map || !isMapReadyVisible(map)) return;
+    map.invalidateSize({ animate: false });
+    map.flyTo(OKINAWA_CENTER, OKINAWA_ZOOM, { duration: 0.5 });
   };
 
   return (
