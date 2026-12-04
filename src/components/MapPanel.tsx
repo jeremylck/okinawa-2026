@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { ArrowsOutSimple, Path, X } from '@phosphor-icons/react';
 import { HOTELS } from '../data/hotels';
 import { POIS } from '../data/pois';
-import type { ActiveRoute, BasemapId, Currency, MapCategory } from '../data/types';
+import type { ActiveRoute, BasemapId, Currency, MapCategory, ResolvedRoadTime } from '../data/types';
 import {
   buildCurvedArc,
   buildGoogleMapsUrl,
@@ -12,7 +12,7 @@ import {
   getCategoryColor,
   getCategoryLabel,
 } from '../utils/format';
-import { fetchRoadRoute, type RoadLeg } from '../utils/routing';
+import { fetchRoadRoute, makeRoutePairKey, type RoadLeg } from '../utils/routing';
 
 interface MapPanelProps {
   currency: Currency;
@@ -26,6 +26,7 @@ interface MapPanelProps {
   selectedPhase1Id: string;
   selectedPhase2Id: string;
   isVisibleOnMobile: boolean;
+  onRoadTimesResolved: (updates: Record<string, ResolvedRoadTime>) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -107,6 +108,7 @@ export function MapPanel({
   selectedPhase1Id,
   selectedPhase2Id,
   isVisibleOnMobile,
+  onRoadTimesResolved,
   onNotify,
 }: MapPanelProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -361,18 +363,23 @@ export function MapPanel({
       });
     };
 
-    const drawTimePill = (coords: [number, number], minutes: number, isSequential: boolean) => {
+    const drawTimePill = (
+      coords: [number, number],
+      minutes: number,
+      isSequential: boolean,
+      modeSuffix?: 'walk' | 'rail' | 'drive' | 'taxi'
+    ) => {
+      const label =
+        modeSuffix === 'walk' || modeSuffix === 'rail'
+          ? `${formatDuration(minutes)} ${modeSuffix}`
+          : formatDuration(minutes);
       const pill = L.divIcon({
         className: 'ok-time-pill',
-        iconSize: [68, 22],
-        iconAnchor: [34, 11],
+        iconSize: [78, 22],
+        iconAnchor: [39, 11],
         html: isSequential
-          ? `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#0F1E28;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(15,30,40,0.3);font-variant-numeric:tabular-nums;">${formatDuration(
-              minutes
-            )}</div>`
-          : `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#fff;color:#0F1E28;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid ${activeRoute.color};box-shadow:0 2px 6px rgba(15,30,40,0.22);font-variant-numeric:tabular-nums;">${formatDuration(
-              minutes
-            )}</div>`,
+          ? `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#0F1E28;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(15,30,40,0.3);font-variant-numeric:tabular-nums;">${label}</div>`
+          : `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#fff;color:#0F1E28;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid ${activeRoute.color};box-shadow:0 2px 6px rgba(15,30,40,0.22);font-variant-numeric:tabular-nums;">${label}</div>`,
       });
       L.marker(coords, { icon: pill, interactive: false, zIndexOffset: 400 }).addTo(routesLayer);
     };
@@ -390,7 +397,7 @@ export function MapPanel({
           opacity: 0.55,
           dashArray: '6 5',
         }).addTo(routesLayer);
-        drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, true);
+        drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, true, stop.mode);
         prevCoords = stop.coords;
       });
       drawStopBadges();
@@ -405,10 +412,10 @@ export function MapPanel({
         L.polyline(arc, {
           color: activeRoute.color,
           weight: 3,
-          opacity: 0.55,
-          dashArray: '6 5',
+          opacity: stop.mode === 'walk' || stop.mode === 'rail' ? 0.85 : 0.55,
+          dashArray: stop.mode === 'rail' ? '4 6' : '6 5',
         }).addTo(routesLayer);
-        drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, false);
+        drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, false, stop.mode);
       });
     }
 
@@ -418,6 +425,22 @@ export function MapPanel({
         maxZoom: 14,
         animate: true,
       });
+    }
+
+    // If single stop is walk or rail, keep its transit/walk time directly without OSRM driving lookup
+    const singleStop = activeRoute.stops.length === 1 ? activeRoute.stops[0] : null;
+    if (
+      !activeRoute.isSequential &&
+      singleStop &&
+      (singleStop.mode === 'walk' || singleStop.mode === 'rail')
+    ) {
+      setRouteMeta({
+        loading: false,
+        summaryOverride: `Estimated ${singleStop.mode} time: ${formatDuration(
+          singleStop.minutes
+        )} from ${activeRoute.originLabel}`,
+      });
+      return;
     }
 
     // 2. Fetch real road-following routes via OSRM
@@ -437,10 +460,19 @@ export function MapPanel({
           return;
         }
 
+        if (!activeRoute.isSequential && activeRoute.originId && singleStop && road.legs[0]) {
+          onRoadTimesResolved({
+            [makeRoutePairKey(activeRoute.originId, singleStop.id)]: {
+              minutes: road.legs[0].durationMinutes,
+              distanceKm: road.legs[0].distanceKm,
+            },
+          });
+        }
+
         routesLayer.clearLayers();
         const roadBounds: [number, number][] = [];
 
-        road.legs.forEach((leg: RoadLeg) => {
+        road.legs.forEach((leg: RoadLeg, idx: number) => {
           leg.coords.forEach((pt) => roadBounds.push(pt));
           // Google Maps-style crisp white casing + colored road polyline
           L.polyline(leg.coords, {
@@ -460,7 +492,12 @@ export function MapPanel({
 
           const mid = leg.coords[Math.floor(leg.coords.length / 2)];
           if (mid) {
-            drawTimePill(mid, leg.durationMinutes, activeRoute.isSequential);
+            drawTimePill(
+              mid,
+              leg.durationMinutes,
+              activeRoute.isSequential,
+              activeRoute.stops[idx]?.mode
+            );
           }
         });
 
@@ -486,24 +523,45 @@ export function MapPanel({
         return;
       }
 
-      // Radial multi-stop hotel view: fetch in small batches of 2
+      // Radial multi-stop hotel view: fetch drive/taxi stops in batches of 2; keep walk/rail as arcs
       const legResults: Array<RoadLeg | null> = new Array(activeRoute.stops.length).fill(null);
-      for (let i = 0; i < activeRoute.stops.length; i += 2) {
+      const driveIndices = activeRoute.stops
+        .map((stop, idx) => ({ stop, idx }))
+        .filter(({ stop }) => stop.mode !== 'walk' && stop.mode !== 'rail');
+
+      for (let i = 0; i < driveIndices.length; i += 2) {
         if (controller.signal.aborted) return;
-        const batch = activeRoute.stops.slice(i, i + 2);
+        const batch = driveIndices.slice(i, i + 2);
         const res = await Promise.all(
-          batch.map((stop) =>
+          batch.map(({ stop }) =>
             fetchRoadRoute([activeRoute.originCoords, stop.coords], controller.signal)
           )
         );
         res.forEach((r, offset) => {
-          legResults[i + offset] = r?.legs[0] ?? null;
+          legResults[batch[offset].idx] = r?.legs[0] ?? null;
         });
       }
 
       if (controller.signal.aborted) return;
+
+      if (activeRoute.originId) {
+        const updates: Record<string, ResolvedRoadTime> = {};
+        activeRoute.stops.forEach((stop, idx) => {
+          const leg = legResults[idx];
+          if (leg) {
+            updates[makeRoutePairKey(activeRoute.originId!, stop.id)] = {
+              minutes: leg.durationMinutes,
+              distanceKm: leg.distanceKm,
+            };
+          }
+        });
+        if (Object.keys(updates).length > 0) {
+          onRoadTimesResolved(updates);
+        }
+      }
+
       const anySuccess = legResults.some((l) => l !== null);
-      if (!anySuccess) {
+      if (!anySuccess && driveIndices.length > 0) {
         setRouteMeta({ loading: false, summaryOverride: null });
         return;
       }
@@ -530,7 +588,7 @@ export function MapPanel({
             lineJoin: 'round',
           }).addTo(routesLayer);
           const mid = leg.coords[Math.floor(leg.coords.length / 2)];
-          if (mid) drawTimePill(mid, leg.durationMinutes, false);
+          if (mid) drawTimePill(mid, leg.durationMinutes, false, stop.mode);
         } else {
           roadBounds.push(stop.coords);
           const arc = buildCurvedArc(
@@ -541,10 +599,10 @@ export function MapPanel({
           L.polyline(arc, {
             color: activeRoute.color,
             weight: 3,
-            opacity: 0.7,
-            dashArray: '6 5',
+            opacity: stop.mode === 'walk' || stop.mode === 'rail' ? 0.85 : 0.7,
+            dashArray: stop.mode === 'rail' ? '4 6' : '6 5',
           }).addTo(routesLayer);
-          drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, false);
+          drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, false, stop.mode);
         }
       });
 
@@ -558,7 +616,7 @@ export function MapPanel({
 
       setRouteMeta({
         loading: false,
-        summaryOverride: `Showing ${activeRoute.stops.length} road routes from ${activeRoute.originLabel}`,
+        summaryOverride: `Showing ${activeRoute.stops.length} routes from ${activeRoute.originLabel}`,
       });
     };
 
@@ -567,7 +625,7 @@ export function MapPanel({
     return () => {
       controller.abort();
     };
-  }, [activeRoute]);
+  }, [activeRoute, onRoadTimesResolved]);
 
   // Fly to focused POI / Hotel and open popup
   useEffect(() => {

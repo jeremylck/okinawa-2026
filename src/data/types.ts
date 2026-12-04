@@ -62,6 +62,16 @@ export interface POI {
   indexNumber?: number;
 }
 
+export type ItineraryItemStatus = 'done' | 'skipped';
+
+export interface ItineraryItem {
+  id: string;
+  time: string;
+  label: string;
+  note?: string;
+  poiIds?: string[];
+}
+
 export interface ItineraryDay {
   day: number;
   dateIso: string; // '2026-12-10'
@@ -73,7 +83,9 @@ export interface ItineraryDay {
   weatherSensitivity: 'Low' | 'Moderate' | 'High';
   summary: string;
   poiIds: string[];
+  items: ItineraryItem[];
   planBPoiIds?: string[];
+  planBItems?: ItineraryItem[];
   planBLabel?: string;
   planBNote?: string;
 }
@@ -100,10 +112,16 @@ export interface ChecklistItemDef {
   detail: string;
 }
 
+export interface ResolvedRoadTime {
+  minutes: number;
+  distanceKm: number;
+}
+
 export interface ActiveRoute {
   kind: 'hotel-all' | 'hotel-single' | 'day-loop' | 'poi-focus';
   title: string;
   subtitle: string;
+  originId?: string;
   originCoords: [number, number];
   originLabel: string;
   stops: Array<{
@@ -111,6 +129,7 @@ export interface ActiveRoute {
     name: string;
     coords: [number, number];
     minutes: number;
+    mode?: 'drive' | 'walk' | 'rail' | 'taxi';
     color: string;
     stepNumber?: number;
   }>;

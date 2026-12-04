@@ -38,8 +38,25 @@ const STORAGE_CACHE_KEY = 'okinawa-2026-osrm-cache-v1';
 const MAX_CACHE_ENTRIES = 60;
 const memoryCache = new Map<string, RoadRouteResult>();
 
+export function makeRoutePairKey(originId: string, destId: string): string {
+  return `${originId}->${destId}`;
+}
+
 function makeCacheKey(waypoints: [number, number][]): string {
   return waypoints.map(([lat, lng]) => `${lat.toFixed(4)},${lng.toFixed(4)}`).join(';');
+}
+
+export function getCachedRoadRoute(waypoints: [number, number][]): RoadRouteResult | null {
+  if (waypoints.length < 2) return null;
+  const key = makeCacheKey(waypoints);
+  const inMem = memoryCache.get(key);
+  if (inMem) return inMem;
+  const stored = loadFromLocalStorage(key);
+  if (stored) {
+    memoryCache.set(key, stored);
+    return stored;
+  }
+  return null;
 }
 
 function loadFromLocalStorage(key: string): RoadRouteResult | null {

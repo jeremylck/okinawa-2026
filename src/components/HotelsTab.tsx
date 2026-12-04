@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bed,
   Car,
@@ -11,7 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import { HOTELS } from '../data/hotels';
 import { POI_BY_ID } from '../data/pois';
-import type { ActiveRoute, Currency, Hotel } from '../data/types';
+import type { ActiveRoute, Currency, Hotel, ResolvedRoadTime } from '../data/types';
 import {
   buildGoogleMapsUrl,
   formatDualMoney,
@@ -19,11 +19,14 @@ import {
   formatMoney,
   formatSqmRate,
 } from '../utils/format';
+import { fetchRoadRoute, getCachedRoadRoute, makeRoutePairKey } from '../utils/routing';
 
 interface HotelsTabProps {
   currency: Currency;
   selectedPhase1Id: string;
   selectedPhase2Id: string;
+  roadTimes: Record<string, ResolvedRoadTime>;
+  onRoadTimesResolved: (updates: Record<string, ResolvedRoadTime>) => void;
   onSelectBaseHotel: (phase: 1 | 2, hotelId: string) => void;
   onShowRoute: (route: ActiveRoute, focusCoords?: [number, number], focusId?: string) => void;
   onNotify: (msg: string) => void;
@@ -33,6 +36,8 @@ export function HotelsTab({
   currency,
   selectedPhase1Id,
   selectedPhase2Id,
+  roadTimes,
+  onRoadTimesResolved,
   onSelectBaseHotel,
   onShowRoute,
   onNotify,
@@ -42,6 +47,68 @@ export function HotelsTab({
   const phase1Hotels = HOTELS.filter((h) => h.phase === 1);
   const phase2Hotels = HOTELS.filter((h) => h.phase === 2);
 
+  // Prefetch real OSRM road driving times for the expanded hotel's key destinations
+  useEffect(() => {
+    const hotel = HOTELS.find((h) => h.id === expandedId);
+    if (!hotel) return;
+
+    const controller = new AbortController();
+    const cachedUpdates: Record<string, ResolvedRoadTime> = {};
+    const toFetch: Array<{ poiId: string; coords: [number, number] }> = [];
+
+    hotel.keyDestinations.forEach((dest) => {
+      if (dest.mode === 'walk' || dest.mode === 'rail') return;
+      const poi = POI_BY_ID[dest.poiId];
+      if (!poi) return;
+      const key = makeRoutePairKey(hotel.id, dest.poiId);
+      const cached = getCachedRoadRoute([hotel.coords, poi.coords]);
+      if (cached?.legs[0]) {
+        cachedUpdates[key] = {
+          minutes: cached.legs[0].durationMinutes,
+          distanceKm: cached.legs[0].distanceKm,
+        };
+      } else {
+        toFetch.push({ poiId: dest.poiId, coords: poi.coords });
+      }
+    });
+
+    if (Object.keys(cachedUpdates).length > 0) {
+      onRoadTimesResolved(cachedUpdates);
+    }
+
+    if (toFetch.length === 0) return;
+
+    const loadMissing = async () => {
+      for (let i = 0; i < toFetch.length; i += 2) {
+        if (controller.signal.aborted) return;
+        const batch = toFetch.slice(i, i + 2);
+        const results = await Promise.all(
+          batch.map((item) => fetchRoadRoute([hotel.coords, item.coords], controller.signal))
+        );
+        if (controller.signal.aborted) return;
+        const batchUpdates: Record<string, ResolvedRoadTime> = {};
+        results.forEach((res, idx) => {
+          const leg = res?.legs[0];
+          if (leg) {
+            batchUpdates[makeRoutePairKey(hotel.id, batch[idx].poiId)] = {
+              minutes: leg.durationMinutes,
+              distanceKm: leg.distanceKm,
+            };
+          }
+        });
+        if (Object.keys(batchUpdates).length > 0) {
+          onRoadTimesResolved(batchUpdates);
+        }
+      }
+    };
+
+    void loadMissing();
+
+    return () => {
+      controller.abort();
+    };
+  }, [expandedId, onRoadTimesResolved]);
+
   const handleExpandHotel = (hotel: Hotel) => {
     setExpandedId(hotel.id);
     const phaseColor = hotel.phase === 1 ? '#0E5A7A' : '#B84426';
@@ -49,11 +116,13 @@ export function HotelsTab({
       .map((d) => {
         const poi = POI_BY_ID[d.poiId];
         if (!poi) return null;
+        const resolved = roadTimes[makeRoutePairKey(hotel.id, d.poiId)];
         return {
           id: poi.id,
           name: d.label,
           coords: poi.coords,
-          minutes: d.minutes,
+          minutes: d.mode === 'walk' || d.mode === 'rail' ? d.minutes : resolved?.minutes ?? d.minutes,
+          mode: d.mode,
           color: phaseColor,
         };
       })
@@ -64,6 +133,7 @@ export function HotelsTab({
         kind: 'hotel-all',
         title: `${hotel.id} · ${hotel.name}`,
         subtitle: `Showing ${stops.length} key destination routes from ${hotel.locationLabel}`,
+        originId: hotel.id,
         originCoords: hotel.coords,
         originLabel: hotel.name,
         stops,
@@ -75,15 +145,27 @@ export function HotelsTab({
     );
   };
 
-  const handleIsolateDestination = (hotel: Hotel, poiId: string, label: string, minutes: number) => {
+  const handleIsolateDestination = (
+    hotel: Hotel,
+    poiId: string,
+    label: string,
+    minutes: number,
+    mode: 'drive' | 'walk' | 'rail' | 'taxi'
+  ) => {
     const poi = POI_BY_ID[poiId];
     if (!poi) return;
     const phaseColor = hotel.phase === 1 ? '#0E5A7A' : '#B84426';
+    const resolved = roadTimes[makeRoutePairKey(hotel.id, poiId)];
+    const effectiveMinutes = mode === 'walk' || mode === 'rail' ? minutes : resolved?.minutes ?? minutes;
     onShowRoute(
       {
         kind: 'hotel-single',
         title: `${hotel.id} → ${label}`,
-        subtitle: `Estimated travel time: ${formatDuration(minutes)}`,
+        subtitle:
+          mode === 'walk' || mode === 'rail'
+            ? `Estimated ${mode} time: ${formatDuration(effectiveMinutes)}`
+            : `Estimated travel time: ${formatDuration(effectiveMinutes)}`,
+        originId: hotel.id,
         originCoords: hotel.coords,
         originLabel: hotel.name,
         stops: [
@@ -91,7 +173,8 @@ export function HotelsTab({
             id: poi.id,
             name: label,
             coords: poi.coords,
-            minutes,
+            minutes: effectiveMinutes,
+            mode,
             color: phaseColor,
           },
         ],
@@ -243,22 +326,38 @@ export function HotelsTab({
                       Isolate drive route from {hotel.id}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {hotel.keyDestinations.map((dest) => (
-                        <button
-                          key={dest.poiId}
-                          type="button"
-                          onClick={() =>
-                            handleIsolateDestination(hotel, dest.poiId, dest.label, dest.minutes)
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#DCDFD9] bg-[#F5F6F3] px-2.5 py-1 text-[13px] text-[#2E3E49] hover:border-[#C5CAC1] hover:bg-[#ECEEE9] hover:text-[#0F1E28] transition-surface cursor-pointer tabular-nums"
-                        >
-                          <NavigationArrow size={13} style={{ color: accentColor }} aria-hidden="true" />
-                          <span>{dest.label}</span>
-                          <span className="font-semibold text-[#0F1E28]">
-                            {formatDuration(dest.minutes)}
-                          </span>
-                        </button>
-                      ))}
+                      {hotel.keyDestinations.map((dest) => {
+                        const resolved = roadTimes[makeRoutePairKey(hotel.id, dest.poiId)];
+                        const displayMins =
+                          dest.mode === 'walk' || dest.mode === 'rail'
+                            ? dest.minutes
+                            : resolved?.minutes ?? dest.minutes;
+                        const modeTag =
+                          dest.mode === 'walk' ? ' walk' : dest.mode === 'rail' ? ' rail' : '';
+                        return (
+                          <button
+                            key={dest.poiId}
+                            type="button"
+                            onClick={() =>
+                              handleIsolateDestination(
+                                hotel,
+                                dest.poiId,
+                                dest.label,
+                                displayMins,
+                                dest.mode
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-md border border-[#DCDFD9] bg-[#F5F6F3] px-2.5 py-1 text-[13px] text-[#2E3E49] hover:border-[#C5CAC1] hover:bg-[#ECEEE9] hover:text-[#0F1E28] transition-surface cursor-pointer tabular-nums"
+                          >
+                            <NavigationArrow size={13} style={{ color: accentColor }} aria-hidden="true" />
+                            <span>{dest.label}</span>
+                            <span className="font-semibold text-[#0F1E28]">
+                              {formatDuration(displayMins)}
+                              {modeTag}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
