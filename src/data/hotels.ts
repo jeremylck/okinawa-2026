@@ -22,11 +22,11 @@ export const HOTELS: Hotel[] = [
     laundryText: 'In-room washer/dryer (Condo Wing)',
     breakfastText: 'Full resort buffet (The Orange / Ryukyu BBQ Blue · front-desk OK)',
     breakfastJpyPerAdult: 3025,
-    pros: 'Unbeatable space-for-money (2.5x to 3x larger than Chatan/Naha options), in-room laundry & kitchenette, shortest drive to Churaumi Aquarium (48 min) & Ryukyu Mura (10 min), 4 to 6 min to Ryukyu no Ushi Wagyu & Kafuku Agu Pork.',
+    pros: 'Unbeatable space-for-money (2.5x to 3x larger than Chatan/Naha options), in-room laundry & kitchenette, closest shortlisted base to Churaumi Aquarium & Ryukyu Mura, and 4 to 6 min to Ryukyu no Ushi Wagyu & Kafuku Agu Pork.',
     cons: 'Quiet resort coast at night (short 5-min drive to Route 58 restaurants); fewer malls right outside than Chatan.',
     inventoryNote: '2 rooms left at Long Stay RO; Hotel Bldg under renovation',
     keyDestinations: [
-      { poiId: 'churaumi', label: 'Churaumi Aquarium', minutes: 48, mode: 'drive' },
+      { poiId: 'churaumi', label: 'Churaumi Aquarium', minutes: 79, mode: 'drive' },
       { poiId: 'ryukyu-mura', label: 'Ryukyu Mura', minutes: 10, mode: 'drive' },
       { poiId: 'manzamo', label: 'Cape Manzamo', minutes: 12, mode: 'drive' },
       { poiId: 'ryukyu-no-ushi', label: 'Ryukyu no Ushi Wagyu', minutes: 4, mode: 'drive' },

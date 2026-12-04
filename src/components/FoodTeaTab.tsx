@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { CheckCircle, Clock, Copy, Leaf, MapPin, NavigationArrow } from '@phosphor-icons/react';
 import { HOTELS } from '../data/hotels';
 import { POIS } from '../data/pois';
-import type { ActiveRoute, Area, POI } from '../data/types';
+import type { ActiveRoute, Area, POI, ResolvedRoadTime } from '../data/types';
 import {
   buildGoogleMapsUrl,
   estimateDriveMinutes,
   formatDuration,
   getCategoryColor,
 } from '../utils/format';
+import { makeRoutePairKey } from '../utils/routing';
 
 interface FoodTeaTabProps {
   selectedPhase1Id: string;
   selectedPhase2Id: string;
+  roadTimes: Record<string, ResolvedRoadTime>;
   visitedIds: string[];
   onToggleVisited: (poiId: string) => void;
   onShowRoute: (route: ActiveRoute, focusCoords?: [number, number], focusId?: string) => void;
@@ -22,6 +24,7 @@ interface FoodTeaTabProps {
 export function FoodTeaTab({
   selectedPhase1Id,
   selectedPhase2Id,
+  roadTimes,
   visitedIds,
   onToggleVisited,
   onShowRoute,
@@ -41,12 +44,14 @@ export function FoodTeaTab({
 
   const handleSelectPoi = (poi: POI) => {
     const baseHotel = getActiveBaseForPoi(poi);
-    const mins = estimateDriveMinutes(baseHotel.coords, poi.coords);
+    const resolved = roadTimes[makeRoutePairKey(baseHotel.id, poi.id)];
+    const mins = resolved?.minutes ?? estimateDriveMinutes(baseHotel.coords, poi.coords);
     onShowRoute(
       {
         kind: 'poi-focus',
         title: `${baseHotel.id} → ${poi.name}`,
         subtitle: `${poi.area} · Est. ${formatDuration(mins)} from ${baseHotel.name}`,
+        originId: baseHotel.id,
         originCoords: baseHotel.coords,
         originLabel: baseHotel.name,
         stops: [
@@ -155,7 +160,8 @@ export function FoodTeaTab({
       <div className="divide-y divide-[#DCDFD9] rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
         {items.map((poi) => {
           const baseHotel = getActiveBaseForPoi(poi);
-          const mins = estimateDriveMinutes(baseHotel.coords, poi.coords);
+          const resolved = roadTimes[makeRoutePairKey(baseHotel.id, poi.id)];
+          const mins = resolved?.minutes ?? estimateDriveMinutes(baseHotel.coords, poi.coords);
           const isVisited = visitedIds.includes(poi.id);
           const catColor = getCategoryColor(poi.category);
 

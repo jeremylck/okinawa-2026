@@ -17,7 +17,9 @@ import type {
   ActiveRoute,
   BasemapId,
   Currency,
+  ItineraryItemStatus,
   MapCategory,
+  ResolvedRoadTime,
   SidebarTab,
 } from './data/types';
 
@@ -31,6 +33,7 @@ interface PersistedState {
   phase1BreakfastMornings: number;
   phase2BreakfastMornings: number;
   visitedIds: string[];
+  itineraryStatus: Record<string, ItineraryItemStatus>;
   checklist: ChecklistState;
 }
 
@@ -42,6 +45,7 @@ const DEFAULT_PERSISTED: PersistedState = {
   phase1BreakfastMornings: 2,
   phase2BreakfastMornings: 3,
   visitedIds: [],
+  itineraryStatus: {},
   checklist: { checked: {}, notes: {} },
 };
 
@@ -53,6 +57,7 @@ function loadInitialState(): PersistedState {
     return {
       ...DEFAULT_PERSISTED,
       ...parsed,
+      itineraryStatus: parsed.itineraryStatus ?? {},
       checklist: {
         checked: parsed.checklist?.checked ?? {},
         notes: parsed.checklist?.notes ?? {},
@@ -76,6 +81,7 @@ export function App() {
     zoom?: number;
   } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [roadTimes, setRoadTimes] = useState<Record<string, ResolvedRoadTime>>({});
 
   const toastTimerRef = useRef<number | null>(null);
   const flightCardRef = useRef<HTMLDivElement | null>(null);
@@ -114,6 +120,25 @@ export function App() {
     },
     []
   );
+
+  const handleRoadTimesResolved = useCallback((updates: Record<string, ResolvedRoadTime>) => {
+    setRoadTimes((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const [key, val] of Object.entries(updates)) {
+        const existing = prev[key];
+        if (
+          !existing ||
+          existing.minutes !== val.minutes ||
+          Math.abs(existing.distanceKm - val.distanceKm) > 0.05
+        ) {
+          next[key] = val;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, []);
 
   const handleJumpToFlights = () => {
     setActiveTab('itinerary');
@@ -227,6 +252,8 @@ export function App() {
                   currency={persisted.currency}
                   selectedPhase1Id={persisted.selectedPhase1Id}
                   selectedPhase2Id={persisted.selectedPhase2Id}
+                  roadTimes={roadTimes}
+                  onRoadTimesResolved={handleRoadTimesResolved}
                   onSelectBaseHotel={(phase, id) =>
                     setPersisted((p) =>
                       phase === 1 ? { ...p, selectedPhase1Id: id } : { ...p, selectedPhase2Id: id }
@@ -241,6 +268,23 @@ export function App() {
                 <ItineraryTab
                   selectedPhase1Id={persisted.selectedPhase1Id}
                   selectedPhase2Id={persisted.selectedPhase2Id}
+                  roadTimes={roadTimes}
+                  itineraryStatus={persisted.itineraryStatus}
+                  onSetItemStatus={(itemId, nextStatus) =>
+                    setPersisted((p) => {
+                      const nextMap = { ...p.itineraryStatus };
+                      if (nextStatus === null) {
+                        delete nextMap[itemId];
+                      } else {
+                        nextMap[itemId] = nextStatus;
+                      }
+                      return { ...p, itineraryStatus: nextMap };
+                    })
+                  }
+                  onResetItineraryStatus={() => {
+                    setPersisted((p) => ({ ...p, itineraryStatus: {} }));
+                    showToast('Reset itinerary progress');
+                  }}
                   onShowRoute={handleShowRoute}
                   flightCardRef={flightCardRef}
                 />
@@ -250,6 +294,7 @@ export function App() {
                 <FoodTeaTab
                   selectedPhase1Id={persisted.selectedPhase1Id}
                   selectedPhase2Id={persisted.selectedPhase2Id}
+                  roadTimes={roadTimes}
                   visitedIds={persisted.visitedIds}
                   onToggleVisited={(poiId) =>
                     setPersisted((p) => ({
@@ -338,6 +383,7 @@ export function App() {
             selectedPhase1Id={persisted.selectedPhase1Id}
             selectedPhase2Id={persisted.selectedPhase2Id}
             isVisibleOnMobile={mobileView === 'map'}
+            onRoadTimesResolved={handleRoadTimesResolved}
             onNotify={showToast}
           />
         </section>
