@@ -18,7 +18,7 @@ Build a polished, responsive, interactive web application for planning a couple'
   - **Phase 1 (4 Nights: Dec 10–14):** Stay North / Central Okinawa so northern drives (Churaumi Aquarium, Nakijin, Kouri Island) are short.
   - **Phase 2 (7 Nights: Dec 14–21):** Stay in Naha for shopping, food/izakayas, car-free exploration, whale watching, and an easy 6:00 AM departure to OKA Airport on Dec 21.
 - **Breakfast Strategy (Good-to-Have · À La Carte Front-Desk Add-On):**
-  - A strong hotel breakfast buffet is a **good-to-have**, but **not needed every morning** (e.g., Day 2 requires an early departure for Churaumi Aquarium 8:30 AM opening; Naha mornings include Pork Tamago Onigiri and TEN Matcha & Bagel; Day 12 is a 5:00 AM wake-up before breakfast opens).
+  - A strong hotel breakfast buffet is a **good-to-have**, but **not needed every morning** (e.g., relaxed late-morning departures on Days 2–4, Naha brunch spots like Pork Tamago Onigiri and TEN Matcha & Bagel, and Day 12's 05:00 wake-up before breakfast opens).
   - Book **Room-Only** rates and purchase breakfast **à la carte at the front desk** on select mornings (confirmed available for staying guests at all shortlisted hotels with buffets). Factor optional Phase 1 (`0–4` mornings) and Phase 2 (`0–6` usable mornings) breakfast counts into the Cost Simulator.
 - **Rental Car Strategy (Full 11-Day Rental — Thu Dec 10, 09:30 -> Sun Dec 20, 18:00 or Mon Dec 21, 06:30; Quotes Verified Dec 3, 2026; `1 SGD = 123.5 JPY`):**
   - Pick up a **Compact Hatchback / Hybrid** (Toyota Yaris / Aqua Hybrid / Honda Fit e:HEV / Nissan Note — avoid 660cc Kei cars for Okinawa Expressway + 2 large suitcases) right on arrival Thu Dec 10 (~9:30 AM) and keep it for the **entire trip**.
@@ -46,7 +46,7 @@ Color-code Phase 1 hotels in **Blue (`P1`–`P5`)** and Phase 2 hotels in **Oran
    - Coords: `26.4622, 127.8109` | Rate: **SGD 192/nt (¥23,765/nt) · Total 4 nts: SGD 770 (¥95,060)** | Rating: 4.5 | Room: **70 sqm (`Suite Condo Building`, Long Stay RO — 2 rooms left; Hotel Bldg under renovation)**
    - Parking: Free lot | Laundry: In-room washer/dryer (Condo Wing)
    - Breakfast: **Full resort buffet (front-desk/walk-in OK)** — **¥3,025/adult** (SGD 24.50/adult · **SGD 49 / ¥6,050 per couple/morning**)
-   - Pros: Unbeatable space-for-money (2.5x–3x larger than Chatan/Naha options), in-room laundry & kitchenette, shortest drive to Churaumi Aquarium (48 min) & Ryukyu Mura (10 min), 4–6 min to Ryukyu no Ushi Wagyu & Kafuku Agu Pork.
+   - Pros: Unbeatable space-for-money (2.5x–3x larger than Chatan/Naha options), in-room laundry & kitchenette, closest shortlisted base to Churaumi Aquarium & Ryukyu Mura, and 4–6 min to Ryukyu no Ushi Wagyu & Kafuku Agu Pork.
    - Cons: Quiet resort coast at night (short 5-min drive to Route 58 restaurants); fewer malls right outside than Chatan.
 2. **`P1` — Vessel Hotel Campana Okinawa (Chatan / American Village)**
    - Coords: `26.3155, 127.7554` | Rate: **SGD 288/nt (¥35,600/nt) · Total 4 nts: SGD 1,153 (¥142,400)** *(Member: SGD 1,095 / ¥135,280)* | Rating: 4.5 | Room: **30 sqm (`Main Bldg Deluxe Ocean View Twin`, 30% OFF Time Sale RO — 1 room left)**
@@ -110,18 +110,21 @@ Color-code Phase 1 hotels in **Blue (`P1`–`P5`)** and Phase 2 hotels in **Oran
 - **Tomari Port — Zamami Island Ferry** (`26.2248, 127.6845`) — Optional ~50-min Queen Zamami high-speed ferry on a calm, sunny day.
 
 ### Sightseeing (`sight`)
-- **Okinawa Churaumi Aquarium** (`26.6943, 127.8780`) — Must-see; arrive 8:30 AM opening.
+- **Okinawa Churaumi Aquarium** (`26.6943, 127.8780`) — Must-see; afternoon visit (14:45–17:45) avoids midday tour buses (last entry 17:30, closes 18:30).
 - **Bise-Fukugi Tree Road** (`26.7042, 127.8803`) — 5 min past Aquarium; shaded coastal bike/stroll.
-- **Nakijin Castle Ruins (UNESCO)** (`26.6908, 127.9301`) — Quiet hilltop Ryukyu stone ruins.
+- **Nakijin Castle Ruins (UNESCO)** (`26.6908, 127.9301`) — Quiet hilltop Ryukyu stone ruins (closes 18:00).
 - **Kouri Island & Bridge** (`26.7061, 128.0196`) — 2 km bridge over turquoise water.
-- **Cape Manzamo** (`26.5049, 127.8502`) — Iconic cliff walk (windy in Dec).
+- **Cape Manzamo** (`26.5049, 127.8502`) — Iconic cliff walk for golden hour & sunset (~17:38; windy in Dec).
 - **Ryukyu Mura** (`26.4287, 127.7819`) — Traditional Ryukyu village along Route 58 (9:30 AM–5:00 PM; ¥2,000 gate, cheaper online).
 - **Yachimun no Sato** (`26.4048, 127.7676`) — Yomitan pottery village (great for handmade matcha chawan bowls).
-- **Southeast Botanical Gardens** (`26.3772, 127.8068`) — Nightly Tropical Illumination (5:00–10:00 PM); visit **Sun Dec 13** before Christmas surge pricing starts Dec 19.
-- **Okinawa Zoo & Museum** (`26.3270, 127.8065`) — Closed Tue; 5–10 min from AEON Rycom & Botanical Gardens.
+- **Southeast Botanical Gardens** (`26.3772, 127.8068`) — Nightly Tropical Illumination (5:00–10:00 PM); visit **Sun Dec 13 (17:30–20:00)** before Christmas surge pricing starts Dec 19.
+- **Okinawa Zoo & Museum** (`26.3270, 127.8065`) — Open Sun till 21:00 (Closed Tue); 5–10 min from AEON Rycom & Botanical Gardens.
 - **American Village (Chatan)** (`26.3161, 127.7575`) — Boardwalk shopping, Christmas lights & sunset.
-- **Shuri Castle** (`26.2170, 127.7195`) — Reconstructed Seiden (Main Hall) reopened Nov 23, 2026! Admission ¥1,000; **must pre-book timed entry online** to enter the Seiden.
-- **Okinawa World & Gyokusendo Cave** (`26.1394, 127.7501`) — Rainproof 1 km underground limestone cave + Eisa drums.
+- **Shuri Castle** (`26.2170, 127.7195`) — Reconstructed Seiden (Main Hall) reopened Nov 23, 2026! Admission ¥1,000; **must pre-book timed entry online** (e.g., 13:30 or 14:00 slot on Wed Dec 16).
+- **Okinawa World & Gyokusendo Cave** (`26.1394, 127.7501`) — Rainproof 1 km underground limestone cave (last entry 16:00) + 14:30 Super Eisa drum show.
+- **Ojima Island (Ou Island)** (`26.1289, 127.7719`) — Southern fishing island for fresh seafood, mozuku tempura & harbor cats.
+- **Umikaji Terrace Senagajima** (`26.1772, 127.6437`) — White cliffside terrace for sunset (~17:38) & OKA plane spotting.
+- **Cat Café MOFF 沖縄国際通り店** (`26.2148, 127.6795`) — 3F JMF Bldg on Kokusai-dori (open till 20:00; weekday price cap ~¥2,100).
 
 ### Shopping Hubs (`shop`)
 - **AEON MALL Okinawa Rycom** (`26.3144, 127.7960`) — Mega mall + LUPICIA + NIPPONCHA WORKS.
@@ -140,40 +143,53 @@ Include a tip callout explaining that Kyoto flagships (Ippodo/Marukyu) do not ha
 5. **点 - TEN - Matcha & Bagel Cafe** (`26.2175, 127.6957`) — 4.9★ hidden gem outside Sakaemachi Market; 7:00 AM–1:00 PM (Mon, Thu, Fri, Sun).
 6. **GOEN MATCHA (American Village)** (`26.3168, 127.7574`) — 4.6★ dedicated matcha stand in Chatan (1:00–9:30 PM).
 7. **NIPPONCHA WORKS (AEON Rycom 2F)** (`26.3139, 127.7968`) — Whisked matcha/hojicha lattes + tea tins.
-8. **UCHINA CAFÉ BUKU-BUKU (Yachimun Street)** (`26.2121, 127.6927`) — 4.6★ bonus traditional whipped-foam Ryukyu Bukubuku-cha (Closed Tue).
+8. **UCHINA CAFÉ BUKU-BUKU (Yachimun Street)** (`26.2121, 127.6927`) — 4.6★ bonus traditional whipped-foam Ryukyu Bukubuku-cha (closes 17:00, Closed Tue; note Tsuboya Pottery Museum is closed for renovation).
 
 ### Okinawan Specialty Food (`food` — 14 Pins, Tagged Must-Visit vs. Hidden Gem)
 1. **OKINAWA SOBA EIBUN** (`26.2134, 127.6912`) — Must-Visit modern loaded Okinawa soba (Naha).
 2. **Kishimoto Shokudo** (`26.6562, 127.8891`) — Must-Visit 1905 wood-ash soba + Jushi rice (Motobu, 12 min from Aquarium; closed Wed).
 3. **Tetsukono Soba** (`26.6989, 127.9022`) — Hidden Gem 4.6★ Motobu soba alternative (Closed Wed–Thu).
-4. **Kouri Shrimp** (`26.6975, 128.0209`) — Must-Visit ocean-view garlic butter shrimp (Kouri Island).
+4. **Kouri Shrimp** (`26.6975, 128.0209`) — Must-Visit ocean-view garlic butter shrimp (Kouri Island; closes 16:00).
 5. **Yakiniku Ryukyu no Ushi (Onna)** (`26.4478, 127.8045`) — Must-Visit 4.9★ Okinawan/Motobu Wagyu (4 min from Kafuu; reserve online!).
 6. **Kafuku Onna — Agu Pork Shabu** (`26.4694, 127.8241`) — Hidden Gem 4.9★ pure Yanbaru Agu pork shabu-shabu (6 min from Kafuu).
 7. **Hamaya Soba (Chatan)** (`26.3292, 127.7462`) — Local Legend clear-broth soft nankotsu soki soba.
 8. **Taco Rice Cafe Kijimuna (Chatan)** (`26.3164, 127.7570`) — Must-Visit fluffy Omutaco taco rice.
 9. **Yunangi (Naha)** (`26.2148, 127.6820`) — Must-Visit traditional Ryukyu tavern (Goya Champuru, Rafute, Jimami Tofu, Squid Ink Soba; closed Sun; queue 4:40 PM).
 10. **Nakijin Agu Shabu Chodoya (Naha)** (`26.2165, 127.6946`) — Hidden Gem 4.8★ Nakijin Agu pork hotpot near Sakaemachi.
-11. **Shuri Soba** (`26.2168, 127.7176`) — Hidden Gem steps from Shuri Castle (11 AM–2 PM only, sells out early).
+11. **Shuri Soba** (`26.2168, 127.7176`) — Hidden Gem steps from Shuri Castle (11:00–14:00 only, sells out early; closed Thu & Sun).
 12. **Pork Tamago Onigiri (Makishi)** (`26.2146, 127.6887`) — Must-Visit Okinawan breakfast (get Goya Tempura).
 13. **Ayumi Sata Andagi (Makishi 2F)** (`26.2143, 127.6889`) — Hidden Gem Okinawan brown sugar donuts.
 14. **Jack's Steak House** (`26.2135, 127.6732`) — Must-Visit 1953 Naha steak institution (2 min walk from THE NEST Naha; closed Wed).
 
 ---
 
-## 4. 12-Day Itinerary Schedule (Dec 10–21, 2026)
-Build clickable day cards that draw the sequential daily loop on the map, tagged with Driving/Car-Free mode, weather sensitivity, and a rainy/windy Plan B swap:
-- **Day 1 (Thu, Dec 10 · Phase 1 · Driving):** Land 8:00 AM -> collect car -> gentle drive north -> Hamaya Soba -> American Village & GOEN MATCHA -> check in Phase 1 hotel -> Ryukyu no Ushi Wagyu dinner.
-- **Day 2 (Fri, Dec 11 · Phase 1 · Driving):** Churaumi Aquarium (arrive 8:30 AM) -> Kishimoto Shokudo (or Tetsukono Soba) -> Bise-Fukugi Tree Road.
-- **Day 3 (Sat, Dec 12 · Phase 1 · Driving · High Weather Sensitivity):** Cape Manzamo -> Nakijin Castle Ruins -> Kouri Bridge & Kouri Shrimp -> Kafuku Onna Agu Pork Shabu-Shabu.
-- **Day 4 (Sun, Dec 13 · Phase 1 · Driving):** Okinawa Zoo & Museum -> AEON MALL Okinawa Rycom (LUPICIA 2F + NIPPONCHA WORKS) -> 5:00 PM Southeast Botanical Gardens Illumination (before Dec 19 surge pricing).
-- **Day 5 (Mon, Dec 14 · Transfer South · Driving):** Check out North -> Ryukyu Mura -> Yachimun no Sato (pottery/chawan) -> Minatogawa Stateside Town -> PARCO CITY (LUPICIA 1F + nana's green tea) -> check in Naha hotel.
-- **Day 6 (Tue, Dec 15 · Phase 2 · Driving):** Okinawa World & Gyokusendo Cave -> Ashibinaa Outlet Mall -> Jack's Steak House.
-- **Day 7 (Wed, Dec 16 · Phase 2 · Driving / Flexible):** Yui Rail or quick drive to newly reopened Shuri Castle (pre-booked Seiden slot) -> 11 AM Shuri Soba -> Kokusai-dori & SUGURI Matcha -> Yunangi dinner -> late-night USUMASA matcha.
-- **Day 8 (Thu, Dec 17 · Phase 2 · Driving / Flexible):** Pork Tamago Onigiri -> Makishi Public Market & Ayumi Sata Andagi -> OKINAWA SOBA EIBUN -> Yachimun Street & UCHINA CAFÉ BUKU-BUKU -> Chodoya Agu Pork Shabu & Sakaemachi Arcade.
-- **Day 9 (Fri, Dec 18 · Phase 2 · Optional Ferry / Flexible · High Weather Sensitivity):** Optional Zamami Island high-speed ferry from Tomari Port (or slow cafe/shopping day with car: TEN Matcha & Bagel + RYUBO Dept Store / extra mall run).
-- **Day 10 (Sat, Dec 19 · Phase 2 · Boat Tour / Flexible · High Weather Sensitivity):** Humpback Whale Watching season opener from Miegusuku Port (~3 hrs morning) -> RYUBO & Ukishima St shopping -> SUGURI Matcha (closed Sun!).
-- **Day 11 (Sun, Dec 20 · Phase 2 · Final Car Return):** Backup weather morning for Whale Watching -> TEN Matcha & Bagel -> final souvenir & snack haul (Don Quijote / Makishi / extra mall run) -> **return rental car by 6:00 PM** -> farewell feast -> pre-book 6:00 AM taxi at front desk & pack early.
-- **Day 12 (Mon, Dec 21 · Departure):** 5:00 AM wake up -> 6:00 AM taxi -> 6:30 AM OKA Airport -> 8:30 AM board Scoot TR835 -> 09:15 JST–13:40 SGT home to Singapore.
+## 4. 12-Day Timed Itinerary Schedule (Dec 10–21, 2026)
+Build clickable day cards that draw the sequential daily loop on the map, tagged with Driving/Flexible mode, weather sensitivity, and a rainy/windy Plan B swap. **Every timed itinerary item must include a Done checkbox and a Skip toggle (`localStorage` persisted) with an overall Trip Activity Progress bar**, and plotting a day's route omits any item marked Skipped:
+
+- **Day 1 · Thu Dec 10 (Phase 1 · Arrival, Chatan & Check-In):**
+  - `08:00` Land at Naha Airport (Scoot TR834) -> `09:30` Pick up rental car & drive north -> `10:30` Early lunch at Hamaya (opens 10:00; cash only) -> `11:45` Stroll American Village -> `13:00` Matcha latte at GOEN MATCHA (right at 13:00 opening) -> `14:15` Drive north to Onna Village (optional konbini/San-A run) -> `15:00` Check in at Kafuu Resort & unwind from red-eye -> `19:00` Dinner at Ryukyu no Ushi (reserve online).
+- **Day 2 · Fri Dec 11 (Phase 1 · Motobu & Afternoon Aquarium):**
+  - `11:30` Depart Kafuu -> `12:15` Lunch at Kishimoto Shokudo (or Tetsukono Soba nearby; both open 11:00) -> `13:30` Walk or bike Bise-Fukugi Tree Road -> `14:45–17:45` Okinawa Churaumi Aquarium (avoids midday tour buses; last entry 17:30, closes 18:30) -> `18:30` Casual dinner in Nago or Onna.
+- **Day 3 · Sat Dec 12 (Phase 1 · Kouri Island, Ruins & Sunset Cliffs · High Weather Sensitivity):**
+  - `11:30` Depart Kafuu -> `12:30` Drive across Kouri Bridge & lunch at KOURI SHRIMP (closes 16:00) -> `14:30` Nakijin Castle Ruins (closes 18:00) -> `16:45` Cape Manzamo for golden hour & sunset (~17:38) -> `19:00` Dinner at Kafuku Onna Agu Pork Shabu-Shabu (reserve). *(Plan B: indoor Ryukyu Mura craft huts + AEON Rycom + NIPPONCHA WORKS + Kafuku dinner.)*
+- **Day 4 · Sun Dec 13 (Phase 1 · Zoo, Mega Mall & Pre-Surge Lights):**
+  - `12:00` Okinawa Zoo & Museum (open Sun till 21:00) -> `14:30` AEON MALL Okinawa Rycom (LUPICIA 2F, NIPPONCHA WORKS & late lunch) -> `17:30–20:00` Southeast Botanical Gardens Tropical Illumination (before Dec 19 surge pricing).
+- **Day 5 · Mon Dec 14 (Transfer South · Unrushed Transfer):**
+  - `10:45` Check out of Kafuu -> `11:00` Ryukyu Mura (10 min away) -> `13:30` Yachimun no Sato (browse kilns & matcha chawan bowls) -> `16:00` PARCO CITY (LUPICIA 1F, nana's green tea, shopping & dinner — skips 5–7 PM Naha rush hour) -> `19:30` Check in at THE NEST Naha.
+- **Day 6 · Tue Dec 15 (Phase 2 · South Coast Loop & Outlets):**
+  - `12:00` Okinawa World & Gyokusendo Cave (last cave entry 16:00; catch 14:30 Super Eisa show) -> `15:15` Ojima Island (fresh seafood/mozuku tempura + harbor cats) -> `16:45` Umikaji Terrace Senagajima (sunset ~17:38 + plane spotting) -> `18:15` Okinawa Outlet Mall Ashibinaa (closes 20:00) -> `20:30` Dinner at Jack's Steak House (2-min walk from hotel; closes 22:30).
+- **Day 7 · Wed Dec 16 (Phase 2 · Shuri Castle & Kokusai-dori Matcha):**
+  - `11:30` Early lunch at Shuri Soba (11:00–14:00, sells out early; closed Thu/Sun) -> `13:00` Shuri Castle (book 13:30 or 14:00 Seiden timed slot online) -> `15:15` Kokusai-dori & Matcha Cafe SUGURI (afternoon session 13:00–16:30; closed Thu/Sun) -> `16:40` Queue for Yunangi (opens 17:00; closed Sun) -> `20:00` Late-night matcha & soft serve at USUMASA SUNNYDAY (open till midnight).
+- **Day 8 · Thu Dec 17 (Phase 2 · Markets, Pottery Lane & Sakaemachi):**
+  - `11:30` Brunch at Pork Tamago Onigiri (Makishi) -> `12:15` Makishi Public Market & Ayumi Sata Andagi (2F) -> `13:45` Late lunch at OKINAWA SOBA EIBUN -> `15:15` Yachimun Street & UCHINA CAFÉ BUKU-BUKU (closes 17:00; Tsuboya Pottery Museum closed for renovation) -> `19:00` Dinner at Nakijin Agu Shabu Chodoya & Sakaemachi Arcade (reserve).
+- **Day 9 · Fri Dec 18 (Phase 2 · Cafes, Shopping & Cat Café MOFF — or Optional Ferry · High Weather Sensitivity):**
+  - `11:30` Brunch at TEN Matcha & Bagel Cafe (closes 13:00; open Mon/Thu/Fri/Sun) -> `13:00` Minatogawa Stateside Town -> `15:15` RYUBO Dept Store (B1F tea tins) & Ukishima Street -> `16:45–18:15` Cat Café MOFF 沖縄国際通り店 (open till 20:00; weekday price cap ~¥2,100) -> `19:00` Open Naha dinner. *(Optional Plan B early swap: check in at Tomari Port by `08:30` for `09:00–17:10` Zamami Island ferry, and move Cat Café MOFF to Day 10 at `17:15`.)*
+- **Day 10 · Sat Dec 19 (Phase 2 · Afternoon Whale Watching Opener · High Weather Sensitivity):**
+  - `11:00` Relaxed brunch (or morning SUGURI Matcha 10:00–12:00 if missed on Wed; closed Sun) -> `13:00` Check in at Miegusuku Port for Afternoon Whale Watching (`13:30–16:30/17:00`) -> `17:15` Kokusai-dori stroll (or backup slot for Cat Café MOFF if you took the Zamami ferry on Day 9) & dinner. *(Plan B: move Whale Watching to Sun Dec 20 `13:00` backup; cover PARCO CITY / AEON Rycom + SUGURI + Cat Café MOFF.)*
+- **Day 11 · Sun Dec 20 (Phase 2 · Weather Backup, Final Haul & Car Return):**
+  - `11:30` TEN Matcha & Bagel Cafe (open Sun till 13:00) -> `13:00` Afternoon Whale Watching weather backup (or final Don Quijote / PARCO CITY / Makishi souvenir run) -> `18:00` Return rental car (AquaKyara Option A — skip if using Option B 06:30 AM airport drop-off) -> `19:30` Farewell dinner in Naha -> `21:00` Pre-book 06:00 AM airport taxi at front desk & pack early.
+- **Day 12 · Mon Dec 21 (Departure):**
+  - `05:00` Wake up -> `06:00` Taxi to airport (or drive for 06:30 AM AquaKyara Option B drop-off) -> `06:30` Arrive Naha Airport International Terminal -> `08:30` Board Scoot TR835 (`09:15 JST -> 13:40 SGT`).
 
 ---
 
@@ -185,9 +201,9 @@ Include an interactive, checkable pre-trip readiness checklist with urgency tags
   - Select car class: **Compact Hatchback / Hybrid** (Toyota Yaris / Aqua Hybrid / Honda Fit / Nissan Note — avoid 660cc Kei cars for Okinawa Expressway + 2 large suitcases).
   - Confirm **Insurance & ETC Plan:** For AquaKyara, ensure Singapore travel insurance covers ≥SGD 500 (¥50,000) rental car excess; prepare cash/credit card for expressway toll booths since AquaKyara/Times do not rent ETC cards (or reserve ETC if switching to OTS/ORIX/Toyota).
 - **[URGENT] Confirm Hotels (Low Inventory):** Book Phase 1 (`P5` Kafuu — 2 rooms left; or `P4` REF Arena) and Phase 2 (`N2` THE NEST Naha — Superior Twin, free cancel till Dec 12).
-- **[URGENT] Shuri Castle Seiden Timed Entry:** Pre-book online slot for **Wed Dec 16** (newly reopened Nov 23, 2026).
+- **[URGENT] Shuri Castle Seiden Timed Entry:** Pre-book `13:30` or `14:00` online slot for **Wed Dec 16** (newly reopened Nov 23, 2026).
 - **[URGENT] Dining Reservations:** Reserve **Yakiniku Ryukyu no Ushi (Onna)** online for **Thu Dec 10 dinner** (4 min from Kafuu), plus check/book **Kafuku Onna (Agu Pork Shabu)** for Sat Dec 12 and **Nakijin Agu Shabu Chodoya (Naha)** for Thu Dec 17.
-- **[HIGH] Whale Watching Tour (Sat Dec 19):** Book season-opener morning tour from Miegusuku Port with free Naha hotel pickup & clear **refund/reboard policy** (Day 11 Sun Dec 20 is the weather backup).
+- **[HIGH] Whale Watching Tour (Sat Dec 19):** Book season-opener afternoon tour (`13:30–16:30/17:00`) from Miegusuku Port with free Naha hotel pickup & clear **refund/reboard policy** (Day 11 Sun Dec 20 `13:00` is the weather backup).
 - **[HIGH] Discounted Attraction Tickets:** Pre-buy **Churaumi Aquarium** discounted tickets (OTS counter / konbini / Klook), **Ryukyu Mura** online ticket (cheaper than ¥2,000 gate), and **Southeast Botanical Gardens** Illumination ticket (Sun Dec 13 before Dec 19 surge pricing).
 - **[HIGH] Driving & Entry Docs:** AA Singapore **1949 Geneva IDP** + Singapore physical driving licence + passports + **Visit Japan Web** immigration/customs QR codes + **Travel Insurance** (include **rental car excess cover ≥SGD 500 / ¥50,000** for AquaKyara's ¥50,000 deductible, plus Scoot delays, medical & weather cancellations).
 - **[HIGH] Connectivity, Cash & Transit Setup:** Buy & install **Japan eSIM / Pocket Wi-Fi** before Dec 9 night departure; prepare zero-FX card (YouTrip/Trust/Wise) + **¥30,000–¥50,000 JPY cash** (for cash-only soba shops, Makishi Market, coin parking & expressway tolls if no ETC) + **Apple Wallet Suica/PASMO/ICOCA** (or contactless Visa/MC) for Yui Rail.
@@ -198,11 +214,12 @@ Include an interactive, checkable pre-trip readiness checklist with urgency tags
 
 ## 6. Required Interactive UI & Technical Architecture
 - **Map Engine & Keyless Tiles (CRITICAL):** Use **Leaflet** (or MapLibre) with **keyless, sandbox-safe basemaps** — default to **Esri World Street Map** (`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}`), with a basemap switcher for **Esri Topo**, **Esri Satellite Imagery**, and **Japan GSI Standard** (`https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png`). **Do NOT use CARTO** (requires API key) or **OpenStreetMap standard tiles** (blocked in embedded previews).
-- **Workspace Layout:** Split view on desktop (left scrollable 5-tab sidebar + right full-height interactive map) with a clean List/Map toggle button on mobile screens.
+- **Road-Following Routing & Timing Parity:** Use the keyless **OSRM public driving API** (`router.project-osrm.org/route/v1/driving`) cached in `localStorage` (`okinawa-2026-osrm-cache-v1`) to render Google Maps–style white-cased road polylines with real distance (`km`) and driving minutes, synced across sidebar pills and map time pills (preserving `walk` and `rail` durations without overriding them, and gracefully falling back to curved Bezier arcs when offline).
+- **Workspace Layout & Mobile Map Safety:** Split view on desktop (left scrollable 5-tab sidebar + right full-height interactive map) with a clean List/Map toggle button on mobile screens. On mobile (`<1024px`), tapping a POI pill, destination route, or day card automatically switches to Map view, and all `fitBounds` / `flyTo` / popup calls are guarded by `ResizeObserver` + container visibility checks (`invalidateSize` + safe padding) so Leaflet never renders blank/corrupted bounds when toggled.
 - **5 Sidebar Tabs:**
-  1. **Hotels (9):** Shows the `#1 Recommended Value Pick` banner, grouped Phase 1 & Phase 2 hotel cards. Clicking a hotel expands pros/cons, parking/laundry, breakfast buffet & front-desk à la carte price, a clickable list of destinations with travel times, and renders curved route arcs + time pills on the map. Clicking any single destination isolates that specific route.
-  2. **12-Day Plan:** Shows the Locked-In Flights card at the top, followed by 12 clickable day cards with clickable POI pills, weather sensitivity badges, and Plan B swaps. Clicking a day plots the sequential route starting from the currently selected Phase 1 or Phase 2 base hotel.
-  3. **Food & Tea:** Sub-tabs for **Matcha Trail (8)** and **Okinawa Food (14)**, with area filters (`All`, `North`, `Central`, `Naha`). Clicking any card flies to the pin, opens its popup, and draws the route + travel time from the active combo hotel.
+  1. **Hotels (9):** Shows the `#1 Recommended Value Pick` banner, grouped Phase 1 & Phase 2 hotel cards. Clicking a hotel expands pros/cons, parking/laundry, breakfast buffet & front-desk à la carte price, prefetches road driving times for its destinations, and renders routes + time pills on the map. Clicking any single destination isolates that specific route.
+  2. **12-Day Plan:** Shows the Locked-In Flights card and overall **Trip Activity Progress** bar at the top, followed by 12 clickable day cards with **timed activity rows, Done checkboxes, Skip toggles (`localStorage` persisted)**, clickable POI pills with weekday closed-day guards, weather sensitivity badges, and Plan B swaps. Clicking a day plots the sequential road loop starting from the active Phase 1 or Phase 2 base hotel (omitting skipped stops; Day 1 starts at OKA and checks into Phase 1, Day 5 transfers from Phase 1 to Phase 2).
+  3. **Food & Tea:** Sub-tabs for **Matcha Trail (8)** and **Okinawa Food (14)**, with area filters (`All`, `North`, `Central`, `Naha`), visited check-offs, and 1-tap Japanese name copy for car GPS. Clicking any card flies to the pin, opens its popup, and draws the synced road route from the active Phase 1 (North/Central) or Phase 2 (Naha) hotel.
   4. **Combo & Value Matrix:** Interactive dropdowns to pick 1 Phase 1 Hotel + 1 Phase 2 Hotel, select **Car Rental Agency / Class** (defaulting to **AquaKyara Dec 10–20** vs. **AquaKyara Dec 10–21 06:30 AM** + 6 or 7 nights Naha parking, with comparisons for OTS, Times, ORIX, and Toyota), adjust **À La Carte Breakfast Buffet mornings** (Phase 1: `0–4` mornings; Phase 2: `0–6` usable mornings, excluding Dec 21 5 AM departure), live-calculate combined Hotel + Breakfast + Car + Parking totals (in SGD or JPY) + estimated total trip driving hours, and render a **Room Size vs. Price ($/sqm) & Breakfast Buffet Value Matrix** table highlighting why Kafuu Resort + THE NEST Naha wins on value.
-  5. **Checklist:** Persistent (`localStorage`) Pre-Trip Booking & Readiness Checklist covering Car Rental (agency, car class, CDW+NOC, ETC card, return branch), Hotels, Shuri Castle timed entry, Ryukyu no Ushi reservation, Whale Watching, AA 1949 IDP / Visit Japan Web, and Day 11 airport taxi — with completion progress bar and inline booking confirmation notes.
+  5. **Checklist:** Persistent (`localStorage`) Pre-Trip Booking & Readiness Checklist covering Car Rental (agency, car class, CDW+NOC, ETC card, return branch), Hotels, Shuri Castle timed entry, Ryukyu no Ushi reservation, Whale Watching, AA 1949 IDP / Visit Japan Web, eSIM/cash, packing gear, and Day 11 airport taxi — with completion progress bar, inline booking confirmation notes, and JSON export/import backup.
 - **Floating Map Controls:** Category filter pills (`All`, `Hotels`, `Sights`, `Shop`, `Matcha`, `Food`, `Port/Air`), `Clear Routes`, `Reset View`, active route summary banner, and clean toast notifications (no native browser `alert()` calls).
