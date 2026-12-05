@@ -116,12 +116,13 @@ export const POIS: POI[] = [
   },
   {
     id: 'yachimun-no-sato',
-    name: 'Yachimun no Sato',
+    name: 'Yachimun no Sato (Yomitan Pottery Village)',
     japaneseName: 'やちむんの里',
     category: 'sight',
     area: 'Central',
     coords: [26.4048, 127.7676],
-    description: 'Yomitan pottery village with climbing kilns, great for handmade matcha chawan bowls.',
+    description:
+      'Yomitan Pottery Village with 19+ artisan workshops & climbing kilns — watch potters work and shop handmade Yachimun ceramics & matcha chawan bowls.',
     hours: '9:30 AM to 5:30 PM (varies by studio)',
   },
   {
@@ -165,6 +166,17 @@ export const POIS: POI[] = [
     description: 'Reconstructed Seiden (Main Hall) reopened Nov 23, 2026! Admission ¥1,000; must pre-book timed entry online.',
     hours: '8:30 AM to 6:00 PM (Timed Entry)',
     tightWindowNote: 'Pre-book Seiden timed slot online',
+  },
+  {
+    id: 'ryukyu-glass-village',
+    name: 'Ryukyu Glass Village (Itoman)',
+    japaneseName: '琉球ガラス村',
+    category: 'sight',
+    area: 'Naha',
+    coords: [26.0976, 127.6772],
+    description:
+      'Largest Ryukyu glass workshop & gallery in Okinawa — watch master glassblowers live at 1,300°C kilns and shop the main gallery & Jangaraya outlet (free admission & parking).',
+    hours: '9:00 AM to 6:00 PM (Factory viewing ~9:30 AM to 5:00 PM)',
   },
   {
     id: 'okinawa-world',
@@ -410,12 +422,12 @@ export const POIS: POI[] = [
     area: 'Naha',
     coords: [26.2121, 127.6927],
     description: '4.6★ traditional whipped-foam Ryukyu Bukubuku-cha on Tsuboya Yachimun Street (Tsuboya Pottery Museum closed for renovation).',
-    hours: '10:00 AM to 5:00 PM (Closed Tue)',
+    hours: '11:00 AM to 6:00 PM (L.O. 5:00 PM · Closed Tue)',
     closedDays: [2],
     indexNumber: 8,
   },
 
-  // Okinawan Specialty Food (17)
+  // Okinawan Specialty Food (18)
   {
     id: 'eibun',
     name: 'OKINAWA SOBA EIBUN',
@@ -632,6 +644,20 @@ export const POIS: POI[] = [
     tightWindowNote: '10:00 AM–3:45 PM · Closed Sun, sells out early',
     badge: 'Must-Visit',
     indexNumber: 17,
+  },
+  {
+    id: 'uminchu-shokudo',
+    name: 'Uminchu Shokudo (Toya Fishing Port)',
+    japaneseName: '海人食堂 (読谷村漁協・都屋漁港)',
+    category: 'food',
+    area: 'Central',
+    coords: [26.3902, 127.7236],
+    description:
+      '2F harbor-view cafeteria run by the Yomitan Fisheries Cooperative — fresh Toya Uminchu Don, butter-yaki fish, squid-ink soup & cheap 1F Okinawan tempura (cash-only ticket machine).',
+    hours: '10:00 AM to 4:00 PM (Food L.O. ~3:00 PM · Irregular holidays)',
+    tightWindowNote: 'Last order ~3:00 PM · 2F cash-only ticket machine',
+    badge: 'Hidden Gem',
+    indexNumber: 18,
   },
 ];
 
