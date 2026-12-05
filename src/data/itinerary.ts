@@ -324,8 +324,8 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Transfer South · Driving',
     weatherSensitivity: 'Low',
     summary:
-      '10:45 Check out Phase 1 Base -> 11:00 Ryukyu Mura -> 13:30 Minatogawa Stateside Town -> 16:00 PARCO CITY (LUPICIA 1F & dinner, skips rush hour) -> 19:30 THE NEST Naha.',
-    poiIds: ['ryukyu-mura', 'minatogawa', 'parco-city', 'lupicia-parco'],
+      '10:45 Check out Phase 1 Base -> 11:00 Ryukyu Mura -> 13:15 Takaesu Soba -> 14:30 Minatogawa Stateside Town -> 16:00 PARCO CITY (LUPICIA 1F & dinner, skips rush hour) -> 19:30 THE NEST Naha.',
+    poiIds: ['ryukyu-mura', 'takaesu-soba', 'minatogawa', 'parco-city', 'lupicia-parco'],
     endsAtBase: false,
     items: [
       {
@@ -342,10 +342,17 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         poiIds: ['ryukyu-mura'],
       },
       {
+        id: 'd6-takaesu',
+        time: '13:15',
+        label: 'Lunch at Takaesu Soba',
+        note: 'Originator of Yushi Dofu Soba; 10:00–15:45 (sells out early), closed Sun',
+        poiIds: ['takaesu-soba'],
+      },
+      {
         id: 'd6-minatogawa',
-        time: '13:30',
+        time: '14:30',
         label: 'Minatogawa Stateside Town',
-        note: 'Indie bakeries, coffee & boutiques for lunch',
+        note: '5 min away — indie bakeries, coffee & boutiques',
         poiIds: ['minatogawa'],
       },
       {
