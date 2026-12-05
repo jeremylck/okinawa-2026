@@ -105,16 +105,6 @@ export const POIS: POI[] = [
     hours: '9:00 AM to 5:30 PM (Nov–Mar; last entry 5:00 PM)',
   },
   {
-    id: 'manzamo',
-    name: 'Cape Manzamo',
-    japaneseName: '万座毛',
-    category: 'sight',
-    area: 'North',
-    coords: [26.5049, 127.8502],
-    description: 'Iconic elephant-trunk limestone cliff walk (often windy in December).',
-    hours: '8:00 AM to 7:00 PM',
-  },
-  {
     id: 'ryukyu-mura',
     name: 'Ryukyu Mura',
     japaneseName: '琉球村',
