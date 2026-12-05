@@ -59,8 +59,12 @@ export function MatrixTab({
     : h2.breakfastJpyPerAdult * 2 * phase2BreakfastMornings;
   const breakfastTotalJpy = p1BreakfastJpy + p2BreakfastJpy;
 
-  const parkingTotalJpy =
-    h1.parkingJpyPerNight * h1.nights + h2.parkingJpyPerNight * car.nahaParkingNights;
+  const p1ParkingJpy =
+    h1.parkingCapJpy !== undefined
+      ? Math.min(h1.parkingJpyPerNight * h1.nights, h1.parkingCapJpy)
+      : h1.parkingJpyPerNight * h1.nights;
+  const p2ParkingJpy = h2.parkingJpyPerNight * car.nahaParkingNights;
+  const parkingTotalJpy = p1ParkingJpy + p2ParkingJpy;
 
   const grandTotalJpy = hotelTotalJpy + breakfastTotalJpy + car.totalJpy + parkingTotalJpy;
 
@@ -248,7 +252,7 @@ export function MatrixTab({
               <div className="font-medium text-[#0F1E28]">Phase 1 ({h1.id}) · 0 to 5 mornings</div>
               <div className="text-[#4A5A66] tabular-nums">
                 {h1.breakfastIncluded
-                  ? 'Included in Emerald Suite'
+                  ? 'Included in daily rate (¥0 extra)'
                   : h1.breakfastJpyPerAdult === 0
                   ? 'Free light pastries (¥0)'
                   : `${formatMoney(h1.breakfastJpyPerAdult * 2, currency)} / couple`}
@@ -329,7 +333,9 @@ export function MatrixTab({
             </div>
             <div className="flex justify-between py-1.5">
               <span className="text-[#B7C4CE]">
-                À La Carte Breakfast ({phase1BreakfastMornings + phase2BreakfastMornings} mornings)
+                {h1.breakfastIncluded
+                  ? `À La Carte Breakfast (${h1.id} incl. + ${phase2BreakfastMornings} Naha)`
+                  : `À La Carte Breakfast (${phase1BreakfastMornings + phase2BreakfastMornings} mornings)`}
               </span>
               <span className="font-medium text-white">{formatMoney(breakfastTotalJpy, currency)}</span>
             </div>
@@ -339,7 +345,9 @@ export function MatrixTab({
             </div>
             <div className="flex justify-between py-1.5">
               <span className="text-[#B7C4CE]">
-                Naha Parking ({car.nahaParkingNights} nights @ ¥{h2.parkingJpyPerNight.toLocaleString()})
+                {p1ParkingJpy > 0
+                  ? `Parking (${h1.id} ¥${p1ParkingJpy.toLocaleString()} + Naha ${car.nahaParkingNights}n)`
+                  : `Naha Parking (${car.nahaParkingNights} nights @ ¥${h2.parkingJpyPerNight.toLocaleString()})`}
               </span>
               <span className="font-medium text-white">{formatMoney(parkingTotalJpy, currency)}</span>
             </div>
@@ -440,10 +448,10 @@ export function MatrixTab({
                       {formatSqmRate(hotel.totalJpy, hotel.nights, hotel.sqm, currency)}
                     </td>
                     <td className="py-2.5 pl-1 text-right text-[#2E3E49] whitespace-nowrap">
-                      {hotel.breakfastJpyPerAdult === 0
-                        ? 'Light ¥0'
-                        : hotel.breakfastIncluded
+                      {hotel.breakfastIncluded
                         ? 'Incl.'
+                        : hotel.breakfastJpyPerAdult === 0
+                        ? 'Light ¥0'
                         : currency === 'SGD'
                         ? `SGD ${(hotel.breakfastJpyPerAdult / SGD_TO_JPY).toFixed(0)}`
                         : `¥${hotel.breakfastJpyPerAdult.toLocaleString()}`}

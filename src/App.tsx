@@ -50,7 +50,7 @@ interface PersistedState {
 
 const DEFAULT_PERSISTED: PersistedState = {
   currency: 'SGD',
-  selectedPhase1Id: 'P5',
+  selectedPhase1Id: 'P1',
   selectedPhase2Id: 'N2',
   selectedCarId: 'aquakyara-opt-a',
   phase1BreakfastMornings: 2,
@@ -65,9 +65,17 @@ function loadInitialState(): PersistedState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PERSISTED;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    const validP1 = HOTELS.some((h) => h.phase === 1 && h.id === parsed.selectedPhase1Id)
+      ? parsed.selectedPhase1Id!
+      : DEFAULT_PERSISTED.selectedPhase1Id;
+    const validP2 = HOTELS.some((h) => h.phase === 2 && h.id === parsed.selectedPhase2Id)
+      ? parsed.selectedPhase2Id!
+      : DEFAULT_PERSISTED.selectedPhase2Id;
     return {
       ...DEFAULT_PERSISTED,
       ...parsed,
+      selectedPhase1Id: validP1,
+      selectedPhase2Id: validP2,
       itineraryStatus: parsed.itineraryStatus ?? {},
       checklist: {
         checked: parsed.checklist?.checked ?? {},
