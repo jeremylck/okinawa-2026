@@ -62,7 +62,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Scoot Baggage & December Okinawa Car Gear',
     detail:
-      'Check Scoot TR835 return checked baggage weight (matcha tins + Yachimun pottery); pack neck pillow/eye mask for 1:50 AM red-eye, windbreaker (Manzamo/Kouri/boat), seasickness pills (Sat Dec 19 Whale Watching / Sun Dec 20 optional Zamami), phone car mount + USB-C car charger, Type A 2-pin plug, and bubble wrap.',
+      'Check Scoot TR835 return checked baggage weight (matcha tins + Yachimun pottery); pack neck pillow/eye mask for 1:50 AM red-eye, windbreaker (Kouri/Busena/boat), seasickness pills (Sat Dec 19 Whale Watching / Sun Dec 20 optional Zamami), phone car mount + USB-C car charger, Type A 2-pin plug, and bubble wrap.',
   },
   {
     id: 'airport-taxi',

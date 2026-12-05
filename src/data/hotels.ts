@@ -28,7 +28,7 @@ export const HOTELS: Hotel[] = [
     keyDestinations: [
       { poiId: 'churaumi', label: 'Churaumi Aquarium', minutes: 79, mode: 'drive' },
       { poiId: 'ryukyu-mura', label: 'Ryukyu Mura', minutes: 10, mode: 'drive' },
-      { poiId: 'manzamo', label: 'Cape Manzamo', minutes: 12, mode: 'drive' },
+      { poiId: 'busena-marine-park', label: 'Busena Marine Park', minutes: 20, mode: 'drive' },
       { poiId: 'ryukyu-no-ushi', label: 'Ryukyu no Ushi Wagyu', minutes: 4, mode: 'drive' },
       { poiId: 'kafuku-onna', label: 'Kafuku Agu Shabu', minutes: 6, mode: 'drive' },
       { poiId: 'american-village', label: 'American Village', minutes: 28, mode: 'drive' },
