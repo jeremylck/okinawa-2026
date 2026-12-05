@@ -1,7 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AirplaneTilt,
   ArrowCounterClockwise,
+  ArrowDown,
+  ArrowUUpLeft,
+  Car,
   CheckSquare,
   CloudRain,
   MapPin,
@@ -19,16 +22,28 @@ import type {
   ResolvedRoadTime,
 } from '../data/types';
 import { estimateDriveMinutes, formatDuration, getCategoryColor } from '../utils/format';
-import { makeRoutePairKey } from '../utils/routing';
+import {
+  buildDayActiveRoute,
+  buildDayRoutePlan,
+  type DayRoutePlan,
+  type RouteNode,
+} from '../utils/itineraryRoute';
+import { getCachedRoadRoute, makeRoutePairKey } from '../utils/routing';
 
 interface ItineraryTabProps {
   selectedPhase1Id: string;
   selectedPhase2Id: string;
   roadTimes: Record<string, ResolvedRoadTime>;
+  activeRouteKind: ActiveRoute['kind'] | null;
   itineraryStatus: Record<string, ItineraryItemStatus>;
   onSetItemStatus: (itemId: string, status: ItineraryItemStatus | null) => void;
   onResetItineraryStatus: () => void;
-  onShowRoute: (route: ActiveRoute, focusCoords?: [number, number], focusId?: string) => void;
+  onShowRoute: (
+    route: ActiveRoute,
+    focusCoords?: [number, number],
+    focusId?: string,
+    options?: { preserveMobileView?: boolean }
+  ) => void;
   flightCardRef?: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -36,6 +51,7 @@ export function ItineraryTab({
   selectedPhase1Id,
   selectedPhase2Id,
   roadTimes,
+  activeRouteKind,
   itineraryStatus,
   onSetItemStatus,
   onResetItineraryStatus,
@@ -45,10 +61,30 @@ export function ItineraryTab({
   const [activeDay, setActiveDay] = useState<number | null>(null);
   const [planBActive, setPlanBActive] = useState<Record<number, boolean>>({});
 
-  const getBaseHotel = (phase: 1 | 2) => {
-    const id = phase === 1 ? selectedPhase1Id : selectedPhase2Id;
-    return HOTELS.find((h) => h.id === id) ?? HOTELS[0];
-  };
+  const phase1Hotel = useMemo(
+    () => HOTELS.find((h) => h.id === selectedPhase1Id) ?? HOTELS[0],
+    [selectedPhase1Id]
+  );
+  const phase2Hotel = useMemo(
+    () => HOTELS.find((h) => h.id === selectedPhase2Id) ?? HOTELS[0],
+    [selectedPhase2Id]
+  );
+
+  const dayPlans = useMemo(() => {
+    const map: Record<number, DayRoutePlan> = {};
+    ITINERARY_DAYS.forEach((day) => {
+      const usePlanB = Boolean(planBActive[day.day]);
+      map[day.day] = buildDayRoutePlan(
+        day,
+        usePlanB,
+        phase1Hotel,
+        phase2Hotel,
+        itineraryStatus,
+        roadTimes
+      );
+    });
+    return map;
+  }, [planBActive, phase1Hotel, phase2Hotel, itineraryStatus, roadTimes]);
 
   // Compute overall trip progress across active Plan A / Plan B items
   const progressStats = useMemo(() => {
@@ -67,165 +103,166 @@ export function ItineraryTab({
     return { total, done, skipped };
   }, [itineraryStatus, planBActive]);
 
-  const plotDayRoute = (day: ItineraryDay, usePlanB: boolean) => {
-    const baseHotel = getBaseHotel(day.phase);
-    const phase2Hotel = getBaseHotel(2);
-    const activeItems = usePlanB && day.planBItems ? day.planBItems : day.items;
-    const fallbackIds = usePlanB && day.planBPoiIds ? day.planBPoiIds : day.poiIds;
-
-    // Derive ordered POI IDs omitting items marked skipped (fallback to all if all skipped)
-    const nonSkippedPoiIds: string[] = [];
-    const seen = new Set<string>();
-    activeItems.forEach((item) => {
-      if (itineraryStatus[item.id] === 'skipped') return;
-      item.poiIds?.forEach((pid) => {
-        if (!seen.has(pid)) {
-          seen.add(pid);
-          nonSkippedPoiIds.push(pid);
-        }
-      });
-    });
-    const ids = nonSkippedPoiIds.length > 0 ? nonSkippedPoiIds : fallbackIds;
-    const stops: ActiveRoute['stops'] = [];
-
-    let originCoords = baseHotel.coords;
-    let originLabel = baseHotel.name;
-    let originShort = baseHotel.id;
-    let prevCoords = baseHotel.coords;
-    let totalMins = 0;
-
-    if (day.day === 1) {
-      const airport = POI_BY_ID['oka-airport'];
-      if (airport) {
-        originCoords = airport.coords;
-        originLabel = airport.name;
-        originShort = 'OKA';
-        prevCoords = airport.coords;
-      }
-
-      const day1Seq: Array<{ id: string; name: string; coords: [number, number]; color: string }> = [];
-      ids.forEach((id) => {
-        if (id === 'oka-airport') return;
-        const poi = POI_BY_ID[id];
-        if (!poi) return;
-        if (id === 'ryukyu-no-ushi') {
-          day1Seq.push({
-            id: baseHotel.id,
-            name: `${baseHotel.id} · ${baseHotel.name} (Check-in)`,
-            coords: baseHotel.coords,
-            color: '#0E5A7A',
-          });
-        }
-        day1Seq.push({
-          id: poi.id,
-          name: poi.name,
-          coords: poi.coords,
-          color: getCategoryColor(poi.category),
-        });
-      });
-
-      if (!ids.includes('ryukyu-no-ushi')) {
-        day1Seq.push({
-          id: baseHotel.id,
-          name: `${baseHotel.id} · ${baseHotel.name} (Check-in)`,
-          coords: baseHotel.coords,
-          color: '#0E5A7A',
-        });
-      }
-
-      day1Seq.forEach((item, idx) => {
-        const mins = estimateDriveMinutes(prevCoords, item.coords);
-        totalMins += mins;
-        stops.push({
-          id: item.id,
-          name: item.name,
-          coords: item.coords,
-          minutes: mins,
-          color: item.color,
-          stepNumber: idx + 1,
-        });
-        prevCoords = item.coords;
-      });
-    } else {
-      ids.forEach((id, idx) => {
-        const poi = POI_BY_ID[id];
-        if (!poi) return;
-        const mins = estimateDriveMinutes(prevCoords, poi.coords);
-        totalMins += mins;
-        stops.push({
-          id: poi.id,
-          name: poi.name,
-          coords: poi.coords,
-          minutes: mins,
-          color: getCategoryColor(poi.category),
-          stepNumber: idx + 1,
-        });
-        prevCoords = poi.coords;
-      });
-
-      if (day.day === 6) {
-        const transferMins = estimateDriveMinutes(prevCoords, phase2Hotel.coords);
-        totalMins += transferMins;
-        stops.push({
-          id: phase2Hotel.id,
-          name: `${phase2Hotel.id} · ${phase2Hotel.name} (Check-in)`,
-          coords: phase2Hotel.coords,
-          minutes: transferMins,
-          color: '#B84426',
-          stepNumber: stops.length + 1,
-        });
-      }
-    }
+  const plotDayRoute = (
+    day: ItineraryDay,
+    usePlanB: boolean,
+    statusOverride?: Record<string, ItineraryItemStatus>,
+    preserveMobileView = false
+  ) => {
+    const plan =
+      statusOverride !== undefined
+        ? buildDayRoutePlan(day, usePlanB, phase1Hotel, phase2Hotel, statusOverride, roadTimes)
+        : dayPlans[day.day] ??
+          buildDayRoutePlan(day, usePlanB, phase1Hotel, phase2Hotel, itineraryStatus, roadTimes);
 
     setActiveDay(day.day);
-    onShowRoute({
-      kind: 'day-loop',
-      title: `Day ${day.day} (${day.dateLabel})${usePlanB ? ' · Plan B' : ''}`,
-      subtitle: `From ${originShort} (${originLabel}) · ${stops.length} stops · ~${formatDuration(
-        totalMins
-      )} driving`,
-      originCoords,
-      originLabel,
-      stops,
-      color: day.phase === 1 ? '#0E5A7A' : '#B84426',
-      isSequential: true,
-    });
+    onShowRoute(
+      buildDayActiveRoute(day, usePlanB, plan),
+      undefined,
+      undefined,
+      preserveMobileView ? { preserveMobileView: true } : undefined
+    );
   };
+
+  // Silently re-plot active day loop when base hotel selection changes
+  const activeRouteKindRef = useRef(activeRouteKind);
+  activeRouteKindRef.current = activeRouteKind;
+  const activeDayRef = useRef(activeDay);
+  activeDayRef.current = activeDay;
+  const planBActiveRef = useRef(planBActive);
+  planBActiveRef.current = planBActive;
+  const itineraryStatusRef = useRef(itineraryStatus);
+  itineraryStatusRef.current = itineraryStatus;
+  const roadTimesRef = useRef(roadTimes);
+  roadTimesRef.current = roadTimes;
+  const onShowRouteRef = useRef(onShowRoute);
+  onShowRouteRef.current = onShowRoute;
+
+  useEffect(() => {
+    const currentDayNum = activeDayRef.current;
+    if (currentDayNum === null || activeRouteKindRef.current !== 'day-loop') return;
+    const day = ITINERARY_DAYS.find((d) => d.day === currentDayNum);
+    if (!day) return;
+    const usePlanB = Boolean(planBActiveRef.current[day.day]);
+    const p1 = HOTELS.find((h) => h.id === selectedPhase1Id) ?? HOTELS[0];
+    const p2 = HOTELS.find((h) => h.id === selectedPhase2Id) ?? HOTELS[0];
+    const plan = buildDayRoutePlan(
+      day,
+      usePlanB,
+      p1,
+      p2,
+      itineraryStatusRef.current,
+      roadTimesRef.current
+    );
+    onShowRouteRef.current(
+      buildDayActiveRoute(day, usePlanB, plan),
+      undefined,
+      undefined,
+      { preserveMobileView: true }
+    );
+  }, [selectedPhase1Id, selectedPhase2Id]);
 
   const setDayPlanMode = (day: ItineraryDay, nextPlanB: boolean) => {
     setPlanBActive((prev) => ({ ...prev, [day.day]: nextPlanB }));
-    plotDayRoute(day, nextPlanB);
+    const plan = buildDayRoutePlan(
+      day,
+      nextPlanB,
+      phase1Hotel,
+      phase2Hotel,
+      itineraryStatus,
+      roadTimes
+    );
+    setActiveDay(day.day);
+    onShowRoute(buildDayActiveRoute(day, nextPlanB, plan));
   };
 
-  const focusSinglePoi = (poiId: string, phase: 1 | 2) => {
-    const poi = POI_BY_ID[poiId];
-    if (!poi) return;
-    const baseHotel = getBaseHotel(phase);
-    const resolved = roadTimes[makeRoutePairKey(baseHotel.id, poi.id)];
-    const mins = resolved?.minutes ?? estimateDriveMinutes(baseHotel.coords, poi.coords);
+  const plotSingleLeg = (
+    from: RouteNode,
+    to: RouteNode,
+    minutes: number,
+    focusId?: string
+  ) => {
     onShowRoute(
       {
         kind: 'poi-focus',
-        title: `${baseHotel.id} → ${poi.name}`,
-        subtitle: `${poi.area} · Est. ${formatDuration(mins)}`,
-        originId: baseHotel.id,
-        originCoords: baseHotel.coords,
-        originLabel: baseHotel.name,
+        title: `${from.shortLabel} → ${to.shortLabel}`,
+        subtitle: `Est. ${formatDuration(minutes)} drive from ${from.name}`,
+        originId: from.id,
+        originCoords: from.coords,
+        originLabel: from.name,
         stops: [
           {
-            id: poi.id,
-            name: poi.name,
-            coords: poi.coords,
-            minutes: mins,
-            color: getCategoryColor(poi.category),
+            id: to.id,
+            name: to.name,
+            coords: to.coords,
+            minutes,
+            color: to.color,
           },
         ],
-        color: getCategoryColor(poi.category),
+        color: to.color,
         isSequential: false,
       },
-      poi.coords,
-      poi.id
+      focusId ? to.coords : undefined,
+      focusId
     );
+  };
+
+  const focusSinglePoi = (day: ItineraryDay, itemId: string, poiId: string) => {
+    const poi = POI_BY_ID[poiId];
+    if (!poi) return;
+    const plan = dayPlans[day.day];
+    const baseHotel = day.phase === 1 ? phase1Hotel : phase2Hotel;
+    const baseNode: RouteNode = {
+      id: baseHotel.id,
+      name: `${baseHotel.id} · ${baseHotel.name}`,
+      shortLabel: baseHotel.id,
+      coords: baseHotel.coords,
+      color: day.phase === 1 ? '#0E5A7A' : '#B84426',
+    };
+    const rawPrev = plan?.itemPrevNode[itemId];
+    const fromNode = rawPrev && rawPrev.id !== poi.id ? rawPrev : baseNode;
+    const toNode: RouteNode = {
+      id: poi.id,
+      name: poi.name,
+      shortLabel: poi.name,
+      coords: poi.coords,
+      color: getCategoryColor(poi.category),
+    };
+
+    const resolved =
+      roadTimes[makeRoutePairKey(fromNode.id, poi.id)] ??
+      (() => {
+        const cached = getCachedRoadRoute([fromNode.coords, poi.coords])?.legs[0];
+        return cached
+          ? { minutes: cached.durationMinutes, distanceKm: cached.distanceKm }
+          : undefined;
+      })();
+    const mins = resolved?.minutes ?? estimateDriveMinutes(fromNode.coords, poi.coords);
+    plotSingleLeg(fromNode, toNode, mins, poi.id);
+  };
+
+  const handleToggleSkip = (day: ItineraryDay, itemId: string, isCurrentlySkipped: boolean) => {
+    const nextStatus = isCurrentlySkipped ? null : ('skipped' as const);
+    onSetItemStatus(itemId, nextStatus);
+    if (activeDay === day.day && activeRouteKind === 'day-loop') {
+      const nextMap = { ...itineraryStatus };
+      if (nextStatus === null) {
+        delete nextMap[itemId];
+      } else {
+        nextMap[itemId] = nextStatus;
+      }
+      plotDayRoute(day, Boolean(planBActive[day.day]), nextMap, true);
+    }
+  };
+
+  const handleResetProgress = () => {
+    onResetItineraryStatus();
+    if (activeDay !== null && activeRouteKind === 'day-loop') {
+      const day = ITINERARY_DAYS.find((d) => d.day === activeDay);
+      if (day) {
+        plotDayRoute(day, Boolean(planBActive[day.day]), {}, true);
+      }
+    }
   };
 
   const handledPct =
@@ -273,7 +310,7 @@ export function ItineraryTab({
           {(progressStats.done > 0 || progressStats.skipped > 0) && (
             <button
               type="button"
-              onClick={onResetItineraryStatus}
+              onClick={handleResetProgress}
               className="inline-flex shrink-0 items-center gap-1 rounded border border-[#DCDFD9] bg-[#F5F6F3] px-2 py-0.5 text-[13px] font-medium text-[#4A5A66] hover:text-[#0F1E28] transition-surface cursor-pointer"
               title="Clear all done and skipped marks"
             >
@@ -337,6 +374,10 @@ export function ItineraryTab({
             const isSelected = activeDay === day.day;
             const usePlanB = Boolean(planBActive[day.day]);
             const dayItems = usePlanB && day.planBItems ? day.planBItems : day.items;
+            const plan = dayPlans[day.day];
+            const baseHotel = day.phase === 1 ? phase1Hotel : phase2Hotel;
+            const allLegsVerified =
+              plan.legs.length > 0 && plan.legs.every((l) => l.isRoadVerified);
             const phaseColor = day.phase === 1 ? '#0E5A7A' : '#B84426';
             const dayNum = String(day.day).padStart(2, '0');
 
@@ -375,6 +416,15 @@ export function ItineraryTab({
                         <span className="font-medium text-[#265C42]">
                           {dayDone}/{dayItems.length} done
                         </span>
+                        {plan.legs.length > 0 && (
+                          <>
+                            <span className="text-[#C5CAC1]" aria-hidden="true">·</span>
+                            <span>
+                              {allLegsVerified ? '' : '~'}
+                              {formatDuration(plan.totalDriveMinutes)} drive
+                            </span>
+                          </>
+                        )}
                         {daySkipped > 0 && (
                           <span className="text-[#4A5A66]">({daySkipped} skipped)</span>
                         )}
@@ -441,44 +491,149 @@ export function ItineraryTab({
                 )}
 
                 {/* Timed Activity Checklist */}
-                <ul className="mt-2.5 pl-8 divide-y divide-[#ECEEE9]">
-                  {dayItems.map((item) => {
+                <ul className="mt-3 pl-8">
+                  {dayItems.map((item, idx) => {
                     const status = itineraryStatus[item.id];
                     const isDone = status === 'done';
                     const isSkipped = status === 'skipped';
+                    const arrivalLegs = isSkipped ? undefined : plan.itemArrivalLegs[item.id];
+                    const firstLeg = arrivalLegs?.[0];
+                    const secondLeg = arrivalLegs?.[1];
+                    const prevItem = idx > 0 ? dayItems[idx - 1] : null;
+                    const showFromLabel =
+                      Boolean(firstLeg) &&
+                      (firstLeg === plan.legs[0] ||
+                        !prevItem ||
+                        itineraryStatus[prevItem.id] === 'skipped' ||
+                        Boolean(prevItem.hotelStop) ||
+                        (prevItem.routePoiIds ?? prevItem.poiIds ?? []).length === 0);
+
+                    const nextItem = idx < dayItems.length - 1 ? dayItems[idx + 1] : null;
+                    const nextHasArrivalLeg =
+                      Boolean(nextItem) &&
+                      itineraryStatus[nextItem!.id] !== 'skipped' &&
+                      Boolean(plan.itemArrivalLegs[nextItem!.id]?.[0]);
+                    const isLastBeforeReturn = idx === dayItems.length - 1 && Boolean(plan.returnLeg);
+                    const hasNextRow = idx < dayItems.length - 1 || Boolean(plan.returnLeg);
+                    const nextIsConnector = nextHasArrivalLeg || isLastBeforeReturn;
 
                     return (
-                      <li key={item.id} className="py-2 first:pt-0.5 last:pb-0.5">
-                        <div className="flex items-start gap-2">
-                          <button
-                            type="button"
-                            onClick={() => onSetItemStatus(item.id, isDone ? null : 'done')}
-                            aria-pressed={isDone}
-                            aria-label={`Mark "${item.time} ${item.label}" as ${
-                              isDone ? 'not done' : 'done'
-                            }`}
-                            className="mt-0.5 shrink-0 cursor-pointer text-[#4A5A66] hover:text-[#0F1E28]"
-                          >
-                            {isDone ? (
-                              <CheckSquare
-                                size={18}
-                                weight="fill"
-                                className="text-[#265C42]"
-                                aria-hidden="true"
-                              />
-                            ) : isSkipped ? (
-                              <MinusSquare
-                                size={18}
-                                weight="fill"
-                                className="text-[#8E989E]"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <Square size={18} aria-hidden="true" />
-                            )}
-                          </button>
+                      <li key={item.id}>
+                        {firstLeg && (
+                          <div className="flex items-stretch gap-2">
+                            <div
+                              className="flex w-[18px] shrink-0 flex-col items-center"
+                              aria-hidden="true"
+                            >
+                              <span className="flex-1 border-l-[1.5px] border-dashed border-[#C5CAC1]" />
+                              <svg
+                                width="9"
+                                height="7"
+                                viewBox="0 0 10 7"
+                                fill="currentColor"
+                                className="-mt-0.5 shrink-0 text-[#9AA4AA]"
+                              >
+                                <path d="M1 1.2L5 5.4L9 1.2H1Z" />
+                              </svg>
+                            </div>
+                            <div className="min-w-0 flex-1 py-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  plotSingleLeg(firstLeg.from, firstLeg.to, firstLeg.minutes)
+                                }
+                                className="-ml-1.5 inline-flex flex-wrap items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-medium text-[#4A5A66] hover:bg-[#ECEEE9]/90 hover:text-[#0F1E28] transition-surface cursor-pointer tabular-nums"
+                                title={`Show route: ${firstLeg.from.name} → ${firstLeg.to.name}`}
+                              >
+                                <ArrowDown
+                                  size={11}
+                                  weight="bold"
+                                  className="shrink-0 text-[#0E5A7A]"
+                                  aria-hidden="true"
+                                />
+                                <Car
+                                  size={12}
+                                  weight="bold"
+                                  className="shrink-0 text-[#0E5A7A]"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {firstLeg.isRoadVerified ? '' : '~'}
+                                  {formatDuration(firstLeg.minutes)} drive
+                                </span>
+                                {firstLeg.isRoadVerified &&
+                                  firstLeg.distanceKm !== undefined &&
+                                  firstLeg.distanceKm >= 0.5 && (
+                                    <span className="text-[#74828A]">
+                                      · {firstLeg.distanceKm.toFixed(1)} km
+                                    </span>
+                                  )}
+                                {showFromLabel && (
+                                  <span className="text-[#74828A]">
+                                    · from {firstLeg.from.shortLabel}
+                                  </span>
+                                )}
+                                {secondLeg && (
+                                  <span className="text-[#74828A]">
+                                    + {secondLeg.isRoadVerified ? '' : '~'}
+                                    {formatDuration(secondLeg.minutes)} to {secondLeg.to.shortLabel}
+                                  </span>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        )}
 
-                          <div className="min-w-0 flex-1">
+                        <div className="flex items-stretch gap-2">
+                          <div className="flex w-[18px] shrink-0 flex-col items-center">
+                            <button
+                              type="button"
+                              onClick={() => onSetItemStatus(item.id, isDone ? null : 'done')}
+                              aria-pressed={isDone}
+                              aria-label={`Mark "${item.time} ${item.label}" as ${
+                                isDone ? 'not done' : 'done'
+                              }`}
+                              className="mt-0.5 shrink-0 cursor-pointer text-[#4A5A66] hover:text-[#0F1E28]"
+                            >
+                              {isDone ? (
+                                <CheckSquare
+                                  size={18}
+                                  weight="fill"
+                                  className="text-[#265C42]"
+                                  aria-hidden="true"
+                                />
+                              ) : isSkipped ? (
+                                <MinusSquare
+                                  size={18}
+                                  weight="fill"
+                                  className="text-[#8E989E]"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Square size={18} aria-hidden="true" />
+                              )}
+                            </button>
+                            {hasNextRow && (
+                              <span
+                                aria-hidden="true"
+                                className={`mt-1 flex-1 border-l ${
+                                  nextIsConnector
+                                    ? 'border-l-[1.5px] border-dashed border-[#C5CAC1]'
+                                    : 'border-[#E2E5DF]'
+                                }`}
+                              />
+                            )}
+                          </div>
+
+                          <div
+                            className={`min-w-0 flex-1 ${
+                              !hasNextRow
+                                ? 'pb-0'
+                                : nextIsConnector
+                                  ? 'pb-1'
+                                  : 'pb-2.5'
+                            }`}
+                          >
                             <div className="flex items-baseline justify-between gap-2">
                               <div className="min-w-0 flex-1 text-[13px]">
                                 <span
@@ -501,9 +656,7 @@ export function ItineraryTab({
 
                               <button
                                 type="button"
-                                onClick={() =>
-                                  onSetItemStatus(item.id, isSkipped ? null : 'skipped')
-                                }
+                                onClick={() => handleToggleSkip(day, item.id, isSkipped)}
                                 aria-pressed={isSkipped}
                                 className={`shrink-0 rounded px-1.5 py-0.5 text-[13px] font-medium transition-surface cursor-pointer ${
                                   isSkipped
@@ -536,7 +689,7 @@ export function ItineraryTab({
                                     <button
                                       key={poi.id}
                                       type="button"
-                                      onClick={() => focusSinglePoi(poi.id, day.phase)}
+                                      onClick={() => focusSinglePoi(day, item.id, poi.id)}
                                       className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[13px] transition-surface cursor-pointer ${
                                         isClosedToday
                                           ? 'border-[#D68A8A] bg-[#FDF2F2] text-[#8E2424] hover:bg-[#FCE8E8]'
@@ -577,6 +730,61 @@ export function ItineraryTab({
                       </li>
                     );
                   })}
+
+                  {plan.returnLeg && (
+                    <li>
+                      <div className="flex items-stretch gap-2">
+                        <div
+                          className="flex w-[18px] shrink-0 flex-col items-center"
+                          aria-hidden="true"
+                        >
+                          <span className="h-3 border-l-[1.5px] border-dashed border-[#C5CAC1]" />
+                          <svg
+                            width="9"
+                            height="7"
+                            viewBox="0 0 10 7"
+                            fill="currentColor"
+                            className="-mt-0.5 shrink-0 text-[#9AA4AA]"
+                          >
+                            <path d="M1 1.2L5 5.4L9 1.2H1Z" />
+                          </svg>
+                        </div>
+                        <div className="min-w-0 flex-1 py-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              plotSingleLeg(
+                                plan.returnLeg!.from,
+                                plan.returnLeg!.to,
+                                plan.returnLeg!.minutes
+                              )
+                            }
+                            className="-ml-1.5 inline-flex flex-wrap items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-medium text-[#4A5A66] hover:bg-[#ECEEE9]/90 hover:text-[#0F1E28] transition-surface cursor-pointer tabular-nums"
+                            title={`Show return route: ${plan.returnLeg.from.name} → ${plan.returnLeg.to.name}`}
+                          >
+                            <ArrowUUpLeft
+                              size={12}
+                              weight="bold"
+                              className="shrink-0 text-[#0E5A7A]"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              Return to {baseHotel.id} ·{' '}
+                              {plan.returnLeg.isRoadVerified ? '' : '~'}
+                              {formatDuration(plan.returnLeg.minutes)} drive
+                            </span>
+                            {plan.returnLeg.isRoadVerified &&
+                              plan.returnLeg.distanceKm !== undefined &&
+                              plan.returnLeg.distanceKm >= 0.5 && (
+                                <span className="text-[#74828A]">
+                                  · {plan.returnLeg.distanceKm.toFixed(1)} km
+                                </span>
+                              )}
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  )}
                 </ul>
               </div>
             );

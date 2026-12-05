@@ -531,6 +531,21 @@ export function MapPanel({
               distanceKm: road.legs[0].distanceKm,
             },
           });
+        } else if (activeRoute.isSequential && activeRoute.originId) {
+          const updates: Record<string, ResolvedRoadTime> = {};
+          road.legs.forEach((leg, idx) => {
+            const fromId = idx === 0 ? activeRoute.originId : activeRoute.stops[idx - 1]?.id;
+            const toId = activeRoute.stops[idx]?.id;
+            if (fromId && toId) {
+              updates[makeRoutePairKey(fromId, toId)] = {
+                minutes: leg.durationMinutes,
+                distanceKm: leg.distanceKm,
+              };
+            }
+          });
+          if (Object.keys(updates).length > 0) {
+            onRoadTimesResolved(updates);
+          }
         }
 
         routesLayer.clearLayers();
@@ -698,7 +713,7 @@ export function MapPanel({
       return;
     }
     pendingFocusRef.current = null;
-    if (!activeRoute || activeRoute.kind === 'hotel-all') {
+    if (!activeRoute || activeRoute.kind === 'hotel-all' || activeRoute.stops.length === 0) {
       map.flyTo(focusTarget.coords, zoom, { duration: 0.5 });
     }
     const marker = markerMapRef.current[focusTarget.id];
