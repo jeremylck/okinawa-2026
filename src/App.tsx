@@ -144,7 +144,12 @@ export function App() {
   }, []);
 
   const handleShowRoute = useCallback(
-    (route: ActiveRoute, coords?: [number, number], focusId?: string) => {
+    (
+      route: ActiveRoute,
+      coords?: [number, number],
+      focusId?: string,
+      options?: { preserveMobileView?: boolean }
+    ) => {
       setActiveRoute(route);
       if (coords && focusId) {
         const focusLayer: MapCategory | undefined = HOTELS.some((h) => h.id === focusId)
@@ -159,7 +164,12 @@ export function App() {
       } else {
         setFocusTarget(null);
       }
-      if (typeof window !== 'undefined' && window.innerWidth < 1024 && route.kind !== 'hotel-all') {
+      if (
+        !options?.preserveMobileView &&
+        typeof window !== 'undefined' &&
+        window.innerWidth < 1024 &&
+        route.kind !== 'hotel-all'
+      ) {
         setMobileView('map');
       }
     },
@@ -314,6 +324,7 @@ export function App() {
                   selectedPhase1Id={persisted.selectedPhase1Id}
                   selectedPhase2Id={persisted.selectedPhase2Id}
                   roadTimes={roadTimes}
+                  activeRouteKind={activeRoute?.kind ?? null}
                   itineraryStatus={persisted.itineraryStatus}
                   onSetItemStatus={(itemId, nextStatus) =>
                     setPersisted((p) => {

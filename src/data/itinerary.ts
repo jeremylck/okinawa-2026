@@ -72,6 +72,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd1-checkin',
         time: '15:00',
         label: 'Check in at Phase 1 resort & unwind from the red-eye',
+        hotelStop: 'phase1',
       },
       {
         id: 'd1-wagyu',
@@ -100,12 +101,14 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         time: '11:30',
         label: 'Depart Phase 1 resort',
         note: '~50–55 min drive north from Onna',
+        hotelStop: 'phase1',
       },
       {
         id: 'd2-soba',
         time: '12:15',
         label: 'Lunch at Kishimoto Shokudo (or Tetsukono Soba nearby)',
         poiIds: ['kishimoto', 'tetsukono'],
+        routePoiIds: ['kishimoto'],
       },
       {
         id: 'd2-bise',
@@ -153,6 +156,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         time: '11:00',
         label: 'Depart Phase 1 resort',
         note: '30-min earlier Sat start buffers Kouri Shrimp queue & Busena winter cutoff',
+        hotelStop: 'phase1',
       },
       {
         id: 'd3-kouri',
@@ -160,6 +164,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'Drive across Kouri Bridge & lunch at Kouri Shrimp',
         note: 'Opens 11:00, closes 16:00; allow 30–45 min Sat midday queue',
         poiIds: ['kouri-island', 'kouri-shrimp'],
+        routePoiIds: ['kouri-shrimp'],
       },
       {
         id: 'd3-tower',
@@ -187,6 +192,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         time: '17:15',
         label: 'Return to Onna resort to freshen up & catch sunset',
         note: '~15–18 min from Busena; 3–6 min to Kafuku Onna',
+        hotelStop: 'phase1',
       },
       {
         id: 'd3-kafuku',
@@ -210,6 +216,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         time: '14:30',
         label: 'AEON MALL Okinawa Rycom & NIPPONCHA WORKS',
         poiIds: ['aeon-rycom', 'nipponcha'],
+        routePoiIds: ['aeon-rycom'],
       },
       {
         id: 'd3b-kafuku',
@@ -249,6 +256,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'AEON MALL Okinawa Rycom',
         note: 'LUPICIA 2F, NIPPONCHA WORKS & late lunch',
         poiIds: ['aeon-rycom', 'nipponcha'],
+        routePoiIds: ['aeon-rycom'],
       },
       {
         id: 'd4-lights',
@@ -276,6 +284,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd5-depart',
         time: '12:30',
         label: 'Depart Phase 1 resort',
+        hotelStop: 'phase1',
       },
       {
         id: 'd5-nuchimasu',
@@ -317,11 +326,13 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     summary:
       '10:45 Check out Phase 1 Base -> 11:00 Ryukyu Mura -> 13:30 Minatogawa Stateside Town -> 16:00 PARCO CITY (LUPICIA 1F & dinner, skips rush hour) -> 19:30 THE NEST Naha.',
     poiIds: ['ryukyu-mura', 'minatogawa', 'parco-city', 'lupicia-parco'],
+    endsAtBase: false,
     items: [
       {
         id: 'd6-checkout',
         time: '10:45',
         label: 'Check out of Phase 1 resort',
+        hotelStop: 'phase1',
       },
       {
         id: 'd6-mura',
@@ -343,11 +354,13 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'PARCO CITY',
         note: "LUPICIA 1F, nana's green tea, shopping & dinner — skips 5–7 PM Naha rush hour",
         poiIds: ['parco-city', 'lupicia-parco'],
+        routePoiIds: ['parco-city'],
       },
       {
         id: 'd6-checkin',
         time: '19:30',
         label: 'Check in at THE NEST Naha',
+        hotelStop: 'phase2',
       },
     ],
   },
@@ -425,6 +438,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         time: '12:15',
         label: 'Makishi Public Market & Ayumi Sata Andagi (2F)',
         poiIds: ['makishi-market', 'ayumi-sata'],
+        routePoiIds: ['makishi-market'],
       },
       {
         id: 'd8-eibun',
@@ -481,6 +495,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'Kokusai-dori & Matcha Cafe SUGURI',
         note: 'Afternoon session 13:00–16:30; closed Thu/Sun',
         poiIds: ['kokusai-dori', 'suguri-matcha'],
+        routePoiIds: ['suguri-matcha'],
       },
       {
         id: 'd9-yunangi',
@@ -552,6 +567,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'Covered shopping at PARCO CITY or AEON Rycom',
         note: 'Whale Watching shifted to Sun Dec 20 backup afternoon',
         poiIds: ['parco-city', 'aeon-rycom'],
+        routePoiIds: ['parco-city'],
       },
       {
         id: 'd10b-jacks',
@@ -591,6 +607,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'Afternoon Whale Watching backup OR Omoromachi / iias Toyosaki',
         note: 'Whale Watching backup if Sat was weathered out, or relaxed shopping at San-A Naha Main Place / DFS / iias Okinawa Toyosaki',
         poiIds: ['miegusuku-port', 'omoromachi', 'iias-toyosaki'],
+        routePoiIds: ['omoromachi'],
       },
       {
         id: 'd11-dinner',
@@ -643,6 +660,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'TEN Matcha & Bagel or Tomari Iyumachi Fish Market',
         note: 'TEN open Mon till 13:00; Tomari Iyumachi for fresh sashimi/maguro bowls',
         poiIds: ['ten-matcha', 'tomari-iyumachi'],
+        routePoiIds: ['ten-matcha'],
       },
       {
         id: 'd12-shikinaen',
@@ -656,6 +674,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         time: '15:15',
         label: 'RYUBO Department Store (B1F Japanese tea tins) & Ukishima Street',
         poiIds: ['ryubo', 'kokusai-dori'],
+        routePoiIds: ['ryubo'],
       },
       {
         id: 'd12-moff',
@@ -670,6 +689,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'Open Naha dinner',
         note: 'Afternoon also serves as Whale Watching backup #2 if weekend seas were rough',
         poiIds: ['miegusuku-port'],
+        routePoiIds: [],
       },
     ],
   },
@@ -699,6 +719,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         label: 'Last Whale Watching backup (4th window) OR final souvenir haul',
         note: 'Final Don Quijote / Makishi / PARCO CITY haul',
         poiIds: ['miegusuku-port', 'makishi-market', 'parco-city'],
+        routePoiIds: ['parco-city'],
       },
       {
         id: 'd13-car',
@@ -731,6 +752,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     summary:
       '05:00 Wake up -> 06:00 Taxi (or drive for 06:30 AquaKyara Option B drop-off) -> 06:30 OKA Terminal -> 08:30 Board Scoot TR835 (09:15 JST -> 13:40 SGT).',
     poiIds: ['oka-airport'],
+    endsAtBase: false,
     items: [
       {
         id: 'd14-wake',

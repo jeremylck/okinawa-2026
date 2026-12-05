@@ -71,6 +71,8 @@ export interface ItineraryItem {
   label: string;
   note?: string;
   poiIds?: string[];
+  routePoiIds?: string[];
+  hotelStop?: 'phase1' | 'phase2';
 }
 
 export interface ItineraryDay {
@@ -89,6 +91,7 @@ export interface ItineraryDay {
   planBItems?: ItineraryItem[];
   planBLabel?: string;
   planBNote?: string;
+  endsAtBase?: boolean;
 }
 
 export interface CarRentalOption {
