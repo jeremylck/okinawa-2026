@@ -11,9 +11,9 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'hotels-book',
     urgency: 'Urgent',
-    title: 'Confirm Phase 1 & Phase 2 Hotels (Low Inventory)',
+    title: 'Confirm Phase 1 & Phase 2 Hotels (Dec 6–8 Free-Cancel Cutoffs)',
     detail:
-      'Phase 1 Dec 10 to 15 (5N): Kafuu Condo Suite (70 sqm, est. SGD 962 / ¥118,825, 2 left — if Dec 14 night is sold out, keep 4N North + 9N Naha) or REF Arena (est. SGD 727 / ¥89,750). Phase 2 Dec 15 to 23 (8N): THE NEST Naha Superior Twin (26 sqm, est. SGD 941 / ¥116,216).',
+      'Phase 1 Dec 10 to 15 (5N, verified Dec 5 official sites): Okinawa Marriott Rizzan 1 King Ocean View B&B (30 sqm, SGD 1,130 / ¥139,493 Bonvoy member, free cancel until Dec 7), The Moon Beach Renovated Twin RO (32.4 sqm, SGD 787 / ¥97,200, free cancel until Dec 6), or EM Wellness Queen Ocean View B&B+Spa (31 sqm, SGD 703 / ¥86,784 member, free cancel until Dec 8). Phase 2 Dec 15 to 23 (8N): THE NEST Naha Superior Twin (26 sqm, est. SGD 941 / ¥116,216).',
   },
   {
     id: 'shuri-entry',

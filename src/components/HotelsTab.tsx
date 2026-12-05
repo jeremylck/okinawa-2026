@@ -42,16 +42,18 @@ export function HotelsTab({
   onShowRoute,
   onNotify,
 }: HotelsTabProps) {
-  const [expandedId, setExpandedId] = useState<string>('P5');
+  const [expandedId, setExpandedId] = useState<string>(selectedPhase1Id || 'P1');
 
   const phase1Hotels = HOTELS.filter((h) => h.phase === 1);
   const phase2Hotels = HOTELS.filter((h) => h.phase === 2);
-  const topP5 = HOTELS.find((h) => h.id === 'P5') ?? phase1Hotels[0];
-  const topP4 = HOTELS.find((h) => h.id === 'P4') ?? phase1Hotels[0];
-  const topN2 = HOTELS.find((h) => h.id === 'N2') ?? phase2Hotels[0];
-  const totalNights = topP5.nights + topN2.nights;
-  const recommendedTotalJpy = topP5.totalJpy + topN2.totalJpy;
-  const runnerUpSavingsJpy = topP5.totalJpy - topP4.totalJpy;
+  const topP1 = phase1Hotels.find((h) => h.isTopPick) ?? phase1Hotels[0];
+  const valueP2 = phase1Hotels.find((h) => h.id === 'P2') ?? phase1Hotels[1] ?? phase1Hotels[0];
+  const budgetP3 = phase1Hotels.find((h) => h.id === 'P3') ?? phase1Hotels[2] ?? phase1Hotels[0];
+  const topN2 = phase2Hotels.find((h) => h.isTopPick) ?? phase2Hotels[0];
+  const totalNights = topP1.nights + topN2.nights;
+  const recommendedTotalJpy = topP1.totalJpy + topN2.totalJpy;
+  const moonBeachSavingsJpy = topP1.totalJpy - valueP2.totalJpy;
+  const emWellnessSavingsJpy = topP1.totalJpy - budgetP3.totalJpy;
 
   // Prefetch real OSRM road driving times for the expanded hotel's key destinations
   useEffect(() => {
@@ -400,17 +402,19 @@ export function HotelsTab({
       <div className="rounded-lg border border-[#DCDFD9] border-l-[3px] border-l-[#8A5E10] bg-white px-4 py-3.5">
         <div className="text-[13px] text-[#2E3E49] space-y-1.5">
           <div className="font-display text-[14px] font-semibold text-[#0F1E28]">
-            Recommended Pairing: Kafuu Resort (P5) &amp; THE NEST Naha (N2)
+            Recommended Pairing: {topP1.name} ({topP1.id}) &amp; {topN2.name} ({topN2.id})
           </div>
           <p className="tabular-nums">
-            Scaled Room-Only total:{' '}
+            Combined hotel total:{' '}
             <strong className="text-[#0F1E28]">{formatDualMoney(recommendedTotalJpy, currency)}</strong>{' '}
-            for {totalNights} nights ({topP5.nights}N + {topN2.nights}N · scaled from Dec 3 nightly rates).
-            If Dec 14 night is sold out at Kafuu, keep 4N North + 9N Naha &amp; run Day 5&apos;s east-coast loop from Naha.
+            for {totalNights} nights ({topP1.nights}N B&amp;B + {topN2.nights}N RO · verified Dec 5 official sites).
+            {topP1.id} puts you 3–4 min from Onna dinners &amp; 15 min from Busena with a 1 King Ocean View room and daily buffet breakfast included.
           </p>
           <p className="text-[#4A5A66]">
-            Budget &amp; breakfast runner-up: <strong className="font-medium text-[#0F1E28]">REF Arena (P4) + THE NEST Naha (N2)</strong>{' '}
-            saves {formatMoney(runnerUpSavingsJpy, currency)} with Vessel&apos;s ¥2,000/adult buffet.
+            Sub-SGD 200 Onna pick: <strong className="font-medium text-[#0F1E28]">{valueP2.name} ({valueP2.id})</strong>{' '}
+            saves {formatMoney(moonBeachSavingsJpy, currency)} (RO Twin) · All-in budget pick:{' '}
+            <strong className="font-medium text-[#0F1E28]">{budgetP3.name} ({budgetP3.id})</strong>{' '}
+            saves {formatMoney(emWellnessSavingsJpy, currency)} with 1 Queen, daily breakfast/spa &amp; free laundry.
           </p>
         </div>
       </div>

@@ -28,7 +28,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Driving',
     weatherSensitivity: 'Low',
     summary:
-      '08:00 Land OKA -> 09:30 Rental car -> 10:30 Hamaya Soba -> 11:45 American Village -> 13:00 GOEN MATCHA -> 15:00 Kafuu Check-in -> 19:00 Ryukyu no Ushi.',
+      '08:00 Land OKA -> 09:30 Rental car -> 10:30 Hamaya Soba -> 11:45 American Village -> 13:00 GOEN MATCHA -> 15:00 Phase 1 Check-in -> 19:00 Ryukyu no Ushi.',
     poiIds: ['oka-airport', 'hamaya-soba', 'american-village', 'goen-matcha', 'ryukyu-no-ushi'],
     items: [
       {
@@ -71,7 +71,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
       {
         id: 'd1-checkin',
         time: '15:00',
-        label: 'Check in at Kafuu Resort & unwind from the red-eye',
+        label: 'Check in at Phase 1 resort & unwind from the red-eye',
       },
       {
         id: 'd1-wagyu',
@@ -92,14 +92,14 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Driving',
     weatherSensitivity: 'Low',
     summary:
-      '11:30 Depart Kafuu -> 12:15 Kishimoto / Tetsukono Soba -> 13:30 Bise-Fukugi Tree Road & Emerald Beach -> 14:45–17:45 Churaumi Aquarium -> 18:30 Dinner in Nago or Onna.',
+      '11:30 Depart Phase 1 Base -> 12:15 Kishimoto / Tetsukono Soba -> 13:30 Bise-Fukugi Tree Road & Emerald Beach -> 14:45–17:45 Churaumi Aquarium -> 18:30 Dinner in Nago or Onna.',
     poiIds: ['kishimoto', 'bise-fukugi', 'emerald-beach', 'churaumi'],
     items: [
       {
         id: 'd2-depart',
         time: '11:30',
-        label: 'Depart Kafuu',
-        note: '~48 min drive north',
+        label: 'Depart Phase 1 resort',
+        note: '~50–55 min drive north from Onna',
       },
       {
         id: 'd2-soba',
@@ -138,7 +138,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Driving',
     weatherSensitivity: 'High',
     summary:
-      '11:30 Depart Kafuu -> 12:30 Kouri Bridge & Kouri Shrimp -> 13:45 Kouri Ocean Tower -> 15:00 Arashiyama Observation Deck -> 15:45 Busena Marine Park -> 19:00 Kafuku Agu Shabu.',
+      '11:00 Depart Phase 1 Base -> 12:00 Kouri Bridge & Kouri Shrimp -> 13:30 Kouri Ocean Tower -> 14:45 Arashiyama Observation Deck -> 15:30 Busena Marine Park -> 17:15 Freshen up at resort -> 19:00 Kafuku Agu Shabu.',
     poiIds: [
       'kouri-island',
       'kouri-shrimp',
@@ -150,36 +150,43 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     items: [
       {
         id: 'd3-depart',
-        time: '11:30',
-        label: 'Depart Kafuu',
+        time: '11:00',
+        label: 'Depart Phase 1 resort',
+        note: '30-min earlier Sat start buffers Kouri Shrimp queue & Busena winter cutoff',
       },
       {
         id: 'd3-kouri',
-        time: '12:30',
+        time: '12:00',
         label: 'Drive across Kouri Bridge & lunch at Kouri Shrimp',
-        note: 'Closes 16:00',
+        note: 'Opens 11:00, closes 16:00; allow 30–45 min Sat midday queue',
         poiIds: ['kouri-island', 'kouri-shrimp'],
       },
       {
         id: 'd3-tower',
-        time: '13:45',
+        time: '13:30',
         label: 'Kouri Ocean Tower',
         note: 'Automated cart up to panoramic Kouri Bridge deck; last entry 17:30',
         poiIds: ['kouri-ocean-tower'],
       },
       {
         id: 'd3-arashiyama',
-        time: '15:00',
+        time: '14:45',
         label: 'Arashiyama Observation Deck',
         note: 'Quick 15-min lookout over Haneji Inland Sea en route south',
         poiIds: ['arashiyama-deck'],
       },
       {
         id: 'd3-busena',
-        time: '15:45',
+        time: '15:30',
         label: 'Busena Marine Park',
-        note: 'Underwater Observatory Tower & glass-bottom boat; winter last entry 17:00',
+        note: 'Glass-bottom boat (winter last sail ~16:00–16:30) & Underwater Observatory (last entry 17:00)',
         poiIds: ['busena-marine-park'],
+      },
+      {
+        id: 'd3-rest',
+        time: '17:15',
+        label: 'Return to Onna resort to freshen up & catch sunset',
+        note: '~15–18 min from Busena; 3–6 min to Kafuku Onna',
       },
       {
         id: 'd3-kafuku',
@@ -262,14 +269,13 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Driving',
     weatherSensitivity: 'Moderate',
     summary:
-      '12:30 Depart Kafuu -> 13:30 Kaichu Road & Nuchimasu Salt Factory -> 15:30 Yachimun no Sato -> 17:45–20:00 Murasaki Mura Lantern Festival.',
+      '12:30 Depart Phase 1 Base -> 13:30 Kaichu Road & Nuchimasu Salt Factory -> 15:30 Yachimun no Sato -> 17:45–20:00 Murasaki Mura Lantern Festival.',
     poiIds: ['nuchimasu-salt', 'yachimun-no-sato', 'murasaki-mura'],
     items: [
       {
         id: 'd5-depart',
         time: '12:30',
-        label: 'Depart Kafuu',
-        note: 'If Dec 14 night is sold out at Kafuu, run this east-coast loop from Naha',
+        label: 'Depart Phase 1 resort',
       },
       {
         id: 'd5-nuchimasu',
@@ -309,13 +315,13 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Transfer South · Driving',
     weatherSensitivity: 'Low',
     summary:
-      '10:45 Check out Kafuu -> 11:00 Ryukyu Mura -> 13:30 Minatogawa Stateside Town -> 16:00 PARCO CITY (LUPICIA 1F & dinner, skips rush hour) -> 19:30 THE NEST Naha.',
+      '10:45 Check out Phase 1 Base -> 11:00 Ryukyu Mura -> 13:30 Minatogawa Stateside Town -> 16:00 PARCO CITY (LUPICIA 1F & dinner, skips rush hour) -> 19:30 THE NEST Naha.',
     poiIds: ['ryukyu-mura', 'minatogawa', 'parco-city', 'lupicia-parco'],
     items: [
       {
         id: 'd6-checkout',
         time: '10:45',
-        label: 'Check out of Kafuu',
+        label: 'Check out of Phase 1 resort',
       },
       {
         id: 'd6-mura',

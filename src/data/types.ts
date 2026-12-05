@@ -18,7 +18,7 @@ export interface HotelDestinationTime {
 }
 
 export interface Hotel {
-  id: string; // 'P5', 'P1', 'P4', 'P2', 'P3', 'N2', 'N1', 'N3', 'N4'
+  id: string; // 'P1'..'P6', 'N2', 'N1', 'N3', 'N4'
   phase: 1 | 2;
   nights: number;
   name: string;
@@ -36,6 +36,7 @@ export interface Hotel {
   pickBadge?: string;
   parkingText: string;
   parkingJpyPerNight: number;
+  parkingCapJpy?: number;
   laundryText: string;
   breakfastText: string;
   breakfastJpyPerAdult: number;
