@@ -415,7 +415,7 @@ export const POIS: POI[] = [
     indexNumber: 8,
   },
 
-  // Okinawan Specialty Food (14)
+  // Okinawan Specialty Food (17)
   {
     id: 'eibun',
     name: 'OKINAWA SOBA EIBUN',
@@ -617,6 +617,21 @@ export const POIS: POI[] = [
     hours: '6:00 AM to 6:00 PM',
     badge: 'Hidden Gem',
     indexNumber: 16,
+  },
+  {
+    id: 'takaesu-soba',
+    name: 'Takaesu Soba (Urasoe)',
+    japaneseName: '高江洲そば (浦添)',
+    category: 'food',
+    area: 'Central',
+    coords: [26.2561, 127.7223],
+    description:
+      'Originator of Yushi Dofu Soba — fluffy unpressed island tofu over Okinawa soba in pork-bone & bonito broth (5 min from Minatogawa).',
+    hours: '10:00 AM to 3:45 PM (Closed Sun · sells out early)',
+    closedDays: [0],
+    tightWindowNote: '10:00 AM–3:45 PM · Closed Sun, sells out early',
+    badge: 'Must-Visit',
+    indexNumber: 17,
   },
 ];
 
