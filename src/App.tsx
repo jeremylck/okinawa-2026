@@ -102,7 +102,7 @@ function loadInitialState(): PersistedState {
 
 export function App() {
   const [persisted, setPersisted] = useState<PersistedState>(loadInitialState);
-  const [activeTab, setActiveTab] = useState<SidebarTab>('hotels');
+  const [activeTab, setActiveTab] = useState<SidebarTab>('itinerary');
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [activeCategories, setActiveCategories] = useState<MapCategory[]>(ALL_MAP_CATEGORIES);
   const [basemap, setBasemap] = useState<BasemapId>('esri-street');
@@ -247,9 +247,9 @@ export function App() {
   };
 
   const tabs: Array<{ id: SidebarTab; label: string; icon: typeof Bed }> = [
-    { id: 'hotels', label: 'Hotels', icon: Bed },
     { id: 'itinerary', label: '14-Day', icon: CalendarBlank },
     { id: 'food', label: 'Food & Tea', icon: Coffee },
+    { id: 'hotels', label: 'Hotels', icon: Bed },
     { id: 'matrix', label: 'Matrix', icon: Calculator },
     { id: 'checklist', label: 'Checklist', icon: CheckSquare },
   ];
