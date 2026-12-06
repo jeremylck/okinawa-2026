@@ -1,35 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Car, CaretDown, Coffee, Minus, Plus } from '@phosphor-icons/react';
 import { HOTELS } from '../data/hotels';
 import { ITINERARY_DAYS } from '../data/itinerary';
 import { POI_BY_ID } from '../data/pois';
 import { CAR_RENTAL_OPTIONS } from '../data/rentals';
-import type { CarRentalOption, Currency } from '../data/types';
+import type { Currency } from '../data/types';
 import {
   estimateDriveMinutes,
   formatDualMoney,
   formatDuration,
   formatMoney,
 } from '../utils/format';
-
-function getRentalTagLine(opt: CarRentalOption): string {
-  const ded = opt.insuranceSummary.includes('¥50,000') ? '¥50k ded' : '¥0 ded';
-  const etc = opt.etcSummary.startsWith('No ETC') ? 'No ETC' : 'ETC';
-  const extra = opt.skipsDepartureTaxi
-    ? 'Skips taxi'
-    : opt.id === 'orix-sa-asahibashi'
-    ? '3-min walk · 19:00'
-    : opt.agency.startsWith('OTS')
-    ? 'Manual form'
-    : opt.agency.startsWith('Times')
-    ? 'Closes 18:00'
-    : opt.agency.startsWith('ORIX')
-    ? 'Sale · shuttle'
-    : opt.agency.startsWith('Toyota')
-    ? 'Akamine · 20:00'
-    : 'Hotel handover';
-  return `${ded} · ${etc} · ${extra}`;
-}
 
 interface MatrixTabProps {
   currency: Currency;
@@ -58,8 +39,6 @@ export function MatrixTab({
   onChangePhase1Breakfast,
   onChangePhase2Breakfast,
 }: MatrixTabProps) {
-  const [sortBy, setSortBy] = useState<'all-in' | 'rental'>('all-in');
-
   const phase1Hotels = HOTELS.filter((h) => h.phase === 1);
   const phase2Hotels = HOTELS.filter((h) => h.phase === 2);
 
@@ -107,21 +86,6 @@ export function MatrixTab({
     });
     return mins;
   }, [h1, h2]);
-
-  const sortedRentals = useMemo(() => {
-    const rows = CAR_RENTAL_OPTIONS.map((opt) => {
-      const parkingJpy = p1ParkingJpy + h2.parkingJpyPerNight * opt.nahaParkingNights;
-      return {
-        ...opt,
-        parkingJpy,
-        allInJpy: opt.totalJpy + parkingJpy,
-      };
-    });
-    rows.sort((a, b) =>
-      sortBy === 'rental' ? a.totalJpy - b.totalJpy : a.allInJpy - b.allInJpy
-    );
-    return rows;
-  }, [sortBy, p1ParkingJpy, h2.parkingJpyPerNight]);
 
   return (
     <div className="space-y-5">
@@ -226,10 +190,16 @@ export function MatrixTab({
                   <span>Full-Trip Car Rental</span>
                 </span>
                 <span className="text-[12px] font-medium text-[#4A5A66] tabular-nums">
-                  Dec 10–22/23
+                  {car.reservationNumber ? `Dec 10–22 · Ref ${car.reservationNumber}` : 'Dec 10–22/23'}
                 </span>
               </div>
-              <div className="relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface hover:border-[#C5CAC1] hover:bg-white focus-within:border-[#0E5A7A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0E5A7A]/20">
+              <div
+                className={`relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface ${
+                  CAR_RENTAL_OPTIONS.length > 1
+                    ? 'hover:border-[#C5CAC1] hover:bg-white focus-within:border-[#0E5A7A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0E5A7A]/20'
+                    : ''
+                }`}
+              >
                 <div className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#0F1E28]">
                   {car.label}
                 </div>
@@ -237,20 +207,24 @@ export function MatrixTab({
                   <span className="font-semibold text-[#0F1E28]">
                     {formatMoney(car.totalJpy, currency)}
                   </span>
-                  <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                  {CAR_RENTAL_OPTIONS.length > 1 && (
+                    <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                  )}
                 </div>
-                <select
-                  value={car.id}
-                  onChange={(e) => onSelectCar(e.target.value)}
-                  aria-label="Full-Trip Car Rental"
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                >
-                  {CAR_RENTAL_OPTIONS.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label} · {formatMoney(opt.totalJpy, currency)}
-                    </option>
-                  ))}
-                </select>
+                {CAR_RENTAL_OPTIONS.length > 1 && (
+                  <select
+                    value={car.id}
+                    onChange={(e) => onSelectCar(e.target.value)}
+                    aria-label="Full-Trip Car Rental"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  >
+                    {CAR_RENTAL_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label} · {formatMoney(opt.totalJpy, currency)}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </label>
           </div>
@@ -269,9 +243,14 @@ export function MatrixTab({
             <div className="py-1.5">
               <strong className="font-medium text-[#0F1E28]">ETC:</strong> {car.etcSummary}
             </div>
-            <div className="pt-1.5">
+            <div className="py-1.5">
               <strong className="font-medium text-[#0F1E28]">Handover:</strong> {car.dropoffSummary}
             </div>
+            {car.paymentMethod && (
+              <div className="pt-1.5">
+                <strong className="font-medium text-[#0F1E28]">Payment:</strong> {car.paymentMethod}
+              </div>
+            )}
           </div>
         </div>
 
@@ -402,108 +381,126 @@ export function MatrixTab({
         </div>
       </div>
 
-      {/* Car Rental & Parking Comparison */}
+      {/* Confirmed Car Rental Voucher */}
       <div className="rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEEE9] px-4 py-3">
           <div className="flex items-center gap-2">
             <Car size={16} weight="fill" className="text-[#0E5A7A] shrink-0" aria-hidden="true" />
             <h2 className="font-display text-[18px] font-semibold text-[#0F1E28]">
-              Car Rental Comparison
+              Confirmed Car Rental
             </h2>
           </div>
-          <div
-            role="group"
-            aria-label="Sort car rental comparison"
-            className="inline-flex rounded-lg border border-[#DCDFD9] bg-[#ECEEE9] p-0.5 text-[13px]"
-          >
-            {(
-              [
-                { id: 'all-in', label: 'All-In' },
-                { id: 'rental', label: 'Rental' },
-              ] as const
-            ).map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSortBy(s.id)}
-                aria-pressed={sortBy === s.id}
-                className={`rounded-md px-2.5 py-0.5 font-medium transition-surface cursor-pointer ${
-                  sortBy === s.id
-                    ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
-                    : 'text-[#4A5A66] hover:text-[#0F1E28]'
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          {car.reservationNumber && (
+            <span className="inline-flex items-center rounded-md border border-[#DCDFD9] bg-[#FAFBF9] px-2.5 py-0.5 text-[12px] font-semibold text-[#0E5A7A] tabular-nums">
+              Ref {car.reservationNumber}
+            </span>
+          )}
         </div>
 
-        <div className="overflow-x-auto px-3 pb-2">
-          <table className="w-full border-collapse text-left text-[13px] tabular-nums">
-            <thead>
-              <tr className="border-b border-[#DCDFD9] text-[#4A5A66]">
-                <th className="py-2.5 pr-1.5 font-semibold">Option</th>
-                <th className="py-2.5 px-1 font-semibold text-right">Days</th>
-                <th className="py-2.5 px-1 font-semibold text-right">Rental</th>
-                <th className="py-2.5 px-1 font-semibold text-right">Parking</th>
-                <th className="py-2.5 pl-1 font-semibold text-right">All-In</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#ECEEE9]">
-              {sortedRentals.map((opt) => {
-                const isSelected = opt.id === car.id;
-                return (
-                  <tr
-                    key={opt.id}
-                    onClick={() => onSelectCar(opt.id)}
-                    title={opt.dropoffSummary}
-                    className={`transition-surface cursor-pointer ${
-                      isSelected ? 'bg-[#F8F4EA] font-medium' : 'hover:bg-[#FAFBF9]'
-                    }`}
-                    style={isSelected ? { boxShadow: 'inset 2px 0 0 #8A5E10' } : undefined}
-                  >
-                    <td className="py-2.5 pr-1.5">
-                      <div className="flex items-start gap-1.5">
-                        {opt.isPreferred && (
-                          <span
-                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C59638]"
-                            title="Preferred agency"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <div className="min-w-0">
-                          <div className="text-[#0F1E28] truncate max-w-[145px] sm:max-w-[175px]">
-                            {opt.label}
-                          </div>
-                          <div className="text-[11px] font-normal text-[#5C6B76] truncate max-w-[145px] sm:max-w-[175px]">
-                            {getRentalTagLine(opt)}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-1 text-right text-[#2E3E49] whitespace-nowrap">
-                      {opt.days}d
-                    </td>
-                    <td className="py-2.5 px-1 text-right text-[#0F1E28] whitespace-nowrap">
-                      {formatMoney(opt.totalJpy, currency)}
-                    </td>
-                    <td className="py-2.5 px-1 text-right text-[#4A5A66] whitespace-nowrap">
-                      {formatMoney(opt.parkingJpy, currency)}
-                    </td>
-                    <td className="py-2.5 pl-1 text-right font-semibold text-[#0F1E28] whitespace-nowrap">
-                      {formatMoney(opt.allInJpy, currency)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="divide-y divide-[#ECEEE9] px-4 text-[13px] text-[#2E3E49]">
+          {car.vehicleClass && (
+            <div className="py-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5C6B76]">
+                Vehicle Class
+              </div>
+              <div className="mt-0.5 font-medium text-[#0F1E28]">{car.vehicleClass}</div>
+            </div>
+          )}
+          {car.pickupLocation && (
+            <div className="py-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5C6B76]">
+                Pick-Up · Thu Dec 10, 09:30
+              </div>
+              <div className="mt-0.5 font-medium text-[#0F1E28]">{car.pickupLocation}</div>
+              {car.shuttleNote && (
+                <div className="mt-1 text-[12px] text-[#4A5A66]">{car.shuttleNote}</div>
+              )}
+            </div>
+          )}
+          {car.dropoffLocation && (
+            <div className="py-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5C6B76]">
+                Drop-Off · Tue Dec 22, 18:30
+              </div>
+              <div className="mt-0.5 font-medium text-[#0F1E28]">{car.dropoffLocation}</div>
+            </div>
+          )}
+          {car.paymentMethod && (
+            <div className="py-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5C6B76]">
+                Payment
+              </div>
+              <div className="mt-0.5 font-medium text-[#0F1E28]">{car.paymentMethod}</div>
+            </div>
+          )}
+          {car.cancellationSummary && (
+            <div className="py-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5C6B76]">
+                Cancellation &amp; Edits
+              </div>
+              <div className="mt-0.5 text-[12px] text-[#4A5A66]">{car.cancellationSummary}</div>
+            </div>
+          )}
         </div>
+
+        {car.breakdown && (
+          <div className="border-t border-[#DCDFD9] bg-[#FAFBF9] px-4 py-3 text-[13px] tabular-nums">
+            <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#5C6B76]">
+              Itemized Rental Breakdown
+            </div>
+            <div className="divide-y divide-[#ECEEE9]">
+              <div className="flex justify-between py-1">
+                <span className="text-[#4A5A66]">Base Rental ({car.days} days)</span>
+                <span className="font-medium text-[#0F1E28]">
+                  {formatMoney(car.breakdown.baseJpy, currency)}
+                </span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-[#4A5A66]">One-Way Drop-Off (Asahibashi)</span>
+                <span className="font-medium text-[#0F1E28]">
+                  {formatMoney(car.breakdown.dropoffJpy, currency)}
+                </span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-[#4A5A66]">Collision Damage Waiver (CDW)</span>
+                <span className="font-medium text-[#0F1E28]">
+                  {formatMoney(car.breakdown.cdwJpy, currency)}
+                </span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-[#4A5A66]">RAP / NOC Waiver &amp; Tire Cover</span>
+                <span className="font-medium text-[#0F1E28]">
+                  {formatMoney(car.breakdown.rapJpy, currency)}
+                </span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-[#4A5A66]">ETC Card Rental</span>
+                <span className="font-medium text-[#0F1E28]">
+                  {formatMoney(car.breakdown.etcJpy, currency)}
+                </span>
+              </div>
+              <div className="flex justify-between py-1.5 font-semibold text-[#0F1E28]">
+                <span>ORIX Total (tax incl.)</span>
+                <span>{formatMoney(car.totalJpy, currency)}</span>
+              </div>
+              <div className="flex justify-between py-1 text-[#4A5A66]">
+                <span>Est. Trip Parking</span>
+                <span className="font-medium text-[#0F1E28]">
+                  {formatMoney(parkingTotalJpy, currency)}
+                </span>
+              </div>
+              <div className="flex justify-between pt-1.5 font-semibold text-[#0E5A7A]">
+                <span>All-In Car + Parking</span>
+                <span>{formatMoney(car.totalJpy + parkingTotalJpy, currency)}</span>
+              </div>
+            </div>
+          </div>
+        )}
+
         <p className="border-t border-[#ECEEE9] bg-[#FAFBF9] px-4 py-2 text-[12px] text-[#4A5A66]">
           Parking includes {h1.shortName ?? h1.name} (¥{p1ParkingJpy.toLocaleString()} cap) +{' '}
-          {h2.shortName ?? h2.name} (¥{h2.parkingJpyPerNight.toLocaleString()}/nt × 8–9n; first-come lot
-          or cheaper coin lots across the street). Click a row to select.
+          {h2.shortName ?? h2.name} (¥{h2.parkingJpyPerNight.toLocaleString()}/nt ×{' '}
+          {car.nahaParkingNights}n; first-come lot or cheaper coin lots across the street).
         </p>
       </div>
     </div>

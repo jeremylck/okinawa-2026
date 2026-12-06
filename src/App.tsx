@@ -15,6 +15,7 @@ import { MapPanel } from './components/MapPanel';
 import { MatrixTab } from './components/MatrixTab';
 import { HOTELS } from './data/hotels';
 import { POI_BY_ID } from './data/pois';
+import { CAR_RENTAL_OPTIONS } from './data/rentals';
 import type {
   ActiveRoute,
   BasemapId,
@@ -52,7 +53,7 @@ const DEFAULT_PERSISTED: PersistedState = {
   currency: 'SGD',
   selectedPhase1Id: 'P1',
   selectedPhase2Id: 'N2',
-  selectedCarId: 'aquakyara-opt-a',
+  selectedCarId: 'orix-sa-asahibashi',
   phase1BreakfastMornings: 2,
   phase2BreakfastMornings: 3,
   visitedIds: [],
@@ -71,11 +72,15 @@ function loadInitialState(): PersistedState {
     const validP2 = HOTELS.some((h) => h.phase === 2 && h.id === parsed.selectedPhase2Id)
       ? parsed.selectedPhase2Id!
       : DEFAULT_PERSISTED.selectedPhase2Id;
+    const validCar = CAR_RENTAL_OPTIONS.some((c) => c.id === parsed.selectedCarId)
+      ? parsed.selectedCarId!
+      : DEFAULT_PERSISTED.selectedCarId;
     return {
       ...DEFAULT_PERSISTED,
       ...parsed,
       selectedPhase1Id: validP1,
       selectedPhase2Id: validP2,
+      selectedCarId: validCar,
       phase1BreakfastMornings: Math.min(
         4,
         Math.max(0, parsed.phase1BreakfastMornings ?? DEFAULT_PERSISTED.phase1BreakfastMornings)

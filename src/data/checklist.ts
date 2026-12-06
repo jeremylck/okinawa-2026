@@ -4,9 +4,9 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'car-rental',
     urgency: 'Urgent',
-    title: 'Car Rental: Book Full-Trip AquaKyara (or fallback agency)',
+    title: 'Locked-In Car Rental: ORIX SA Compact (Ref W8365865)',
     detail:
-      'Live Dec 6 verified full-trip totals (Dec 10 09:30–Dec 22 18:00, +8 Naha parking nts): AquaKyara Compact Option A ¥97,500 (SGD 789) / Option B ¥100,800 (SGD 816, +9 parking nts, incl. ¥3,300 06:30 AM out-of-hours fee — confirm OKA/Naha Flexi handover vs Chatan placeholder via WhatsApp); ORIX SA Foreign Language Counter sale ¥88,880 Airport return / ¥92,180 Asahibashi drop-off (3-min walk to THE NEST Naha, CDW+RAP+ETC incl.); Times C-1 ¥79,200 / C-2 Hybrid ¥92,290 (Super Safety incl., closes 18:00 sharp, no ETC); OTS Basic ¥66,800 / Premium ¥72,300 (ETC incl., manual form confirmation); Toyota C1 ¥136,620 EN rack (JP member est. ¥125,158). Note THE NEST Naha parking is ¥1,800/nt first-come (cheaper coin lots across street).',
+      'Pickup Thu Dec 10 09:30 at Naha Airport Dedicated foreign language counter (1558 · Toyosaki, 09:00–19:00; shuttle Flight TR834, Quick Check-In: Yes) -> Return Tue Dec 22 18:30 at Asahibashi Station West Dedicated foreign language counter (1582 · 2-3-1 Nishi, 08:00–19:00, 3-min walk to THE NEST Naha). Total ¥92,180 tax incl. (¥65,450 base + ¥3,300 one-way + ¥14,300 CDW + ¥8,580 RAP + ¥550 ETC; Pay at Rental Site). Pre-fill Rental Terms & Conditions online before pickup (car.orix.co.jp/eng/userguide/terms.html). Note THE NEST Naha parking is ¥1,800/nt first-come (cheaper coin lots across street).',
   },
   {
     id: 'hotels-book',
@@ -55,34 +55,41 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'High',
     title: 'Pre-Buy Discounted Attraction Tickets',
     detail:
-      'Buy discounted Churaumi Aquarium tickets (OTS counter / konbini / Klook), Ryukyu Mura online ticket (cheaper than ¥2,000 gate), Southeast Botanical Gardens Illumination ticket (Sun Dec 13 before Dec 19 surge pricing), and Murasaki Mura Ryukyu Lantern Festival (¥1,800, Mon Dec 14).',
+      'Buy discounted Churaumi Aquarium tickets (OTS counter / konbini / Klook), DMM Kariyushi Aquarium e-tickets (last entry 18:00), Ryukyu Mura online ticket (cheaper than ¥2,000 gate), Southeast Botanical Gardens Illumination ticket (Sun Dec 13 before Dec 19 surge pricing), and Murasaki Mura Ryukyu Lantern Festival (¥1,800, Mon Dec 14).',
   },
   {
     id: 'docs-insurance',
     urgency: 'High',
-    title: 'Driving Docs, Visit Japan Web & Rental Excess Insurance',
+    title: 'Travel Insurance, Driving Docs, Visit Japan Web & Offline Maps',
     detail:
-      'Pack AA Singapore 1949 Geneva IDP + Singapore physical driving licence + passports + Visit Japan Web QR codes. Ensure Singapore travel insurance covers >= SGD 500 (¥50,000) rental car excess for AquaKyara.',
+      'Buy personal travel/medical insurance (covers Japan medical, flight delays & Scoot baggage — separate from ORIX CDW+RAP). Pack AA Singapore 1949 Geneva IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted; keep sealed consumables unopened until departing Japan) + Visit Japan Web QR codes + credit card in primary driver\'s name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa.',
   },
   {
     id: 'esim-cash-ic',
     urgency: 'High',
     title: 'Japan eSIM, JPY Cash & Transit Card Setup',
     detail:
-      'Install Japan eSIM before Dec 9 night departure; bring zero-FX card (YouTrip / Trust / Wise) + ¥30,000 to ¥50,000 JPY cash (soba shops, Makishi Market, coin parking, expressway tolls without ETC) + Apple Wallet Suica/ICOCA for Yui Rail.',
+      'Install Japan eSIM before Dec 9 night departure; bring zero-FX card (YouTrip / Trust / Wise) + Apple Wallet Suica/ICOCA for Yui Rail (ORIX ETC card included; tolls settled at return). Change ~SGD 250–300 per person (~¥30,000–¥37,000 each; ¥60,000–¥74,000 combined) in Singapore for cash-only soba shops, Uminchu Shokudo, Ojima tempura, Makishi Market, Yachimun pottery, coin laundry & Naha coin parking — request plenty of ¥1,000 notes. Also bring SGD 100 cash each as emergency backup (note: 7-Bank/Lawson ATM withdrawal via Trust/YouTrip/Wise usually beats Okinawa street money-changer rates).',
   },
   {
     id: 'packing-gear',
     urgency: 'Packing',
-    title: 'Scoot Baggage & December Okinawa Car Gear',
+    title: 'Scoot Baggage, Car & Tech Gear',
     detail:
-      'Check Scoot TR835 return checked baggage weight (matcha tins + Yachimun pottery + Ryukyu glass); pack neck pillow/eye mask for 1:50 AM red-eye, windbreaker (Kouri/Busena/boat), seasickness pills (Sat Dec 19 Whale Watching / Tue Dec 15 or Sun Dec 20 optional Zamami), phone car mount + USB-C car charger, Type A 2-pin plug, and bubble wrap.',
+      'Check Scoot TR835 return checked baggage weight (matcha tins + Yachimun pottery + Ryukyu glass); pack bubble wrap, phone car mount, USB-A to USB-C/Lightning data cable (for rental car Apple CarPlay/Android Auto) + USB-C car charger, portable power bank, Type A 2-pin plug, and a small coin pouch (¥100/¥500 coins for coin parking, laundry & shrines).',
+  },
+  {
+    id: 'packing-daypack',
+    urgency: 'Packing',
+    title: 'Red-Eye Flight, December Weather & Daily Daypack',
+    detail:
+      'Pack sunglasses (coastal driving glare & boat tours), sunscreen, windbreaker (Kouri/Busena/boat), compact foldable umbrella or light poncho, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote (shops charge for bags), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.',
   },
   {
     id: 'airport-taxi',
     urgency: 'Before Departure',
     title: 'Day 13 Front-Desk 6:00 AM Taxi Pre-Booking',
     detail:
-      'Pre-book 6:00 AM taxi to OKA Airport at Naha hotel front desk on Tue Dec 22 evening for Wed Dec 23 departure (skip this step if booking AquaKyara Option B 06:30 AM OKA Airport drop-off).',
+      'Pre-book 6:00 AM taxi to OKA Airport at THE NEST Naha front desk on Tue Dec 22 evening for Wed Dec 23 departure (ORIX car is returned Tue Dec 22 by 18:30 at Asahibashi).',
   },
 ];

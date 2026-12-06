@@ -1,7 +1,7 @@
 import type { POI } from './types';
 
 export const POIS: POI[] = [
-  // Transit & Ports (3)
+  // Transit & Ports (5)
   {
     id: 'oka-airport',
     name: 'Naha International Airport (OKA)',
@@ -11,6 +11,28 @@ export const POIS: POI[] = [
     coords: [26.2048, 127.6459],
     description: 'Locked-in Scoot TR834 arrival (Thu Dec 10, 08:00 JST) and TR835 departure (Wed Dec 23, 09:15 JST).',
     hours: '24 hrs (Departures check-in 06:30 AM)',
+  },
+  {
+    id: 'orix-toyosaki',
+    name: 'ORIX Rent-A-Car Naha Airport (Toyosaki)',
+    japaneseName: 'オリックスレンタカー 那覇空港店 (外国語専用カウンター)',
+    category: 'transit',
+    area: 'Naha',
+    coords: [26.1541, 127.6568],
+    description:
+      'Locked-in Thu Dec 10 09:30 pickup (Ref W8365865, counter 1558, 1-1174 Toyosaki). Free shuttle from OKA Arrivals Gate A -> Stop 11 (red ORIX bay, ~20 min); Quick Check-In enabled.',
+    hours: '9:00 AM to 7:00 PM (Tel 098-851-0543)',
+  },
+  {
+    id: 'orix-asahibashi',
+    name: 'ORIX Rent-A-Car Asahibashi Station West',
+    japaneseName: 'オリックスレンタカー 旭橋駅前西口店 (外国語専用カウンター)',
+    category: 'transit',
+    area: 'Naha',
+    coords: [26.2131, 127.6704],
+    description:
+      'Locked-in Tue Dec 22 18:30 drop-off (Ref W8365865, counter 1582, 2-3-1 Nishi). Closes 19:00 sharp; 3-min walk to THE NEST Naha; refuel full beforehand & settle ETC tolls.',
+    hours: '8:00 AM to 7:00 PM (Tel 098-866-0543)',
   },
   {
     id: 'miegusuku-port',
@@ -33,7 +55,7 @@ export const POIS: POI[] = [
     hours: 'Morning sailings (weather-dependent)',
   },
 
-  // Sightseeing (12)
+  // Sightseeing (21)
   {
     id: 'churaumi',
     name: 'Okinawa Churaumi Aquarium',
@@ -239,6 +261,18 @@ export const POIS: POI[] = [
     hours: '9:00 AM to 5:00 PM (Closed Wed)',
     closedDays: [3],
   },
+  {
+    id: 'dmm-kariyushi',
+    name: 'DMM Kariyushi Aquarium',
+    japaneseName: 'DMMかりゆし水族館',
+    category: 'sight',
+    area: 'Naha',
+    coords: [26.1577, 127.6509],
+    description:
+      'Modern digital-art & interactive aquarium inside iias Okinawa Toyosaki (~60–90 min; sloths, otters, touch pools & floor-to-ceiling ocean tanks).',
+    hours: '9:00 AM to 7:00 PM (Last entry 6:00 PM)',
+    tightWindowNote: 'Last entry 1 hr before close (~6:00 PM)',
+  },
 
   // Shopping Hubs (6)
   {
@@ -322,7 +356,7 @@ export const POIS: POI[] = [
     hours: '10:00 AM to 9:00 PM',
   },
 
-  // Matcha Trail (8)
+  // Matcha Trail (9)
   {
     id: 'lupicia-parco',
     name: 'LUPICIA (PARCO CITY 1F & AEON Rycom 2F)',
@@ -415,6 +449,19 @@ export const POIS: POI[] = [
     hours: '11:00 AM to 6:00 PM (L.O. 5:00 PM · Closed Tue)',
     closedDays: [2],
     indexNumber: 8,
+  },
+  {
+    id: 'sanpuku-chabo',
+    name: 'Sanpuku Chabo (Gala Aoi Umi 2F, Yomitan)',
+    japaneseName: '三福茶房 (Gala青い海 2F・読谷)',
+    category: 'matcha',
+    area: 'Central',
+    coords: [26.4087, 127.7164],
+    description:
+      'Kyoto-machiya-inspired ocean-view Japanese tea house in Gala Aoi Umi (opened 2025) — curated matcha, sencha & wagashi with huge free parking.',
+    hours: '11:00 AM to Sunset (Irregular holidays — check Instagram)',
+    tightWindowNote: 'Irregular holidays · Check Instagram day-of (Day 5 next to Murasaki Mura is backup)',
+    indexNumber: 9,
   },
 
   // Okinawan Specialty Food (18)
