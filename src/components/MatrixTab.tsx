@@ -1,18 +1,35 @@
 import { useMemo, useState } from 'react';
-import { Car, CaretDown, Coffee, Minus, Plus, Trophy } from '@phosphor-icons/react';
+import { Car, CaretDown, Coffee, Minus, Plus } from '@phosphor-icons/react';
 import { HOTELS } from '../data/hotels';
 import { ITINERARY_DAYS } from '../data/itinerary';
 import { POI_BY_ID } from '../data/pois';
 import { CAR_RENTAL_OPTIONS } from '../data/rentals';
-import type { Currency } from '../data/types';
+import type { CarRentalOption, Currency } from '../data/types';
 import {
-  SGD_TO_JPY,
   estimateDriveMinutes,
   formatDualMoney,
   formatDuration,
   formatMoney,
-  formatSqmRate,
 } from '../utils/format';
+
+function getRentalTagLine(opt: CarRentalOption): string {
+  const ded = opt.insuranceSummary.includes('¥50,000') ? '¥50k ded' : '¥0 ded';
+  const etc = opt.etcSummary.startsWith('No ETC') ? 'No ETC' : 'ETC';
+  const extra = opt.skipsDepartureTaxi
+    ? 'Skips taxi'
+    : opt.id === 'orix-sa-asahibashi'
+    ? '3-min walk · 19:00'
+    : opt.agency.startsWith('OTS')
+    ? 'Manual form'
+    : opt.agency.startsWith('Times')
+    ? 'Closes 18:00'
+    : opt.agency.startsWith('ORIX')
+    ? 'Sale · shuttle'
+    : opt.agency.startsWith('Toyota')
+    ? 'Akamine · 20:00'
+    : 'Hotel handover';
+  return `${ded} · ${etc} · ${extra}`;
+}
 
 interface MatrixTabProps {
   currency: Currency;
@@ -41,7 +58,7 @@ export function MatrixTab({
   onChangePhase1Breakfast,
   onChangePhase2Breakfast,
 }: MatrixTabProps) {
-  const [sortBy, setSortBy] = useState<'value' | 'price' | 'size'>('value');
+  const [sortBy, setSortBy] = useState<'all-in' | 'rental'>('all-in');
 
   const phase1Hotels = HOTELS.filter((h) => h.phase === 1);
   const phase2Hotels = HOTELS.filter((h) => h.phase === 2);
@@ -50,13 +67,18 @@ export function MatrixTab({
   const h2 = HOTELS.find((h) => h.id === selectedPhase2Id) ?? phase2Hotels[0];
   const car = CAR_RENTAL_OPTIONS.find((c) => c.id === selectedCarId) ?? CAR_RENTAL_OPTIONS[0];
 
+  const maxP1Breakfast = h1.nights;
+  const maxP2Breakfast = Math.max(0, h2.nights - 1);
+  const effectiveP1Breakfast = Math.min(maxP1Breakfast, phase1BreakfastMornings);
+  const effectiveP2Breakfast = Math.min(maxP2Breakfast, phase2BreakfastMornings);
+
   const hotelTotalJpy = h1.totalJpy + h2.totalJpy;
   const p1BreakfastJpy = h1.breakfastIncluded
     ? 0
-    : h1.breakfastJpyPerAdult * 2 * phase1BreakfastMornings;
+    : h1.breakfastJpyPerAdult * 2 * effectiveP1Breakfast;
   const p2BreakfastJpy = h2.breakfastIncluded
     ? 0
-    : h2.breakfastJpyPerAdult * 2 * phase2BreakfastMornings;
+    : h2.breakfastJpyPerAdult * 2 * effectiveP2Breakfast;
   const breakfastTotalJpy = p1BreakfastJpy + p2BreakfastJpy;
 
   const p1ParkingJpy =
@@ -86,15 +108,20 @@ export function MatrixTab({
     return mins;
   }, [h1, h2]);
 
-  const sortedHotels = useMemo(() => {
-    const copy = [...HOTELS];
-    copy.sort((a, b) => {
-      if (sortBy === 'price') return a.nightlyJpy - b.nightlyJpy;
-      if (sortBy === 'size') return b.sqm - a.sqm;
-      return a.nightlyJpy / a.sqm - b.nightlyJpy / b.sqm;
+  const sortedRentals = useMemo(() => {
+    const rows = CAR_RENTAL_OPTIONS.map((opt) => {
+      const parkingJpy = p1ParkingJpy + h2.parkingJpyPerNight * opt.nahaParkingNights;
+      return {
+        ...opt,
+        parkingJpy,
+        allInJpy: opt.totalJpy + parkingJpy,
+      };
     });
-    return copy;
-  }, [sortBy]);
+    rows.sort((a, b) =>
+      sortBy === 'rental' ? a.totalJpy - b.totalJpy : a.allInJpy - b.allInJpy
+    );
+    return rows;
+  }, [sortBy, p1ParkingJpy, h2.parkingJpyPerNight]);
 
   return (
     <div className="space-y-5">
@@ -117,10 +144,10 @@ export function MatrixTab({
                   <span>Phase 1 Hotel</span>
                 </span>
                 <span className="text-[12px] font-medium text-[#4A5A66] tabular-nums">
-                  5 nights · Dec 10–15
+                  {h1.nights} nights · Dec 10–14
                 </span>
               </div>
-              <div className="relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface hover:border-[#C5CAC1] hover:bg-white focus-within:border-[#0E5A7A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0E5A7A]/20">
+              <div className="relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface">
                 <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]">
                   <span className="shrink-0 font-semibold text-[#0E5A7A]">{h1.id}</span>
                   <span className="truncate font-medium text-[#0F1E28]">{h1.name}</span>
@@ -130,20 +157,24 @@ export function MatrixTab({
                   <span className="font-semibold text-[#0F1E28]">
                     {formatMoney(h1.totalJpy, currency)}
                   </span>
-                  <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                  {phase1Hotels.length > 1 && (
+                    <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                  )}
                 </div>
-                <select
-                  value={h1.id}
-                  onChange={(e) => onSelectPhase1(e.target.value)}
-                  aria-label="Phase 1 Hotel"
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                >
-                  {phase1Hotels.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.id} · {h.name} · {h.sqm} sqm · {formatMoney(h.totalJpy, currency)}
-                    </option>
-                  ))}
-                </select>
+                {phase1Hotels.length > 1 && (
+                  <select
+                    value={h1.id}
+                    onChange={(e) => onSelectPhase1(e.target.value)}
+                    aria-label="Phase 1 Hotel"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  >
+                    {phase1Hotels.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.id} · {h.name} · {h.sqm} sqm · {formatMoney(h.totalJpy, currency)}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </label>
 
@@ -154,10 +185,10 @@ export function MatrixTab({
                   <span>Phase 2 Hotel</span>
                 </span>
                 <span className="text-[12px] font-medium text-[#4A5A66] tabular-nums">
-                  8 nights · Dec 15–23
+                  {h2.nights} nights · Dec 14–23
                 </span>
               </div>
-              <div className="relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface hover:border-[#C5CAC1] hover:bg-white focus-within:border-[#0E5A7A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0E5A7A]/20">
+              <div className="relative flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#DCDFD9] bg-[#FAFBF9] px-3 transition-surface">
                 <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]">
                   <span className="shrink-0 font-semibold text-[#B84426]">{h2.id}</span>
                   <span className="truncate font-medium text-[#0F1E28]">{h2.name}</span>
@@ -167,20 +198,24 @@ export function MatrixTab({
                   <span className="font-semibold text-[#0F1E28]">
                     {formatMoney(h2.totalJpy, currency)}
                   </span>
-                  <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                  {phase2Hotels.length > 1 && (
+                    <CaretDown size={14} weight="bold" aria-hidden="true" className="text-[#4A5A66]" />
+                  )}
                 </div>
-                <select
-                  value={h2.id}
-                  onChange={(e) => onSelectPhase2(e.target.value)}
-                  aria-label="Phase 2 Hotel"
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                >
-                  {phase2Hotels.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.id} · {h.name} · {h.sqm} sqm · {formatMoney(h.totalJpy, currency)}
-                    </option>
-                  ))}
-                </select>
+                {phase2Hotels.length > 1 && (
+                  <select
+                    value={h2.id}
+                    onChange={(e) => onSelectPhase2(e.target.value)}
+                    aria-label="Phase 2 Hotel"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  >
+                    {phase2Hotels.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.id} · {h.name} · {h.sqm} sqm · {formatMoney(h.totalJpy, currency)}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </label>
 
@@ -249,7 +284,9 @@ export function MatrixTab({
 
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="font-medium text-[#0F1E28]">Phase 1 ({h1.id}) · 0 to 5 mornings</div>
+              <div className="font-medium text-[#0F1E28]">
+                {h1.shortName ?? h1.name} · 0 to {maxP1Breakfast} mornings
+              </div>
               <div className="text-[#4A5A66] tabular-nums">
                 {h1.breakfastIncluded
                   ? 'Included in daily rate (¥0 extra)'
@@ -262,18 +299,20 @@ export function MatrixTab({
               <button
                 type="button"
                 aria-label="Decrease Phase 1 breakfast mornings"
-                onClick={() => onChangePhase1Breakfast(Math.max(0, phase1BreakfastMornings - 1))}
+                onClick={() => onChangePhase1Breakfast(Math.max(0, effectiveP1Breakfast - 1))}
                 className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Minus size={14} aria-hidden="true" />
               </button>
               <span className="w-5 text-center text-[14px] font-semibold text-[#0F1E28] tabular-nums">
-                {phase1BreakfastMornings}
+                {effectiveP1Breakfast}
               </span>
               <button
                 type="button"
                 aria-label="Increase Phase 1 breakfast mornings"
-                onClick={() => onChangePhase1Breakfast(Math.min(5, phase1BreakfastMornings + 1))}
+                onClick={() =>
+                  onChangePhase1Breakfast(Math.min(maxP1Breakfast, effectiveP1Breakfast + 1))
+                }
                 className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Plus size={14} aria-hidden="true" />
@@ -284,7 +323,7 @@ export function MatrixTab({
           <div className="flex items-center justify-between gap-3 pt-1">
             <div>
               <div className="font-medium text-[#0F1E28]">
-                Phase 2 ({h2.id}) · 0 to 7 usable mornings
+                {h2.shortName ?? h2.name} · 0 to {maxP2Breakfast} usable mornings
               </div>
               <div className="text-[#4A5A66] tabular-nums">
                 {formatMoney(h2.breakfastJpyPerAdult * 2, currency)} / couple (Dec 23 5 AM excluded)
@@ -294,18 +333,20 @@ export function MatrixTab({
               <button
                 type="button"
                 aria-label="Decrease Phase 2 breakfast mornings"
-                onClick={() => onChangePhase2Breakfast(Math.max(0, phase2BreakfastMornings - 1))}
+                onClick={() => onChangePhase2Breakfast(Math.max(0, effectiveP2Breakfast - 1))}
                 className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Minus size={14} aria-hidden="true" />
               </button>
               <span className="w-5 text-center text-[14px] font-semibold text-[#0F1E28] tabular-nums">
-                {phase2BreakfastMornings}
+                {effectiveP2Breakfast}
               </span>
               <button
                 type="button"
                 aria-label="Increase Phase 2 breakfast mornings"
-                onClick={() => onChangePhase2Breakfast(Math.min(7, phase2BreakfastMornings + 1))}
+                onClick={() =>
+                  onChangePhase2Breakfast(Math.min(maxP2Breakfast, effectiveP2Breakfast + 1))
+                }
                 className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
               >
                 <Plus size={14} aria-hidden="true" />
@@ -327,15 +368,15 @@ export function MatrixTab({
           <div className="divide-y divide-[#1E3342] text-[13px] tabular-nums">
             <div className="flex justify-between py-1.5">
               <span className="text-[#B7C4CE]">
-                Hotels ({h1.id} + {h2.id})
+                Hotels ({h1.shortName ?? h1.name} + {h2.shortName ?? h2.name})
               </span>
               <span className="font-medium text-white">{formatMoney(hotelTotalJpy, currency)}</span>
             </div>
             <div className="flex justify-between py-1.5">
               <span className="text-[#B7C4CE]">
                 {h1.breakfastIncluded
-                  ? `À La Carte Breakfast (${h1.id} incl. + ${phase2BreakfastMornings} Naha)`
-                  : `À La Carte Breakfast (${phase1BreakfastMornings + phase2BreakfastMornings} mornings)`}
+                  ? `À La Carte Breakfast (${h1.shortName ?? h1.name} incl. + ${effectiveP2Breakfast} Naha)`
+                  : `À La Carte Breakfast (${effectiveP1Breakfast + effectiveP2Breakfast} mornings)`}
               </span>
               <span className="font-medium text-white">{formatMoney(breakfastTotalJpy, currency)}</span>
             </div>
@@ -346,7 +387,7 @@ export function MatrixTab({
             <div className="flex justify-between py-1.5">
               <span className="text-[#B7C4CE]">
                 {p1ParkingJpy > 0
-                  ? `Parking (${h1.id} ¥${p1ParkingJpy.toLocaleString()} + Naha ${car.nahaParkingNights}n)`
+                  ? `Parking (${h1.shortName ?? h1.name} ¥${p1ParkingJpy.toLocaleString()} + Naha ${car.nahaParkingNights}n)`
                   : `Naha Parking (${car.nahaParkingNights} nights @ ¥${h2.parkingJpyPerNight.toLocaleString()})`}
               </span>
               <span className="font-medium text-white">{formatMoney(parkingTotalJpy, currency)}</span>
@@ -361,25 +402,24 @@ export function MatrixTab({
         </div>
       </div>
 
-      {/* Room Size vs. Price Value Matrix */}
+      {/* Car Rental & Parking Comparison */}
       <div className="rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEEE9] px-4 py-3">
           <div className="flex items-center gap-2">
-            <Trophy size={16} weight="fill" className="text-[#8A5E10] shrink-0" aria-hidden="true" />
+            <Car size={16} weight="fill" className="text-[#0E5A7A] shrink-0" aria-hidden="true" />
             <h2 className="font-display text-[18px] font-semibold text-[#0F1E28]">
-              Room Size vs. Price
+              Car Rental Comparison
             </h2>
           </div>
           <div
             role="group"
-            aria-label="Sort hotel matrix"
+            aria-label="Sort car rental comparison"
             className="inline-flex rounded-lg border border-[#DCDFD9] bg-[#ECEEE9] p-0.5 text-[13px]"
           >
             {(
               [
-                { id: 'value', label: '$/sqm' },
-                { id: 'price', label: 'Nightly' },
-                { id: 'size', label: 'Size' },
+                { id: 'all-in', label: 'All-In' },
+                { id: 'rental', label: 'Rental' },
               ] as const
             ).map((s) => (
               <button
@@ -403,58 +443,56 @@ export function MatrixTab({
           <table className="w-full border-collapse text-left text-[13px] tabular-nums">
             <thead>
               <tr className="border-b border-[#DCDFD9] text-[#4A5A66]">
-                <th className="py-2.5 pr-1.5 font-semibold">Hotel</th>
-                <th className="py-2.5 px-1 font-semibold text-right">Size</th>
-                <th className="py-2.5 px-1 font-semibold text-right">Nightly</th>
-                <th className="py-2.5 px-1 font-semibold text-right">Per sqm</th>
-                <th className="py-2.5 pl-1 font-semibold text-right">Buffet</th>
+                <th className="py-2.5 pr-1.5 font-semibold">Option</th>
+                <th className="py-2.5 px-1 font-semibold text-right">Days</th>
+                <th className="py-2.5 px-1 font-semibold text-right">Rental</th>
+                <th className="py-2.5 px-1 font-semibold text-right">Parking</th>
+                <th className="py-2.5 pl-1 font-semibold text-right">All-In</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECEEE9]">
-              {sortedHotels.map((hotel) => {
-                const isSelected = hotel.id === h1.id || hotel.id === h2.id;
-                const phaseBg = hotel.phase === 1 ? '#0E5A7A' : '#B84426';
+              {sortedRentals.map((opt) => {
+                const isSelected = opt.id === car.id;
                 return (
                   <tr
-                    key={hotel.id}
-                    className={`transition-surface ${
+                    key={opt.id}
+                    onClick={() => onSelectCar(opt.id)}
+                    title={opt.dropoffSummary}
+                    className={`transition-surface cursor-pointer ${
                       isSelected ? 'bg-[#F8F4EA] font-medium' : 'hover:bg-[#FAFBF9]'
                     }`}
                     style={isSelected ? { boxShadow: 'inset 2px 0 0 #8A5E10' } : undefined}
                   >
                     <td className="py-2.5 pr-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="inline-flex h-5 w-6 shrink-0 items-center justify-center rounded text-[13px] font-semibold text-white"
-                          style={{ backgroundColor: phaseBg }}
-                        >
-                          {hotel.id}
-                        </span>
-                        <span
-                          className="text-[#0F1E28] truncate max-w-[96px] sm:max-w-[114px]"
-                          title={hotel.name}
-                        >
-                          {hotel.name}
-                        </span>
+                      <div className="flex items-start gap-1.5">
+                        {opt.isPreferred && (
+                          <span
+                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C59638]"
+                            title="Preferred agency"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <div className="text-[#0F1E28] truncate max-w-[145px] sm:max-w-[175px]">
+                            {opt.label}
+                          </div>
+                          <div className="text-[11px] font-normal text-[#5C6B76] truncate max-w-[145px] sm:max-w-[175px]">
+                            {getRentalTagLine(opt)}
+                          </div>
+                        </div>
                       </div>
                     </td>
                     <td className="py-2.5 px-1 text-right text-[#2E3E49] whitespace-nowrap">
-                      {hotel.sqm}m²
+                      {opt.days}d
                     </td>
                     <td className="py-2.5 px-1 text-right text-[#0F1E28] whitespace-nowrap">
-                      {formatMoney(hotel.nightlyJpy, currency)}
+                      {formatMoney(opt.totalJpy, currency)}
                     </td>
-                    <td className="py-2.5 px-1 text-right font-semibold text-[#0F1E28] whitespace-nowrap">
-                      {formatSqmRate(hotel.totalJpy, hotel.nights, hotel.sqm, currency)}
+                    <td className="py-2.5 px-1 text-right text-[#4A5A66] whitespace-nowrap">
+                      {formatMoney(opt.parkingJpy, currency)}
                     </td>
-                    <td className="py-2.5 pl-1 text-right text-[#2E3E49] whitespace-nowrap">
-                      {hotel.breakfastIncluded
-                        ? 'Incl.'
-                        : hotel.breakfastJpyPerAdult === 0
-                        ? 'Light ¥0'
-                        : currency === 'SGD'
-                        ? `SGD ${(hotel.breakfastJpyPerAdult / SGD_TO_JPY).toFixed(0)}`
-                        : `¥${hotel.breakfastJpyPerAdult.toLocaleString()}`}
+                    <td className="py-2.5 pl-1 text-right font-semibold text-[#0F1E28] whitespace-nowrap">
+                      {formatMoney(opt.allInJpy, currency)}
                     </td>
                   </tr>
                 );
@@ -462,6 +500,11 @@ export function MatrixTab({
             </tbody>
           </table>
         </div>
+        <p className="border-t border-[#ECEEE9] bg-[#FAFBF9] px-4 py-2 text-[12px] text-[#4A5A66]">
+          Parking includes {h1.shortName ?? h1.name} (¥{p1ParkingJpy.toLocaleString()} cap) +{' '}
+          {h2.shortName ?? h2.name} (¥{h2.parkingJpyPerNight.toLocaleString()}/nt × 8–9n; first-come lot
+          or cheaper coin lots across the street). Click a row to select.
+        </p>
       </div>
     </div>
   );

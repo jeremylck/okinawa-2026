@@ -219,16 +219,6 @@ export const POIS: POI[] = [
     hours: '10:00 AM to 8:00 PM',
   },
   {
-    id: 'nuchimasu-salt',
-    name: 'Kaichu Road & Nuchimasu Salt Factory',
-    japaneseName: '海中道路・ぬちまーす観光製塩ファクトリー',
-    category: 'sight',
-    area: 'Central',
-    coords: [26.3605, 127.9908],
-    description: 'Drive across the 5 km Kaichu Road causeway to Miyagi Island for free factory tours, cliff views & Okinawan sea salt souvenirs.',
-    hours: '9:00 AM to 5:30 PM (Open daily)',
-  },
-  {
     id: 'murasaki-mura',
     name: 'Murasaki Mura (Ryukyu Lantern Festival)',
     japaneseName: '体験王国むら咲むら・琉球ランタンフェスティバル',
@@ -375,8 +365,8 @@ export const POIS: POI[] = [
     category: 'matcha',
     area: 'Naha',
     coords: [26.2141, 127.6879],
-    description: '4.8★ on Kokusai-dori; open daily till midnight; ¥750 Matcha Kokuto Latte & Uji soft serve.',
-    hours: 'Open daily till 12:00 AM',
+    description: '4.8★ on Kokusai-dori; open daily 10:00 AM–midnight; ¥750 Matcha Kokuto Latte & Uji soft serve.',
+    hours: '10:00 AM to 12:00 AM (Open daily)',
     indexNumber: 4,
   },
   {

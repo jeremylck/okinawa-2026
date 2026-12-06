@@ -215,7 +215,7 @@ export function ItineraryTab({
     const baseNode: RouteNode = {
       id: baseHotel.id,
       name: `${baseHotel.id} · ${baseHotel.name}`,
-      shortLabel: baseHotel.id,
+      shortLabel: baseHotel.shortName ?? baseHotel.name,
       coords: baseHotel.coords,
       color: day.phase === 1 ? '#0E5A7A' : '#B84426',
     };
@@ -365,7 +365,8 @@ export function ItineraryTab({
             14-Day Schedule
           </h2>
           <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums">
-            Bases: {selectedPhase1Id} · {selectedPhase2Id}
+            Bases: {phase1Hotel.shortName ?? phase1Hotel.name} ·{' '}
+            {phase2Hotel.shortName ?? phase2Hotel.name}
           </span>
         </div>
 
@@ -484,7 +485,7 @@ export function ItineraryTab({
                   </p>
                 )}
 
-                {!usePlanB && day.day === 11 && day.planBNote && (
+                {!usePlanB && (day.day === 6 || day.day === 11) && day.planBNote && (
                   <p className="mt-1.5 pl-8 text-[13px] text-[#4A5A66]">
                     {day.planBNote}
                   </p>
@@ -769,7 +770,7 @@ export function ItineraryTab({
                               aria-hidden="true"
                             />
                             <span>
-                              Return to {baseHotel.id} ·{' '}
+                              Return to {baseHotel.shortName ?? baseHotel.name} ·{' '}
                               {plan.returnLeg.isRoadVerified ? '' : '~'}
                               {formatDuration(plan.returnLeg.minutes)} drive
                             </span>

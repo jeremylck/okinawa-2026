@@ -42,42 +42,48 @@ export function HotelsTab({
   onShowRoute,
   onNotify,
 }: HotelsTabProps) {
-  const [expandedId, setExpandedId] = useState<string>(selectedPhase1Id || 'P1');
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>(() => ({
+    [selectedPhase1Id || 'P1']: true,
+    [selectedPhase2Id || 'N2']: true,
+  }));
 
   const phase1Hotels = HOTELS.filter((h) => h.phase === 1);
   const phase2Hotels = HOTELS.filter((h) => h.phase === 2);
   const topP1 = phase1Hotels.find((h) => h.isTopPick) ?? phase1Hotels[0];
-  const valueP2 = phase1Hotels.find((h) => h.id === 'P2') ?? phase1Hotels[1] ?? phase1Hotels[0];
-  const budgetP3 = phase1Hotels.find((h) => h.id === 'P3') ?? phase1Hotels[2] ?? phase1Hotels[0];
   const topN2 = phase2Hotels.find((h) => h.isTopPick) ?? phase2Hotels[0];
   const totalNights = topP1.nights + topN2.nights;
   const recommendedTotalJpy = topP1.totalJpy + topN2.totalJpy;
-  const moonBeachSavingsJpy = topP1.totalJpy - valueP2.totalJpy;
-  const emWellnessSavingsJpy = topP1.totalJpy - budgetP3.totalJpy;
 
-  // Prefetch real OSRM road driving times for the expanded hotel's key destinations
+  // Prefetch real OSRM road driving times for expanded hotels' key destinations
   useEffect(() => {
-    const hotel = HOTELS.find((h) => h.id === expandedId);
-    if (!hotel) return;
+    const expandedHotels = HOTELS.filter((h) => expandedIds[h.id]);
+    if (expandedHotels.length === 0) return;
 
     const controller = new AbortController();
     const cachedUpdates: Record<string, ResolvedRoadTime> = {};
-    const toFetch: Array<{ poiId: string; coords: [number, number] }> = [];
+    const toFetch: Array<{ hotelId: string; hotelCoords: [number, number]; poiId: string; coords: [number, number] }> = [];
 
-    hotel.keyDestinations.forEach((dest) => {
-      if (dest.mode === 'walk' || dest.mode === 'rail') return;
-      const poi = POI_BY_ID[dest.poiId];
-      if (!poi) return;
-      const key = makeRoutePairKey(hotel.id, dest.poiId);
-      const cached = getCachedRoadRoute([hotel.coords, poi.coords]);
-      if (cached?.legs[0]) {
-        cachedUpdates[key] = {
-          minutes: cached.legs[0].durationMinutes,
-          distanceKm: cached.legs[0].distanceKm,
-        };
-      } else {
-        toFetch.push({ poiId: dest.poiId, coords: poi.coords });
-      }
+    expandedHotels.forEach((hotel) => {
+      hotel.keyDestinations.forEach((dest) => {
+        if (dest.mode === 'walk' || dest.mode === 'rail') return;
+        const poi = POI_BY_ID[dest.poiId];
+        if (!poi) return;
+        const key = makeRoutePairKey(hotel.id, dest.poiId);
+        const cached = getCachedRoadRoute([hotel.coords, poi.coords]);
+        if (cached?.legs[0]) {
+          cachedUpdates[key] = {
+            minutes: cached.legs[0].durationMinutes,
+            distanceKm: cached.legs[0].distanceKm,
+          };
+        } else {
+          toFetch.push({
+            hotelId: hotel.id,
+            hotelCoords: hotel.coords,
+            poiId: dest.poiId,
+            coords: poi.coords,
+          });
+        }
+      });
     });
 
     if (Object.keys(cachedUpdates).length > 0) {
@@ -91,14 +97,14 @@ export function HotelsTab({
         if (controller.signal.aborted) return;
         const batch = toFetch.slice(i, i + 2);
         const results = await Promise.all(
-          batch.map((item) => fetchRoadRoute([hotel.coords, item.coords], controller.signal))
+          batch.map((item) => fetchRoadRoute([item.hotelCoords, item.coords], controller.signal))
         );
         if (controller.signal.aborted) return;
         const batchUpdates: Record<string, ResolvedRoadTime> = {};
         results.forEach((res, idx) => {
           const leg = res?.legs[0];
           if (leg) {
-            batchUpdates[makeRoutePairKey(hotel.id, batch[idx].poiId)] = {
+            batchUpdates[makeRoutePairKey(batch[idx].hotelId, batch[idx].poiId)] = {
               minutes: leg.durationMinutes,
               distanceKm: leg.distanceKm,
             };
@@ -115,10 +121,12 @@ export function HotelsTab({
     return () => {
       controller.abort();
     };
-  }, [expandedId, onRoadTimesResolved]);
+  }, [expandedIds, onRoadTimesResolved]);
 
   const handleExpandHotel = (hotel: Hotel) => {
-    setExpandedId(hotel.id);
+    const willExpand = !expandedIds[hotel.id];
+    setExpandedIds((prev) => ({ ...prev, [hotel.id]: willExpand }));
+    if (!willExpand) return;
     const phaseColor = hotel.phase === 1 ? '#0E5A7A' : '#B84426';
     const stops = hotel.keyDestinations
       .map((d) => {
@@ -209,7 +217,7 @@ export function HotelsTab({
     return (
       <div className="divide-y divide-[#DCDFD9] rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
         {list.map((hotel) => {
-          const isExpanded = expandedId === hotel.id;
+          const isExpanded = Boolean(expandedIds[hotel.id]);
           const isBase = selectedId === hotel.id;
 
           return (
@@ -268,21 +276,28 @@ export function HotelsTab({
                     <span className="font-medium text-[#0F1E28] tabular-nums">
                       {hotel.roomSummary} · {formatSqmRate(hotel.totalJpy, hotel.nights, hotel.sqm, currency)}/nt
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectBaseHotel(phase, hotel.id);
-                        onNotify(`Set Phase ${phase} base to ${hotel.id} (${hotel.name})`);
-                      }}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-surface cursor-pointer ${
-                        isBase
-                          ? 'bg-[#0F1E28] text-white'
-                          : 'border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3]'
-                      }`}
-                    >
-                      <CheckCircle size={14} weight={isBase ? 'fill' : 'regular'} aria-hidden="true" />
-                      <span>{isBase ? `Active Phase ${phase} Base` : `Set Phase ${phase} Base`}</span>
-                    </button>
+                    {list.length === 1 ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0F1E28] px-3 py-1.5 text-[13px] font-medium text-white">
+                        <CheckCircle size={14} weight="fill" aria-hidden="true" />
+                        <span>Locked-In Phase {phase} Base</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectBaseHotel(phase, hotel.id);
+                          onNotify(`Set Phase ${phase} base to ${hotel.id} (${hotel.name})`);
+                        }}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-surface cursor-pointer ${
+                          isBase
+                            ? 'bg-[#0F1E28] text-white'
+                            : 'border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3]'
+                        }`}
+                      >
+                        <CheckCircle size={14} weight={isBase ? 'fill' : 'regular'} aria-hidden="true" />
+                        <span>{isBase ? `Active Phase ${phase} Base` : `Set Phase ${phase} Base`}</span>
+                      </button>
+                    )}
                   </div>
 
                   {hotel.inventoryNote && (
@@ -402,19 +417,15 @@ export function HotelsTab({
       <div className="rounded-lg border border-[#DCDFD9] border-l-[3px] border-l-[#8A5E10] bg-white px-4 py-3.5">
         <div className="text-[13px] text-[#2E3E49] space-y-1.5">
           <div className="font-display text-[14px] font-semibold text-[#0F1E28]">
-            Recommended Pairing: {topP1.name} ({topP1.id}) &amp; {topN2.name} ({topN2.id})
+            Locked-In Bases: {topP1.name} ({topP1.id}) &amp; {topN2.name} ({topN2.id})
           </div>
           <p className="tabular-nums">
-            Combined hotel total:{' '}
+            Combined room total:{' '}
             <strong className="text-[#0F1E28]">{formatDualMoney(recommendedTotalJpy, currency)}</strong>{' '}
-            for {totalNights} nights ({topP1.nights}N B&amp;B + {topN2.nights}N RO · verified Dec 5 official sites).
-            {topP1.id} puts you 3–4 min from Onna dinners &amp; 15 min from Busena with a 1 King Ocean View room and daily buffet breakfast included.
+            for {totalNights} nights ({topP1.nights}N B&amp;B + {topN2.nights}N RO · verified Dec 6 official sites).
           </p>
           <p className="text-[#4A5A66]">
-            Sub-SGD 200 Onna pick: <strong className="font-medium text-[#0F1E28]">{valueP2.name} ({valueP2.id})</strong>{' '}
-            saves {formatMoney(moonBeachSavingsJpy, currency)} (RO Twin) · All-in budget pick:{' '}
-            <strong className="font-medium text-[#0F1E28]">{budgetP3.name} ({budgetP3.id})</strong>{' '}
-            saves {formatMoney(emWellnessSavingsJpy, currency)} with 1 Queen, daily breakfast/spa &amp; free laundry.
+            {topP1.id} gives you a 1 King Ocean View room with daily breakfast included 3–4 min from Onna dinners &amp; 15 min from Busena; {topN2.id} gives you a 26 sqm Superior Twin 2 min from Jack&apos;s Steak House &amp; 8 min from OKA Airport.
           </p>
         </div>
       </div>
@@ -426,7 +437,7 @@ export function HotelsTab({
             <span>Phase 1 · North / Central</span>
           </h2>
           <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums whitespace-nowrap">
-            Dec 10–15 · 5 nights
+            Dec 10–14 · 4 nights
           </span>
         </div>
         {renderHotelList(phase1Hotels, 1)}
@@ -439,7 +450,7 @@ export function HotelsTab({
             <span>Phase 2 · Naha City Base</span>
           </h2>
           <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums whitespace-nowrap">
-            Dec 15–23 · 8 nights
+            Dec 14–23 · 9 nights
           </span>
         </div>
         {renderHotelList(phase2Hotels, 2)}

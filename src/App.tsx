@@ -76,6 +76,14 @@ function loadInitialState(): PersistedState {
       ...parsed,
       selectedPhase1Id: validP1,
       selectedPhase2Id: validP2,
+      phase1BreakfastMornings: Math.min(
+        4,
+        Math.max(0, parsed.phase1BreakfastMornings ?? DEFAULT_PERSISTED.phase1BreakfastMornings)
+      ),
+      phase2BreakfastMornings: Math.min(
+        8,
+        Math.max(0, parsed.phase2BreakfastMornings ?? DEFAULT_PERSISTED.phase2BreakfastMornings)
+      ),
       itineraryStatus: parsed.itineraryStatus ?? {},
       checklist: {
         checked: parsed.checklist?.checked ?? {},

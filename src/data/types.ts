@@ -22,6 +22,7 @@ export interface Hotel {
   phase: 1 | 2;
   nights: number;
   name: string;
+  shortName?: string;
   japaneseName: string;
   locationLabel: string;
   coords: [number, number];
@@ -50,6 +51,7 @@ export interface Hotel {
 export interface POI {
   id: string;
   name: string;
+  shortName?: string;
   japaneseName: string;
   category: POICategory;
   area: Area;
