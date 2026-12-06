@@ -1,6 +1,10 @@
 import type { POI } from './types';
 
-export const POIS: POI[] = [
+function definePois<const Id extends string>(list: Array<POI & { id: Id }>): Array<POI & { id: Id }> {
+  return list;
+}
+
+export const POIS = definePois([
   // Transit & Ports (5)
   {
     id: 'oka-airport',
@@ -274,7 +278,7 @@ export const POIS: POI[] = [
     tightWindowNote: 'Last entry 1 hr before close (~6:00 PM)',
   },
 
-  // Shopping Hubs (6)
+  // Shopping Hubs (8)
   {
     id: 'aeon-rycom',
     name: 'AEON MALL Okinawa Rycom',
@@ -532,10 +536,10 @@ export const POIS: POI[] = [
   {
     id: 'kafuku-onna',
     name: 'Kafuku Onna (Agu Pork Shabu)',
-    japaneseName: '沖縄料理とアグー豚しゃぶしゃぶ かふく 恩納',
+    japaneseName: '沖縄やんばるアグーしゃぶしゃぶ 嘉福 恩納村店',
     category: 'food',
     area: 'North',
-    coords: [26.4694, 127.8241],
+    coords: [26.4692, 127.8286],
     description: '4.9★ pure Yanbaru Agu pork shabu-shabu (3–6 min from Onna resorts).',
     hours: '5:00 PM to 10:00 PM',
     badge: 'Hidden Gem',
@@ -696,8 +700,10 @@ export const POIS: POI[] = [
     badge: 'Hidden Gem',
     indexNumber: 18,
   },
-];
+]);
 
-export const POI_BY_ID: Record<string, POI> = Object.fromEntries(
+export type PoiId = (typeof POIS)[number]['id'];
+
+export const POI_BY_ID: Record<PoiId, POI> & Record<string, POI | undefined> = Object.fromEntries(
   POIS.map((poi) => [poi.id, poi])
-);
+) as Record<PoiId, POI> & Record<string, POI | undefined>;

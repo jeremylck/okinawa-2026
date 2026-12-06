@@ -23,8 +23,11 @@ export const CAR_RENTAL_OPTIONS: CarRentalOption[] = [
     vehicleClass: 'SA CLASS Campaign SALE Limited Nonsmoking (Compact · 2 Adults, 0 child seats)',
     pickupLocation:
       'Naha Airport Dedicated foreign language counter (1558 · 1-1174 Toyosaki, 09:00–19:00, Tel 098-851-0543)',
+    pickupHeading: 'Pick-Up · Thu Dec 10, 09:30',
     dropoffLocation:
       'Asahibashi Station West Dedicated foreign language counter (1582 · 2-3-1 Nishi, Naha, 08:00–19:00, Tel 098-866-0543)',
+    dropoffHeading: 'Drop-Off · Tue Dec 22, 18:30',
+    totalLabel: 'ORIX Total (tax incl.)',
     paymentMethod: 'Payment at the Rental Site (credit card preferred)',
     quickCheckIn: true,
     shuttleNote:

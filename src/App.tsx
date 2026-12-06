@@ -1,32 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Bed,
-  Calculator,
-  CalendarBlank,
-  CheckSquare,
-  Coffee,
-} from '@phosphor-icons/react';
-import { ChecklistTab, type ChecklistState } from './components/ChecklistTab';
-import { FoodTeaTab } from './components/FoodTeaTab';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Bed, Calculator, CalendarBlank, CheckSquare, Coffee, type Icon } from './components/icons';
 import { Header } from './components/Header';
-import { HotelsTab } from './components/HotelsTab';
 import { ItineraryTab } from './components/ItineraryTab';
-import { MapPanel } from './components/MapPanel';
-import { MatrixTab } from './components/MatrixTab';
 import { HOTELS } from './data/hotels';
 import { POI_BY_ID } from './data/pois';
-import { CAR_RENTAL_OPTIONS } from './data/rentals';
 import type {
   ActiveRoute,
   BasemapId,
-  Currency,
-  ItineraryItemStatus,
   MapCategory,
   ResolvedRoadTime,
   SidebarTab,
 } from './data/types';
+import {
+  STORAGE_KEY,
+  loadInitialState,
+  parseImportedState,
+  type PersistedState,
+} from './utils/persistence';
 
-const STORAGE_KEY = 'okinawa-2026-planner-v1';
+const FoodTeaTab = lazy(() => import('./components/FoodTeaTab'));
+const HotelsTab = lazy(() => import('./components/HotelsTab'));
+const MatrixTab = lazy(() => import('./components/MatrixTab'));
+const ChecklistTab = lazy(() => import('./components/ChecklistTab'));
+const MapPanel = lazy(() => import('./components/MapPanel'));
 
 const ALL_MAP_CATEGORIES: MapCategory[] = [
   'hotels',
@@ -37,73 +33,44 @@ const ALL_MAP_CATEGORIES: MapCategory[] = [
   'transit',
 ];
 
-interface PersistedState {
-  currency: Currency;
-  selectedPhase1Id: string;
-  selectedPhase2Id: string;
-  selectedCarId: string;
-  phase1BreakfastMornings: number;
-  phase2BreakfastMornings: number;
-  visitedIds: string[];
-  itineraryStatus: Record<string, ItineraryItemStatus>;
-  checklist: ChecklistState;
+const VALID_TABS: readonly SidebarTab[] = ['itinerary', 'food', 'hotels', 'matrix', 'checklist'];
+
+function parseTabFromHash(hash: string): SidebarTab | null {
+  const cleaned = hash.replace(/^#/, '').trim().toLowerCase();
+  if ((VALID_TABS as readonly string[]).includes(cleaned)) {
+    return cleaned as SidebarTab;
+  }
+  return null;
 }
 
-const DEFAULT_PERSISTED: PersistedState = {
-  currency: 'SGD',
-  selectedPhase1Id: 'P1',
-  selectedPhase2Id: 'N2',
-  selectedCarId: 'orix-sa-asahibashi',
-  phase1BreakfastMornings: 2,
-  phase2BreakfastMornings: 3,
-  visitedIds: [],
-  itineraryStatus: {},
-  checklist: { checked: {}, notes: {} },
-};
+function getInitialTab(): SidebarTab {
+  if (typeof window === 'undefined') return 'itinerary';
+  return parseTabFromHash(window.location.hash) ?? 'itinerary';
+}
 
-function loadInitialState(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PERSISTED;
-    const parsed = JSON.parse(raw) as Partial<PersistedState>;
-    const validP1 = HOTELS.some((h) => h.phase === 1 && h.id === parsed.selectedPhase1Id)
-      ? parsed.selectedPhase1Id!
-      : DEFAULT_PERSISTED.selectedPhase1Id;
-    const validP2 = HOTELS.some((h) => h.phase === 2 && h.id === parsed.selectedPhase2Id)
-      ? parsed.selectedPhase2Id!
-      : DEFAULT_PERSISTED.selectedPhase2Id;
-    const validCar = CAR_RENTAL_OPTIONS.some((c) => c.id === parsed.selectedCarId)
-      ? parsed.selectedCarId!
-      : DEFAULT_PERSISTED.selectedCarId;
-    return {
-      ...DEFAULT_PERSISTED,
-      ...parsed,
-      selectedPhase1Id: validP1,
-      selectedPhase2Id: validP2,
-      selectedCarId: validCar,
-      phase1BreakfastMornings: Math.min(
-        4,
-        Math.max(0, parsed.phase1BreakfastMornings ?? DEFAULT_PERSISTED.phase1BreakfastMornings)
-      ),
-      phase2BreakfastMornings: Math.min(
-        8,
-        Math.max(0, parsed.phase2BreakfastMornings ?? DEFAULT_PERSISTED.phase2BreakfastMornings)
-      ),
-      itineraryStatus: parsed.itineraryStatus ?? {},
-      checklist: {
-        checked: parsed.checklist?.checked ?? {},
-        notes: parsed.checklist?.notes ?? {},
-      },
-    };
-  } catch {
-    return DEFAULT_PERSISTED;
-  }
+function TabLoadingFallback() {
+  return (
+    <div className="rounded-lg border border-[#DCDFD9] bg-white p-6 text-center text-[13px] text-[#4A5A66]">
+      Loading section...
+    </div>
+  );
+}
+
+function MapLoadingFallback() {
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-[#DDE3E0] text-[13px] font-medium text-[#2E3E49]">
+      Loading interactive map...
+    </div>
+  );
 }
 
 export function App() {
-  const [persisted, setPersisted] = useState<PersistedState>(loadInitialState);
-  const [activeTab, setActiveTab] = useState<SidebarTab>('itinerary');
+  const [persisted, setPersisted] = useState<PersistedState>(() => loadInitialState());
+  const [activeTab, setActiveTab] = useState<SidebarTab>(getInitialTab);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+  const [shouldMountMap, setShouldMountMap] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [activeCategories, setActiveCategories] = useState<MapCategory[]>(ALL_MAP_CATEGORIES);
   const [basemap, setBasemap] = useState<BasemapId>('esri-street');
   const [activeRoute, setActiveRoute] = useState<ActiveRoute | null>(null);
@@ -118,6 +85,15 @@ export function App() {
   const toastTimerRef = useRef<number | null>(null);
   const flightCardRef = useRef<HTMLDivElement | null>(null);
   const sidebarScrollRef = useRef<HTMLDivElement | null>(null);
+  const tabButtonRefs = useRef<Record<SidebarTab, HTMLButtonElement | null>>({
+    itinerary: null,
+    food: null,
+    hotels: null,
+    matrix: null,
+    checklist: null,
+  });
+  const latestPersistedRef = useRef(persisted);
+  latestPersistedRef.current = persisted;
 
   useEffect(() => {
     if (sidebarScrollRef.current) {
@@ -125,13 +101,64 @@ export function App() {
     }
   }, [activeTab]);
 
+  // Sync URL hash with active tab
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
-    } catch {
-      // Ignore storage quota errors
+    if (typeof window === 'undefined') return;
+    const expectedHash = `#${activeTab}`;
+    if (window.location.hash !== expectedHash) {
+      window.history.replaceState(null, '', expectedHash);
     }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleHashChange = () => {
+      const next = parseTabFromHash(window.location.hash);
+      if (next) {
+        setActiveTab(next);
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Debounced localStorage persistence + immediate pagehide flush
+  useEffect(() => {
+    const flush = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(latestPersistedRef.current));
+      } catch {
+        // Ignore storage quota errors
+      }
+    };
+
+    const timerId = window.setTimeout(flush, 250);
+    window.addEventListener('pagehide', flush);
+
+    return () => {
+      window.clearTimeout(timerId);
+      window.removeEventListener('pagehide', flush);
+    };
   }, [persisted]);
+
+  // Mount MapPanel on mobile when switched to map, routing starts, or browser is idle
+  useEffect(() => {
+    if (shouldMountMap) return;
+    if (mobileView === 'map' || activeRoute !== null) {
+      setShouldMountMap(true);
+      return;
+    }
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const idleId = win.requestIdleCallback(() => setShouldMountMap(true), { timeout: 1500 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(() => setShouldMountMap(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, [shouldMountMap, mobileView, activeRoute]);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -163,6 +190,7 @@ export function App() {
       focusId?: string,
       options?: { preserveMobileView?: boolean }
     ) => {
+      setShouldMountMap(true);
       setActiveRoute(route);
       if (coords && focusId) {
         const focusLayer: MapCategory | undefined = HOTELS.some((h) => h.id === focusId)
@@ -231,22 +259,15 @@ export function App() {
 
   const handleImportState = (jsonText: string) => {
     try {
-      const parsed = JSON.parse(jsonText) as Partial<PersistedState>;
-      setPersisted((prev) => ({
-        ...prev,
-        ...parsed,
-        checklist: {
-          checked: parsed.checklist?.checked ?? prev.checklist.checked,
-          notes: parsed.checklist?.notes ?? prev.checklist.notes,
-        },
-      }));
+      const sanitized = parseImportedState(jsonText, persisted);
+      setPersisted(sanitized);
       showToast('Imported trip backup JSON');
     } catch {
       showToast('Invalid JSON backup file');
     }
   };
 
-  const tabs: Array<{ id: SidebarTab; label: string; icon: typeof Bed }> = [
+  const tabs: Array<{ id: SidebarTab; label: string; icon: Icon }> = [
     { id: 'itinerary', label: '14-Day', icon: CalendarBlank },
     { id: 'food', label: 'Food & Tea', icon: Coffee },
     { id: 'hotels', label: 'Hotels', icon: Bed },
@@ -254,13 +275,30 @@ export function App() {
     { id: 'checklist', label: 'Checklist', icon: CheckSquare },
   ];
 
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, currentId: SidebarTab) => {
+    const idx = tabs.findIndex((t) => t.id === currentId);
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = tabs.length - 1;
+    if (nextIdx === null) return;
+    e.preventDefault();
+    const nextTab = tabs[nextIdx].id;
+    setActiveTab(nextTab);
+    tabButtonRefs.current[nextTab]?.focus();
+  };
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[#F5F6F3] text-[#0F1E28]">
       <Header
         currency={persisted.currency}
         onCurrencyChange={(currency) => setPersisted((p) => ({ ...p, currency }))}
         mobileView={mobileView}
-        onMobileViewChange={setMobileView}
+        onMobileViewChange={(view) => {
+          if (view === 'map') setShouldMountMap(true);
+          setMobileView(view);
+        }}
         onJumpToFlights={handleJumpToFlights}
         selectedPhase1Id={persisted.selectedPhase1Id}
         selectedPhase2Id={persisted.selectedPhase2Id}
@@ -285,22 +323,29 @@ export function App() {
             className="grid grid-cols-5 shrink-0 border-b border-[#DCDFD9] bg-white px-2"
           >
             {tabs.map((tab) => {
-              const Icon = tab.icon;
+              const TabIcon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabButtonRefs.current[tab.id] = el;
+                  }}
+                  id={`planner-tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
+                  aria-controls={`planner-panel-${tab.id}`}
+                  tabIndex={isActive ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
                   className={`inline-flex items-center justify-center gap-1.5 border-b-2 px-1 py-2.5 text-[13px] transition-surface cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'border-[#0F1E28] font-semibold text-[#0F1E28]'
                       : 'border-transparent font-medium text-[#4A5A66] hover:text-[#0F1E28]'
                   }`}
                 >
-                  <Icon
+                  <TabIcon
                     size={14}
                     weight={isActive ? 'fill' : 'regular'}
                     aria-hidden="true"
@@ -313,122 +358,136 @@ export function App() {
           </nav>
 
           {/* Scrollable Tab Content */}
-          <div ref={sidebarScrollRef} className="editorial-scroll scroll-pt-4 min-h-0 flex-1 overflow-y-auto px-4 py-4">
-            <div key={activeTab} className="tab-panel-enter">
-              {activeTab === 'hotels' && (
-                <HotelsTab
-                  currency={persisted.currency}
-                  selectedPhase1Id={persisted.selectedPhase1Id}
-                  selectedPhase2Id={persisted.selectedPhase2Id}
-                  roadTimes={roadTimes}
-                  onRoadTimesResolved={handleRoadTimesResolved}
-                  onSelectBaseHotel={(phase, id) =>
-                    setPersisted((p) =>
-                      phase === 1 ? { ...p, selectedPhase1Id: id } : { ...p, selectedPhase2Id: id }
-                    )
-                  }
-                  onShowRoute={handleShowRoute}
-                  onNotify={showToast}
-                />
-              )}
+          <div
+            ref={sidebarScrollRef}
+            className="editorial-scroll scroll-pt-4 min-h-0 flex-1 overflow-y-auto px-4 py-4"
+          >
+            <div
+              key={activeTab}
+              id={`planner-panel-${activeTab}`}
+              role="tabpanel"
+              aria-labelledby={`planner-tab-${activeTab}`}
+              className="tab-panel-enter"
+            >
+              <Suspense fallback={<TabLoadingFallback />}>
+                {activeTab === 'hotels' && (
+                  <HotelsTab
+                    currency={persisted.currency}
+                    selectedPhase1Id={persisted.selectedPhase1Id}
+                    selectedPhase2Id={persisted.selectedPhase2Id}
+                    roadTimes={roadTimes}
+                    onRoadTimesResolved={handleRoadTimesResolved}
+                    onSelectBaseHotel={(phase, id) =>
+                      setPersisted((p) =>
+                        phase === 1
+                          ? { ...p, selectedPhase1Id: id }
+                          : { ...p, selectedPhase2Id: id }
+                      )
+                    }
+                    onShowRoute={handleShowRoute}
+                    onNotify={showToast}
+                  />
+                )}
 
-              {activeTab === 'itinerary' && (
-                <ItineraryTab
-                  selectedPhase1Id={persisted.selectedPhase1Id}
-                  selectedPhase2Id={persisted.selectedPhase2Id}
-                  roadTimes={roadTimes}
-                  activeRouteKind={activeRoute?.kind ?? null}
-                  itineraryStatus={persisted.itineraryStatus}
-                  onSetItemStatus={(itemId, nextStatus) =>
-                    setPersisted((p) => {
-                      const nextMap = { ...p.itineraryStatus };
-                      if (nextStatus === null) {
-                        delete nextMap[itemId];
-                      } else {
-                        nextMap[itemId] = nextStatus;
-                      }
-                      return { ...p, itineraryStatus: nextMap };
-                    })
-                  }
-                  onResetItineraryStatus={() => {
-                    setPersisted((p) => ({ ...p, itineraryStatus: {} }));
-                    showToast('Reset itinerary progress');
-                  }}
-                  onShowRoute={handleShowRoute}
-                  flightCardRef={flightCardRef}
-                />
-              )}
+                {activeTab === 'itinerary' && (
+                  <ItineraryTab
+                    selectedPhase1Id={persisted.selectedPhase1Id}
+                    selectedPhase2Id={persisted.selectedPhase2Id}
+                    roadTimes={roadTimes}
+                    activeRouteKind={activeRoute?.kind ?? null}
+                    itineraryStatus={persisted.itineraryStatus}
+                    onSetItemStatus={(itemId, nextStatus) =>
+                      setPersisted((p) => {
+                        const nextMap = { ...p.itineraryStatus };
+                        if (nextStatus === null) {
+                          delete nextMap[itemId];
+                        } else {
+                          nextMap[itemId] = nextStatus;
+                        }
+                        return { ...p, itineraryStatus: nextMap };
+                      })
+                    }
+                    onResetItineraryStatus={() => {
+                      setPersisted((p) => ({ ...p, itineraryStatus: {} }));
+                      showToast('Reset itinerary progress');
+                    }}
+                    onShowRoute={handleShowRoute}
+                    flightCardRef={flightCardRef}
+                  />
+                )}
 
-              {activeTab === 'food' && (
-                <FoodTeaTab
-                  selectedPhase1Id={persisted.selectedPhase1Id}
-                  selectedPhase2Id={persisted.selectedPhase2Id}
-                  roadTimes={roadTimes}
-                  visitedIds={persisted.visitedIds}
-                  onToggleVisited={(poiId) =>
-                    setPersisted((p) => ({
-                      ...p,
-                      visitedIds: p.visitedIds.includes(poiId)
-                        ? p.visitedIds.filter((x) => x !== poiId)
-                        : [...p.visitedIds, poiId],
-                    }))
-                  }
-                  onShowRoute={handleShowRoute}
-                  onNotify={showToast}
-                />
-              )}
+                {activeTab === 'food' && (
+                  <FoodTeaTab
+                    selectedPhase1Id={persisted.selectedPhase1Id}
+                    selectedPhase2Id={persisted.selectedPhase2Id}
+                    roadTimes={roadTimes}
+                    visitedIds={persisted.visitedIds}
+                    onToggleVisited={(poiId) =>
+                      setPersisted((p) => ({
+                        ...p,
+                        visitedIds: p.visitedIds.includes(poiId)
+                          ? p.visitedIds.filter((x) => x !== poiId)
+                          : [...p.visitedIds, poiId],
+                      }))
+                    }
+                    onShowRoute={handleShowRoute}
+                    onNotify={showToast}
+                  />
+                )}
 
-              {activeTab === 'matrix' && (
-                <MatrixTab
-                  currency={persisted.currency}
-                  selectedPhase1Id={persisted.selectedPhase1Id}
-                  selectedPhase2Id={persisted.selectedPhase2Id}
-                  onSelectPhase1={(id) => setPersisted((p) => ({ ...p, selectedPhase1Id: id }))}
-                  onSelectPhase2={(id) => setPersisted((p) => ({ ...p, selectedPhase2Id: id }))}
-                  selectedCarId={persisted.selectedCarId}
-                  onSelectCar={(id) => setPersisted((p) => ({ ...p, selectedCarId: id }))}
-                  phase1BreakfastMornings={persisted.phase1BreakfastMornings}
-                  phase2BreakfastMornings={persisted.phase2BreakfastMornings}
-                  onChangePhase1Breakfast={(n) =>
-                    setPersisted((p) => ({ ...p, phase1BreakfastMornings: n }))
-                  }
-                  onChangePhase2Breakfast={(n) =>
-                    setPersisted((p) => ({ ...p, phase2BreakfastMornings: n }))
-                  }
-                />
-              )}
+                {activeTab === 'matrix' && (
+                  <MatrixTab
+                    currency={persisted.currency}
+                    selectedPhase1Id={persisted.selectedPhase1Id}
+                    selectedPhase2Id={persisted.selectedPhase2Id}
+                    onSelectPhase1={(id) => setPersisted((p) => ({ ...p, selectedPhase1Id: id }))}
+                    onSelectPhase2={(id) => setPersisted((p) => ({ ...p, selectedPhase2Id: id }))}
+                    selectedCarId={persisted.selectedCarId}
+                    onSelectCar={(id) => setPersisted((p) => ({ ...p, selectedCarId: id }))}
+                    phase1BreakfastMornings={persisted.phase1BreakfastMornings}
+                    phase2BreakfastMornings={persisted.phase2BreakfastMornings}
+                    onChangePhase1Breakfast={(n) =>
+                      setPersisted((p) => ({ ...p, phase1BreakfastMornings: n }))
+                    }
+                    onChangePhase2Breakfast={(n) =>
+                      setPersisted((p) => ({ ...p, phase2BreakfastMornings: n }))
+                    }
+                    roadTimes={roadTimes}
+                  />
+                )}
 
-              {activeTab === 'checklist' && (
-                <ChecklistTab
-                  checklistState={persisted.checklist}
-                  onToggleItem={(id) =>
-                    setPersisted((p) => ({
-                      ...p,
-                      checklist: {
-                        ...p.checklist,
-                        checked: {
-                          ...p.checklist.checked,
-                          [id]: !p.checklist.checked[id],
+                {activeTab === 'checklist' && (
+                  <ChecklistTab
+                    checklistState={persisted.checklist}
+                    onToggleItem={(id) =>
+                      setPersisted((p) => ({
+                        ...p,
+                        checklist: {
+                          ...p.checklist,
+                          checked: {
+                            ...p.checklist.checked,
+                            [id]: !p.checklist.checked[id],
+                          },
                         },
-                      },
-                    }))
-                  }
-                  onUpdateNote={(id, note) =>
-                    setPersisted((p) => ({
-                      ...p,
-                      checklist: {
-                        ...p.checklist,
-                        notes: {
-                          ...p.checklist.notes,
-                          [id]: note,
+                      }))
+                    }
+                    onUpdateNote={(id, note) =>
+                      setPersisted((p) => ({
+                        ...p,
+                        checklist: {
+                          ...p.checklist,
+                          notes: {
+                            ...p.checklist.notes,
+                            [id]: note,
+                          },
                         },
-                      },
-                    }))
-                  }
-                  onExportState={handleExportState}
-                  onImportState={handleImportState}
-                />
-              )}
+                      }))
+                    }
+                    onExportState={handleExportState}
+                    onImportState={handleImportState}
+                  />
+                )}
+              </Suspense>
             </div>
           </div>
         </aside>
@@ -440,21 +499,27 @@ export function App() {
             mobileView === 'map' ? 'flex' : 'hidden'
           } lg:flex min-w-0 flex-1 h-full`}
         >
-          <MapPanel
-            currency={persisted.currency}
-            activeCategories={activeCategories}
-            onToggleCategory={handleToggleCategory}
-            basemap={basemap}
-            onBasemapChange={setBasemap}
-            activeRoute={activeRoute}
-            onClearRoute={() => setActiveRoute(null)}
-            focusTarget={focusTarget}
-            selectedPhase1Id={persisted.selectedPhase1Id}
-            selectedPhase2Id={persisted.selectedPhase2Id}
-            isVisibleOnMobile={mobileView === 'map'}
-            onRoadTimesResolved={handleRoadTimesResolved}
-            onNotify={showToast}
-          />
+          {shouldMountMap ? (
+            <Suspense fallback={<MapLoadingFallback />}>
+              <MapPanel
+                currency={persisted.currency}
+                activeCategories={activeCategories}
+                onToggleCategory={handleToggleCategory}
+                basemap={basemap}
+                onBasemapChange={setBasemap}
+                activeRoute={activeRoute}
+                onClearRoute={() => setActiveRoute(null)}
+                focusTarget={focusTarget}
+                selectedPhase1Id={persisted.selectedPhase1Id}
+                selectedPhase2Id={persisted.selectedPhase2Id}
+                isVisibleOnMobile={mobileView === 'map'}
+                onRoadTimesResolved={handleRoadTimesResolved}
+                onNotify={showToast}
+              />
+            </Suspense>
+          ) : (
+            <MapLoadingFallback />
+          )}
         </section>
 
         {/* Clean Toast Notification (clear of Leaflet bottomright zoom controls) */}

@@ -1,6 +1,23 @@
-import type { Currency, POICategory } from '../data/types';
+import type { Currency, MapCategory, POICategory } from '../data/types';
 
 export const SGD_TO_JPY = 123.5;
+
+export const PHASE_COLORS = {
+  1: '#0E5A7A',
+  2: '#B84426',
+} as const;
+
+export const MAP_CATEGORY_META: Record<
+  MapCategory,
+  { label: string; filterLabel: string; color: string }
+> = {
+  hotels: { label: 'Hotels', filterLabel: 'Hotels', color: '#0E5A7A' },
+  sight: { label: 'Sight', filterLabel: 'Sights', color: '#0D646E' },
+  shop: { label: 'Shop', filterLabel: 'Shop', color: '#564587' },
+  matcha: { label: 'Matcha', filterLabel: 'Matcha', color: '#265C42' },
+  food: { label: 'Food', filterLabel: 'Food', color: '#A83232' },
+  transit: { label: 'Port / Air', filterLabel: 'Port / Air', color: '#3B4D59' },
+};
 
 export function formatMoney(jpy: number, currency: Currency): string {
   if (currency === 'JPY') {
@@ -95,31 +112,9 @@ export function buildGoogleMapsUrl(coords: [number, number], query: string): str
 }
 
 export function getCategoryColor(cat: POICategory): string {
-  switch (cat) {
-    case 'sight':
-      return '#0D646E';
-    case 'shop':
-      return '#564587';
-    case 'matcha':
-      return '#265C42';
-    case 'food':
-      return '#A83232';
-    case 'transit':
-      return '#3B4D59';
-  }
+  return MAP_CATEGORY_META[cat].color;
 }
 
 export function getCategoryLabel(cat: POICategory): string {
-  switch (cat) {
-    case 'sight':
-      return 'Sight';
-    case 'shop':
-      return 'Shop';
-    case 'matcha':
-      return 'Matcha';
-    case 'food':
-      return 'Food';
-    case 'transit':
-      return 'Port / Air';
-  }
+  return MAP_CATEGORY_META[cat].label;
 }

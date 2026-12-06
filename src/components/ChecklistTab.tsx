@@ -1,11 +1,10 @@
-import { useRef } from 'react';
-import { CheckSquare, DownloadSimple, Square, UploadSimple } from '@phosphor-icons/react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { CheckSquare, DownloadSimple, Square, UploadSimple } from './icons';
 import { CHECKLIST_ITEMS } from '../data/checklist';
+import type { ChecklistItemDef } from '../data/types';
+import type { ChecklistState } from '../utils/persistence';
 
-export interface ChecklistState {
-  checked: Record<string, boolean>;
-  notes: Record<string, string>;
-}
+export type { ChecklistState } from '../utils/persistence';
 
 interface ChecklistTabProps {
   checklistState: ChecklistState;
@@ -16,6 +15,116 @@ interface ChecklistTabProps {
 }
 
 const URGENCY_ORDER = ['Urgent', 'High', 'Packing', 'Before Departure'] as const;
+
+const ChecklistItemRow = memo(function ChecklistItemRow({
+  item,
+  isDone,
+  noteVal,
+  onToggleItem,
+  onUpdateNote,
+}: {
+  item: ChecklistItemDef;
+  isDone: boolean;
+  noteVal: string;
+  onToggleItem: (id: string) => void;
+  onUpdateNote: (id: string, note: string) => void;
+}) {
+  const [draftNote, setDraftNote] = useState(noteVal);
+  const draftRef = useRef(draftNote);
+  draftRef.current = draftNote;
+  const noteValRef = useRef(noteVal);
+  noteValRef.current = noteVal;
+  const onUpdateNoteRef = useRef(onUpdateNote);
+  onUpdateNoteRef.current = onUpdateNote;
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setDraftNote(noteVal);
+  }, [noteVal]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current !== null) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+        if (draftRef.current !== noteValRef.current) {
+          onUpdateNoteRef.current(item.id, draftRef.current);
+        }
+      }
+    };
+  }, [item.id]);
+
+  const flushNote = (next: string) => {
+    if (debounceRef.current !== null) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    if (next !== noteValRef.current) {
+      onUpdateNoteRef.current(item.id, next);
+    }
+  };
+
+  const handleNoteChange = (next: string) => {
+    setDraftNote(next);
+    if (debounceRef.current !== null) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      debounceRef.current = null;
+      if (draftRef.current !== noteValRef.current) {
+        onUpdateNoteRef.current(item.id, draftRef.current);
+      }
+    }, 200);
+  };
+
+  return (
+    <div className="p-3.5 space-y-2.5">
+      <button
+        type="button"
+        onClick={() => onToggleItem(item.id)}
+        aria-pressed={isDone}
+        className="flex w-full items-start gap-2.5 text-left cursor-pointer group"
+      >
+        {isDone ? (
+          <CheckSquare
+            size={19}
+            weight="fill"
+            className="mt-0.5 shrink-0 text-[#265C42]"
+            aria-hidden="true"
+          />
+        ) : (
+          <Square
+            size={19}
+            className="mt-0.5 shrink-0 text-[#9AA5AD] group-hover:text-[#0F1E28] transition-surface"
+            aria-hidden="true"
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <div
+            className={`text-[14px] font-semibold transition-surface ${
+              isDone ? 'line-through text-[#4A5A66]' : 'text-[#0F1E28]'
+            }`}
+          >
+            {item.title}
+          </div>
+          <p className="mt-0.5 text-[13px] text-[#4A5A66]">{item.detail}</p>
+        </div>
+      </button>
+
+      <div className="pl-7">
+        <input
+          type="text"
+          value={draftNote}
+          onChange={(e) => handleNoteChange(e.target.value)}
+          onBlur={() => flushNote(draftNote)}
+          placeholder="Add confirmation # / booking ref or personal note..."
+          aria-label={`Booking note for ${item.title}`}
+          className="w-full rounded-md border border-[#DCDFD9] bg-[#FAFBF9] px-2.5 py-1.5 text-[13px] text-[#0F1E28] placeholder:text-[#78858F] transition-surface focus:border-[#0E5A7A] focus:bg-white"
+        />
+      </div>
+    </div>
+  );
+});
 
 export function ChecklistTab({
   checklistState,
@@ -96,18 +205,14 @@ export function ChecklistTab({
         if (group.length === 0) return null;
 
         const dotColor =
-          urgency === 'Urgent'
-            ? '#A83232'
-            : urgency === 'High'
-            ? '#8A5E10'
-            : '#4A5A66';
+          urgency === 'Urgent' ? '#A83232' : urgency === 'High' ? '#8A5E10' : '#4A5A66';
 
         const headingColor =
           urgency === 'Urgent'
             ? 'text-[#A83232]'
             : urgency === 'High'
-            ? 'text-[#8A5E10]'
-            : 'text-[#2E3E49]';
+              ? 'text-[#8A5E10]'
+              : 'text-[#2E3E49]';
 
         return (
           <section key={urgency} className="space-y-2">
@@ -120,56 +225,16 @@ export function ChecklistTab({
               <span>{urgency}</span>
             </h3>
             <div className="divide-y divide-[#DCDFD9] rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
-              {group.map((item) => {
-                const isDone = Boolean(checklistState.checked[item.id]);
-                const noteVal = checklistState.notes[item.id] ?? '';
-                return (
-                  <div key={item.id} className="p-3.5 space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={() => onToggleItem(item.id)}
-                      aria-pressed={isDone}
-                      className="flex w-full items-start gap-2.5 text-left cursor-pointer group"
-                    >
-                      {isDone ? (
-                        <CheckSquare
-                          size={19}
-                          weight="fill"
-                          className="mt-0.5 shrink-0 text-[#265C42]"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Square
-                          size={19}
-                          className="mt-0.5 shrink-0 text-[#9AA5AD] group-hover:text-[#0F1E28] transition-surface"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className={`text-[14px] font-semibold transition-surface ${
-                            isDone ? 'line-through text-[#4A5A66]' : 'text-[#0F1E28]'
-                          }`}
-                        >
-                          {item.title}
-                        </div>
-                        <p className="mt-0.5 text-[13px] text-[#4A5A66]">{item.detail}</p>
-                      </div>
-                    </button>
-
-                    <div className="pl-7">
-                      <input
-                        type="text"
-                        value={noteVal}
-                        onChange={(e) => onUpdateNote(item.id, e.target.value)}
-                        placeholder="Add confirmation # / booking ref or personal note..."
-                        aria-label={`Booking note for ${item.title}`}
-                        className="w-full rounded-md border border-[#DCDFD9] bg-[#FAFBF9] px-2.5 py-1.5 text-[13px] text-[#0F1E28] placeholder:text-[#78858F] transition-surface focus:border-[#0E5A7A] focus:bg-white"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+              {group.map((item) => (
+                <ChecklistItemRow
+                  key={item.id}
+                  item={item}
+                  isDone={Boolean(checklistState.checked[item.id])}
+                  noteVal={checklistState.notes[item.id] ?? ''}
+                  onToggleItem={onToggleItem}
+                  onUpdateNote={onUpdateNote}
+                />
+              ))}
             </div>
           </section>
         );
@@ -177,3 +242,5 @@ export function ChecklistTab({
     </div>
   );
 }
+
+export default ChecklistTab;

@@ -1,18 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
-import { ArrowsOutSimple, Path, X } from '@phosphor-icons/react';
+import { ArrowsOutSimple, Path, X } from './icons';
 import { HOTELS } from '../data/hotels';
 import { POIS } from '../data/pois';
 import type { ActiveRoute, BasemapId, Currency, MapCategory, ResolvedRoadTime } from '../data/types';
-import {
-  buildCurvedArc,
-  buildGoogleMapsUrl,
-  formatDualMoney,
-  formatDuration,
-  getCategoryColor,
-  getCategoryLabel,
-} from '../utils/format';
+import { buildCurvedArc, formatDuration } from '../utils/format';
 import { fetchRoadRoute, makeRoutePairKey, type RoadLeg } from '../utils/routing';
+import {
+  BASEMAPS,
+  FILTER_OPTIONS,
+  buildHotelMarkerIcon,
+  buildHotelPopupHtml,
+  buildPoiMarkerIcon,
+  buildPoiPopupHtml,
+} from './map/mapTemplates';
 
 interface MapPanelProps {
   currency: Currency;
@@ -30,69 +31,13 @@ interface MapPanelProps {
   onNotify: (msg: string) => void;
 }
 
-const BASEMAPS: Record<
-  BasemapId,
-  { label: string; url: string; attribution: string; maxZoom: number }
-> = {
-  'esri-street': {
-    label: 'Esri Street',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri',
-    maxZoom: 19,
-  },
-  'esri-topo': {
-    label: 'Esri Topo',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri',
-    maxZoom: 19,
-  },
-  'esri-sat': {
-    label: 'Esri Satellite',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri',
-    maxZoom: 19,
-  },
-  'gsi-std': {
-    label: 'Japan GSI',
-    url: 'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',
-    attribution: '&copy; Geospatial Information Authority of Japan (GSI)',
-    maxZoom: 18,
-  },
-};
-
-const FILTER_OPTIONS: Array<{ id: MapCategory; label: string; color: string }> = [
-  { id: 'hotels', label: 'Hotels', color: '#0E5A7A' },
-  { id: 'sight', label: 'Sights', color: '#0D646E' },
-  { id: 'shop', label: 'Shop', color: '#564587' },
-  { id: 'matcha', label: 'Matcha', color: '#265C42' },
-  { id: 'food', label: 'Food', color: '#A83232' },
-  { id: 'transit', label: 'Port / Air', color: '#3B4D59' },
-];
-
-const OKINAWA_CENTER: [number, number] = [26.43, 127.80];
+const ALL_CATEGORIES: MapCategory[] = ['hotels', 'sight', 'shop', 'matcha', 'food', 'transit'];
+const OKINAWA_CENTER: [number, number] = [26.43, 127.8];
 const OKINAWA_ZOOM = 10;
 
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function getPoiIconSvg(cat: string): string {
-  switch (cat) {
-    case 'sight':
-      return '<svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.72,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56ZM128,168a36,36,0,1,1,36-36A36,36,0,0,1,128,168Z"/></svg>';
-    case 'shop':
-      return '<svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg>';
-    case 'matcha':
-      return '<svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor"><path d="M208,80H32a8,8,0,0,0-8,8v48a96.11,96.11,0,0,0,96,96,96.11,96.11,0,0,0,84.42-50A40,40,0,0,0,248,144V120A40,40,0,0,0,208,80Zm24,64a24,24,0,0,1-24,24h-2a95.88,95.88,0,0,0,10-42V96h0a24,24,0,0,1,24,24Z"/></svg>';
-    case 'food':
-      return '<svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32a8,8,0,0,0-8-8c-44.71,0-72,38.49-72,96v48a8,8,0,0,0,8,8h24v48a8,8,0,0,0,16,0V32ZM96,32a8,8,0,0,0-16,0V88H64V32a8,8,0,0,0-16,0V88a32,32,0,0,0,24,31v105a8,8,0,0,0,16,0V119a32,32,0,0,0,24-31V32a8,8,0,0,0-16,0V88H96Z"/></svg>';
-    default:
-      return '<svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor"><path d="M227.32,122.34,152,80V40a24,24,0,0,0-48,0V80L28.68,122.34A8,8,0,0,0,24,129.6V152a8,8,0,0,0,10.29,7.67L104,138.86V184l-21.66,16.24A8,8,0,0,0,79,206.65V224a8,8,0,0,0,10.29,7.67L128,220l38.71,11.67A8,8,0,0,0,177,224V206.65a8,8,0,0,0-3.34-6.41L152,184V138.86l69.71,20.81A8,8,0,0,0,232,152V129.6A8,8,0,0,0,227.32,122.34Z"/></svg>';
-  }
+function isMapReadyVisible(map: L.Map): boolean {
+  const el = map.getContainer();
+  return Boolean(el && el.clientWidth >= 50 && el.clientHeight >= 50);
 }
 
 export function MapPanel({
@@ -113,74 +58,89 @@ export function MapPanel({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
-  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const categoryLayersRef = useRef<Record<MapCategory, L.LayerGroup> | null>(null);
   const routesLayerRef = useRef<L.LayerGroup | null>(null);
   const markerMapRef = useRef<Record<string, L.Marker>>({});
   const pendingBoundsRef = useRef<L.LatLngBounds | null>(null);
-  const pendingFocusRef = useRef<{ coords: [number, number]; id: string; zoom: number } | null>(null);
+  const pendingFocusRef = useRef<{ coords: [number, number]; id: string; zoom: number } | null>(
+    null
+  );
+  const activeRouteRef = useRef<ActiveRoute | null>(activeRoute);
+  activeRouteRef.current = activeRoute;
+
+  const initialBasemapRef = useRef(basemap);
+  const initialCurrencyRef = useRef(currency);
+  const initialSelectedP1Ref = useRef(selectedPhase1Id);
+  const initialSelectedP2Ref = useRef(selectedPhase2Id);
+  const initialActiveCategoriesRef = useRef(activeCategories);
+
+  const basemapMenuRef = useRef<HTMLDivElement | null>(null);
   const [basemapMenuOpen, setBasemapMenuOpen] = useState(false);
   const [routeMeta, setRouteMeta] = useState<{
     loading: boolean;
     summaryOverride: string | null;
   }>({ loading: false, summaryOverride: null });
 
-  const isMapReadyVisible = (map: L.Map): boolean => {
-    const el = map.getContainer();
-    return Boolean(el && el.clientWidth >= 50 && el.clientHeight >= 50);
-  };
-
-  const safeFitBounds = (map: L.Map, bounds: L.LatLngBounds, animate = true): boolean => {
-    if (!bounds.isValid()) return false;
-    if (!isMapReadyVisible(map)) {
-      pendingBoundsRef.current = bounds;
-      return false;
-    }
-    map.invalidateSize({ animate: false });
-    const size = map.getSize();
-    if (size.x < 50 || size.y < 50) {
-      pendingBoundsRef.current = bounds;
-      return false;
-    }
-    const pad = Math.max(16, Math.min(56, Math.floor(Math.min(size.x, size.y) * 0.14)));
-    pendingBoundsRef.current = null;
-    map.fitBounds(bounds, {
-      padding: [pad, pad],
-      maxZoom: 14,
-      animate,
-    });
-    return true;
-  };
-
-  const flushPendingCamera = (map: L.Map) => {
-    if (!isMapReadyVisible(map)) return;
-    map.invalidateSize({ animate: false });
-    if (pendingBoundsRef.current) {
-      const b = pendingBoundsRef.current;
+  const safeFitBounds = useCallback(
+    (map: L.Map, bounds: L.LatLngBounds, animate = true): boolean => {
+      if (!bounds.isValid()) return false;
+      if (!isMapReadyVisible(map)) {
+        pendingBoundsRef.current = bounds;
+        return false;
+      }
+      map.invalidateSize({ animate: false });
+      const size = map.getSize();
+      if (size.x < 50 || size.y < 50) {
+        pendingBoundsRef.current = bounds;
+        return false;
+      }
+      const pad = Math.max(16, Math.min(56, Math.floor(Math.min(size.x, size.y) * 0.14)));
       pendingBoundsRef.current = null;
-      safeFitBounds(map, b, false);
-    }
-    if (pendingFocusRef.current) {
-      const f = pendingFocusRef.current;
-      pendingFocusRef.current = null;
-      if (!pendingBoundsRef.current && !activeRoute) {
-        map.flyTo(f.coords, f.zoom, { duration: 0.45 });
-      }
-      const marker = markerMapRef.current[f.id];
-      if (marker) {
-        setTimeout(() => {
-          if (isMapReadyVisible(map)) {
-            marker.openPopup();
-          }
-        }, 220);
-      }
-    }
-  };
+      map.fitBounds(bounds, {
+        padding: [pad, pad],
+        maxZoom: 14,
+        animate,
+      });
+      return true;
+    },
+    []
+  );
 
-  // Initialize Leaflet map once
+  const flushPendingCamera = useCallback(
+    (map: L.Map) => {
+      if (!isMapReadyVisible(map)) return;
+      map.invalidateSize({ animate: false });
+      const hadPendingBounds = Boolean(pendingBoundsRef.current);
+      if (pendingBoundsRef.current) {
+        const b = pendingBoundsRef.current;
+        pendingBoundsRef.current = null;
+        safeFitBounds(map, b, false);
+      }
+      if (pendingFocusRef.current) {
+        const f = pendingFocusRef.current;
+        pendingFocusRef.current = null;
+        if (!hadPendingBounds && !activeRouteRef.current) {
+          map.flyTo(f.coords, f.zoom, { duration: 0.45 });
+        }
+        const marker = markerMapRef.current[f.id];
+        if (marker) {
+          window.setTimeout(() => {
+            if (isMapReadyVisible(map)) {
+              marker.openPopup();
+            }
+          }, 220);
+        }
+      }
+    },
+    [safeFitBounds]
+  );
+
+  // Initialize Leaflet map and static marker layers once
   useEffect(() => {
-    if (!mapContainerRef.current || mapRef.current) return;
+    const container = mapContainerRef.current;
+    if (!container || mapRef.current) return;
 
-    const map = L.map(mapContainerRef.current, {
+    const map = L.map(container, {
       center: OKINAWA_CENTER,
       zoom: OKINAWA_ZOOM,
       zoomControl: false,
@@ -188,37 +148,102 @@ export function MapPanel({
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    const bm = BASEMAPS[basemap];
+    const bm = BASEMAPS[initialBasemapRef.current];
     const tileLayer = L.tileLayer(bm.url, {
       attribution: bm.attribution,
       maxZoom: bm.maxZoom,
     }).addTo(map);
 
-    const markersLayer = L.layerGroup().addTo(map);
+    const categoryLayers: Record<MapCategory, L.LayerGroup> = {
+      hotels: L.layerGroup(),
+      sight: L.layerGroup(),
+      shop: L.layerGroup(),
+      matcha: L.layerGroup(),
+      food: L.layerGroup(),
+      transit: L.layerGroup(),
+    };
+
+    for (const cat of ALL_CATEGORIES) {
+      if (initialActiveCategoriesRef.current.includes(cat)) {
+        categoryLayers[cat].addTo(map);
+      }
+    }
+
     const routesLayer = L.layerGroup().addTo(map);
+
+    const markers: Record<string, L.Marker> = {};
+
+    HOTELS.forEach((hotel) => {
+      const isActiveBase =
+        hotel.id === initialSelectedP1Ref.current || hotel.id === initialSelectedP2Ref.current;
+      const marker = L.marker(hotel.coords, {
+        icon: buildHotelMarkerIcon(hotel, isActiveBase),
+        zIndexOffset: hotel.isTopPick ? 300 : 200,
+      })
+        .bindPopup(buildHotelPopupHtml(hotel, initialCurrencyRef.current), {
+          autoPanPaddingTopLeft: L.point(12, 138),
+        })
+        .addTo(categoryLayers.hotels);
+      markers[hotel.id] = marker;
+    });
+
+    POIS.forEach((poi) => {
+      const marker = L.marker(poi.coords, {
+        icon: buildPoiMarkerIcon(poi),
+        zIndexOffset: 50,
+      })
+        .bindPopup(buildPoiPopupHtml(poi), { autoPanPaddingTopLeft: L.point(12, 138) })
+        .addTo(categoryLayers[poi.category]);
+      markers[poi.id] = marker;
+    });
 
     mapRef.current = map;
     tileLayerRef.current = tileLayer;
-    markersLayerRef.current = markersLayer;
+    categoryLayersRef.current = categoryLayers;
     routesLayerRef.current = routesLayer;
+    markerMapRef.current = markers;
 
     const ro = new ResizeObserver(() => {
       if (isMapReadyVisible(map)) {
         requestAnimationFrame(() => flushPendingCamera(map));
       }
     });
-    ro.observe(mapContainerRef.current);
+    ro.observe(container);
 
     return () => {
       ro.disconnect();
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
-      markersLayerRef.current = null;
+      categoryLayersRef.current = null;
       routesLayerRef.current = null;
+      markerMapRef.current = {};
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [flushPendingCamera]);
+
+  // Close basemap menu on outside click or Escape
+  useEffect(() => {
+    if (!basemapMenuOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (basemapMenuRef.current && !basemapMenuRef.current.contains(e.target as Node)) {
+        setBasemapMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setBasemapMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [basemapMenuOpen]);
 
   // Expose copy helper for popup buttons
   useEffect(() => {
@@ -271,134 +296,36 @@ export function MapPanel({
       window.clearTimeout(t);
       if (rafId) cancelAnimationFrame(rafId);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isVisibleOnMobile]);
+  }, [isVisibleOnMobile, flushPendingCamera]);
 
-  // Render markers whenever active layers, currency, or selected bases change
+  // Toggle category layers without recreating markers or closing open popups
   useEffect(() => {
-    const layer = markersLayerRef.current;
-    if (!layer) return;
-    layer.clearLayers();
-    markerMapRef.current = {};
+    const map = mapRef.current;
+    const layers = categoryLayersRef.current;
+    if (!map || !layers) return;
 
-    const showHotels = activeCategories.includes('hotels');
-
-    if (showHotels) {
-      HOTELS.forEach((hotel) => {
-        const isPhase1 = hotel.phase === 1;
-        const bg = isPhase1 ? '#0E5A7A' : '#B84426';
-        const isActiveBase =
-          hotel.id === selectedPhase1Id || hotel.id === selectedPhase2Id;
-        const ringStyle = hotel.isTopPick
-          ? 'box-shadow: 0 0 0 2.5px #C59638, 0 4px 12px rgba(15,30,40,0.3);'
-          : isActiveBase
-          ? 'box-shadow: 0 0 0 2.5px #0F1E28, 0 4px 12px rgba(15,30,40,0.28);'
-          : 'box-shadow: 0 2px 8px rgba(15,30,40,0.28);';
-
-        const icon = L.divIcon({
-          className: 'ok-div-icon',
-          iconSize: [34, 26],
-          iconAnchor: [17, 13],
-          popupAnchor: [0, -14],
-          html: `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:26px;border-radius:6px;background:${bg};color:#fff;font-family:Inter,sans-serif;font-weight:600;font-size:12px;border:2px solid #fff;${ringStyle}">${escapeHtml(
-            hotel.id
-          )}</div>`,
-        });
-
-        const gmaps = buildGoogleMapsUrl(hotel.coords, hotel.japaneseName);
-        const popupHtml = `
-          <div style="padding:14px 16px;">
-            <div style="font-family:'Shippori Mincho',Georgia,serif;font-weight:600;font-size:15px;color:#0F1E28;margin-bottom:2px;">
-              ${escapeHtml(hotel.id)} · ${escapeHtml(hotel.name)}
-            </div>
-            <div style="font-size:12px;color:#4A5A66;margin-bottom:8px;">
-              Phase ${hotel.phase} (${hotel.nights} nights) · ${escapeHtml(hotel.locationLabel)}
-            </div>
-            <div style="font-size:13px;font-weight:600;color:${bg};margin-bottom:6px;font-variant-numeric:tabular-nums;">
-              ${escapeHtml(formatDualMoney(hotel.nightlyJpy, currency))}/nt · Total ${escapeHtml(
-          formatDualMoney(hotel.totalJpy, currency)
-        )}
-            </div>
-            <div style="font-size:12px;color:#2E3E49;margin-bottom:10px;line-height:1.45;">
-              ${escapeHtml(hotel.roomSummary)}<br/>
-              Breakfast: ${
-                hotel.breakfastJpyPerAdult === 0
-                  ? 'Free light pastries'
-                  : `${escapeHtml(formatDualMoney(hotel.breakfastJpyPerAdult, currency))}/adult`
-              }
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" data-copy-jp="${escapeHtml(
-                hotel.japaneseName
-              )}" style="cursor:pointer;border:1px solid #DCDFD9;background:#F5F6F3;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;color:#0F1E28;">
-                Copy JP Name
-              </button>
-              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" style="border:1px solid #DCDFD9;background:#FFFFFF;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;color:#0E5A7A;text-decoration:none;">
-                Google Maps
-              </a>
-            </div>
-          </div>
-        `;
-
-        const marker = L.marker(hotel.coords, { icon, zIndexOffset: hotel.isTopPick ? 300 : 200 })
-          .bindPopup(popupHtml, { autoPanPaddingTopLeft: L.point(12, 138) })
-          .addTo(layer);
-        markerMapRef.current[hotel.id] = marker;
-      });
-    }
-
-    POIS.forEach((poi) => {
-      if (!activeCategories.includes(poi.category)) return;
-      const color = getCategoryColor(poi.category);
-      const svg = getPoiIconSvg(poi.category);
-      const icon = L.divIcon({
-        className: 'ok-div-icon',
-        iconSize: [26, 26],
-        iconAnchor: [13, 13],
-        popupAnchor: [0, -14],
-        html: `<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:${color};color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(15,30,40,0.28);">${svg}</div>`,
-      });
-
-      const gmaps = buildGoogleMapsUrl(poi.coords, poi.japaneseName);
-      const popupHtml = `
-        <div style="padding:14px 16px;">
-          <div style="font-size:12px;font-weight:600;color:${color};margin-bottom:2px;">
-            ${escapeHtml(getCategoryLabel(poi.category))} · ${escapeHtml(poi.area)}${
-        poi.badge ? ` · ${escapeHtml(poi.badge)}` : ''
+    for (const cat of ALL_CATEGORIES) {
+      const group = layers[cat];
+      const shouldShow = activeCategories.includes(cat);
+      const isShown = map.hasLayer(group);
+      if (shouldShow && !isShown) {
+        map.addLayer(group);
+      } else if (!shouldShow && isShown) {
+        map.removeLayer(group);
       }
-          </div>
-          <div style="font-family:'Shippori Mincho',Georgia,serif;font-weight:600;font-size:15px;color:#0F1E28;margin-bottom:5px;">
-            ${escapeHtml(poi.name)}
-          </div>
-          <div style="font-size:12px;color:#2E3E49;margin-bottom:6px;line-height:1.45;">
-            ${escapeHtml(poi.description)}
-          </div>
-          ${
-            poi.hours
-              ? `<div style="font-size:12px;color:#4A5A66;margin-bottom:10px;">Hours: ${escapeHtml(
-                  poi.hours
-                )}</div>`
-              : ''
-          }
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" data-copy-jp="${escapeHtml(
-              poi.japaneseName
-            )}" style="cursor:pointer;border:1px solid #DCDFD9;background:#F5F6F3;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;color:#0F1E28;">
-              Copy JP Name
-            </button>
-            <a href="${gmaps}" target="_blank" rel="noopener noreferrer" style="border:1px solid #DCDFD9;background:#FFFFFF;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:500;color:#0E5A7A;text-decoration:none;">
-              Google Maps
-            </a>
-          </div>
-        </div>
-      `;
+    }
+  }, [activeCategories]);
 
-      const marker = L.marker(poi.coords, { icon, zIndexOffset: 50 })
-        .bindPopup(popupHtml, { autoPanPaddingTopLeft: L.point(12, 138) })
-        .addTo(layer);
-      markerMapRef.current[poi.id] = marker;
+  // Update hotel marker icons and popup contents in place on currency or base hotel change
+  useEffect(() => {
+    HOTELS.forEach((hotel) => {
+      const marker = markerMapRef.current[hotel.id];
+      if (!marker) return;
+      const isActiveBase = hotel.id === selectedPhase1Id || hotel.id === selectedPhase2Id;
+      marker.setIcon(buildHotelMarkerIcon(hotel, isActiveBase));
+      marker.setPopupContent(buildHotelPopupHtml(hotel, currency));
     });
-  }, [activeCategories, currency, selectedPhase1Id, selectedPhase2Id]);
+  }, [currency, selectedPhase1Id, selectedPhase2Id]);
 
   // Draw routes (instant curved fallback, then upgrade to real OSRM road-following routes)
   useEffect(() => {
@@ -553,7 +480,6 @@ export function MapPanel({
 
         road.legs.forEach((leg: RoadLeg, idx: number) => {
           leg.coords.forEach((pt) => roadBounds.push(pt));
-          // Google Maps-style crisp white casing + colored road polyline
           L.polyline(leg.coords, {
             color: '#FFFFFF',
             weight: 6.5,
@@ -696,7 +622,7 @@ export function MapPanel({
     return () => {
       controller.abort();
     };
-  }, [activeRoute, onRoadTimesResolved]);
+  }, [activeRoute, onRoadTimesResolved, safeFitBounds]);
 
   // Fly to focused POI / Hotel and open popup (only when map container is visible & sized)
   useEffect(() => {
@@ -752,13 +678,13 @@ export function MapPanel({
               const pillCls = isAllActive
                 ? 'border-[#DCDFD9] bg-white/95 text-[#0F1E28] shadow-[0_4px_14px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3]'
                 : active
-                ? 'border-[#0F1E28] bg-[#0F1E28] text-white shadow-[0_4px_14px_rgba(15,30,40,0.16)] hover:bg-[#19303F]'
-                : 'border-[#DCDFD9]/85 bg-white/68 text-[#5B6B76] shadow-none backdrop-blur-sm hover:bg-white/92 hover:text-[#0F1E28]';
+                  ? 'border-[#0F1E28] bg-[#0F1E28] text-white shadow-[0_4px_14px_rgba(15,30,40,0.16)] hover:bg-[#19303F]'
+                  : 'border-[#DCDFD9]/85 bg-white/68 text-[#5B6B76] shadow-none backdrop-blur-sm hover:bg-white/92 hover:text-[#0F1E28]';
               const dotCls = isAllActive
                 ? 'h-2 w-2 shrink-0 rounded-full'
                 : active
-                ? 'h-2 w-2 shrink-0 rounded-full ring-1 ring-white/80'
-                : 'h-2 w-2 shrink-0 rounded-full border-[1.5px] bg-transparent';
+                  ? 'h-2 w-2 shrink-0 rounded-full ring-1 ring-white/80'
+                  : 'h-2 w-2 shrink-0 rounded-full border-[1.5px] bg-transparent';
 
               return (
                 <button
@@ -786,21 +712,28 @@ export function MapPanel({
 
         {/* Top-Right Basemap Switcher & Map Actions */}
         <div className="pointer-events-auto flex items-center gap-1.5">
-          <div className="relative">
+          <div ref={basemapMenuRef} className="relative">
             <button
               type="button"
               onClick={() => setBasemapMenuOpen((v) => !v)}
               aria-expanded={basemapMenuOpen}
+              aria-haspopup="menu"
               className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg border border-[#DCDFD9] bg-white/95 px-3 text-[13px] font-medium text-[#0F1E28] shadow-[0_4px_14px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3] transition-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E5A7A]"
             >
               {BASEMAPS[basemap].label}
             </button>
             {basemapMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-36 rounded-lg border border-[#DCDFD9] bg-white p-1 shadow-[0_12px_28px_rgba(15,30,40,0.14)]">
+              <div
+                role="menu"
+                aria-label="Basemap options"
+                className="absolute right-0 mt-1.5 w-36 rounded-lg border border-[#DCDFD9] bg-white p-1 shadow-[0_12px_28px_rgba(15,30,40,0.14)]"
+              >
                 {(Object.keys(BASEMAPS) as BasemapId[]).map((bmId) => (
                   <button
                     key={bmId}
                     type="button"
+                    role="menuitemradio"
+                    aria-checked={basemap === bmId}
                     onClick={() => {
                       onBasemapChange(bmId);
                       setBasemapMenuOpen(false);
@@ -872,3 +805,5 @@ export function MapPanel({
     </div>
   );
 }
+
+export default MapPanel;

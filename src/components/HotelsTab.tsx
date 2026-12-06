@@ -8,7 +8,7 @@ import {
   MapPin,
   NavigationArrow,
   TShirt,
-} from '@phosphor-icons/react';
+} from './icons';
 import { HOTELS } from '../data/hotels';
 import { POI_BY_ID } from '../data/pois';
 import type { ActiveRoute, Currency, Hotel, ResolvedRoadTime } from '../data/types';
@@ -458,3 +458,5 @@ export function HotelsTab({
     </div>
   );
 }
+
+export default HotelsTab;

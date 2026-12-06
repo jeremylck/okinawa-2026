@@ -1,6 +1,12 @@
 import type { Hotel } from './types';
 
-export const HOTELS: Hotel[] = [
+function defineHotels<const Id extends string>(
+  list: Array<Hotel & { id: Id }>
+): Array<Hotel & { id: Id }> {
+  return list;
+}
+
+export const HOTELS = defineHotels([
   // Phase 1: Locked In — Okinawa Marriott Rizzan Resort & Spa (4 Nights: Dec 10–14)
   {
     id: 'P1',
@@ -72,4 +78,6 @@ export const HOTELS: Hotel[] = [
       { poiId: 'shuri-castle', label: 'Shuri Castle (Yui Rail)', minutes: 24, mode: 'rail' },
     ],
   },
-];
+]);
+
+export type HotelId = (typeof HOTELS)[number]['id'];

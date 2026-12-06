@@ -1,16 +1,11 @@
 import { useMemo } from 'react';
-import { Car, CaretDown, Coffee, Minus, Plus } from '@phosphor-icons/react';
+import { Car, CaretDown, Coffee, Minus, Plus } from './icons';
 import { HOTELS } from '../data/hotels';
 import { ITINERARY_DAYS } from '../data/itinerary';
-import { POI_BY_ID } from '../data/pois';
 import { CAR_RENTAL_OPTIONS } from '../data/rentals';
-import type { Currency } from '../data/types';
-import {
-  estimateDriveMinutes,
-  formatDualMoney,
-  formatDuration,
-  formatMoney,
-} from '../utils/format';
+import type { Currency, Hotel, ResolvedRoadTime } from '../data/types';
+import { formatDualMoney, formatDuration, formatMoney } from '../utils/format';
+import { buildDayRoutePlan } from '../utils/itineraryRoute';
 
 interface MatrixTabProps {
   currency: Currency;
@@ -24,6 +19,78 @@ interface MatrixTabProps {
   phase2BreakfastMornings: number;
   onChangePhase1Breakfast: (n: number) => void;
   onChangePhase2Breakfast: (n: number) => void;
+  roadTimes: Record<string, ResolvedRoadTime>;
+}
+
+function BreakfastRow({
+  hotel,
+  labelSuffix,
+  subtitle,
+  mornings,
+  maxMornings,
+  currency,
+  onChange,
+  decreaseLabel,
+  increaseLabel,
+}: {
+  hotel: Hotel;
+  labelSuffix: string;
+  subtitle?: string;
+  mornings: number;
+  maxMornings: number;
+  currency: Currency;
+  onChange: (n: number) => void;
+  decreaseLabel: string;
+  increaseLabel: string;
+}) {
+  const isComplimentary = Boolean(hotel.breakfastIncluded) || hotel.breakfastJpyPerAdult === 0;
+
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <div className="font-medium text-[#0F1E28]">
+          {hotel.shortName ?? hotel.name} · {labelSuffix}
+        </div>
+        <div className="text-[#4A5A66] tabular-nums">
+          {hotel.breakfastIncluded
+            ? 'Included in daily rate (¥0 extra)'
+            : hotel.breakfastJpyPerAdult === 0
+              ? 'Free light pastries (¥0)'
+              : `${formatMoney(hotel.breakfastJpyPerAdult * 2, currency)} / couple${
+                  subtitle ? ` ${subtitle}` : ''
+                }`}
+        </div>
+      </div>
+
+      {isComplimentary ? (
+        <span className="inline-flex shrink-0 items-center rounded-md border border-[#DCDFD9] bg-[#FAFBF9] px-2.5 py-1 text-[12px] font-semibold text-[#265C42] tabular-nums">
+          Included · {hotel.nights} mornings
+        </span>
+      ) : (
+        <div className="inline-flex items-center gap-2">
+          <button
+            type="button"
+            aria-label={decreaseLabel}
+            onClick={() => onChange(Math.max(0, mornings - 1))}
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
+          >
+            <Minus size={14} aria-hidden="true" />
+          </button>
+          <span className="w-5 text-center text-[14px] font-semibold text-[#0F1E28] tabular-nums">
+            {mornings}
+          </span>
+          <button
+            type="button"
+            aria-label={increaseLabel}
+            onClick={() => onChange(Math.min(maxMornings, mornings + 1))}
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
+          >
+            <Plus size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function MatrixTab({
@@ -38,6 +105,7 @@ export function MatrixTab({
   phase2BreakfastMornings,
   onChangePhase1Breakfast,
   onChangePhase2Breakfast,
+  roadTimes,
 }: MatrixTabProps) {
   const phase1Hotels = HOTELS.filter((h) => h.phase === 1);
   const phase2Hotels = HOTELS.filter((h) => h.phase === 2);
@@ -69,23 +137,16 @@ export function MatrixTab({
 
   const grandTotalJpy = hotelTotalJpy + breakfastTotalJpy + car.totalJpy + parkingTotalJpy;
 
-  // Estimate total trip driving hours across Days 1–13 using active bases
+  // Estimate total trip driving hours across Days 1–13 using canonical day route planner
   const totalTripDrivingMins = useMemo(() => {
     let mins = 0;
     ITINERARY_DAYS.forEach((day) => {
       if (day.day === 14) return;
-      const base = day.phase === 1 ? h1 : h2;
-      let prev = base.coords;
-      day.poiIds.forEach((id) => {
-        const poi = POI_BY_ID[id];
-        if (!poi) return;
-        mins += estimateDriveMinutes(prev, poi.coords);
-        prev = poi.coords;
-      });
-      mins += estimateDriveMinutes(prev, base.coords);
+      const plan = buildDayRoutePlan(day, false, h1, h2, {}, roadTimes);
+      mins += plan.totalDriveMinutes + (plan.returnLeg?.minutes ?? 0);
     });
     return mins;
-  }, [h1, h2]);
+  }, [h1, h2, roadTimes]);
 
   return (
     <div className="space-y-5">
@@ -261,76 +322,29 @@ export function MatrixTab({
             <span>À La Carte Front-Desk Breakfast Mornings</span>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <div className="font-medium text-[#0F1E28]">
-                {h1.shortName ?? h1.name} · 0 to {maxP1Breakfast} mornings
-              </div>
-              <div className="text-[#4A5A66] tabular-nums">
-                {h1.breakfastIncluded
-                  ? 'Included in daily rate (¥0 extra)'
-                  : h1.breakfastJpyPerAdult === 0
-                  ? 'Free light pastries (¥0)'
-                  : `${formatMoney(h1.breakfastJpyPerAdult * 2, currency)} / couple`}
-              </div>
-            </div>
-            <div className="inline-flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Decrease Phase 1 breakfast mornings"
-                onClick={() => onChangePhase1Breakfast(Math.max(0, effectiveP1Breakfast - 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
-              >
-                <Minus size={14} aria-hidden="true" />
-              </button>
-              <span className="w-5 text-center text-[14px] font-semibold text-[#0F1E28] tabular-nums">
-                {effectiveP1Breakfast}
-              </span>
-              <button
-                type="button"
-                aria-label="Increase Phase 1 breakfast mornings"
-                onClick={() =>
-                  onChangePhase1Breakfast(Math.min(maxP1Breakfast, effectiveP1Breakfast + 1))
-                }
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
-              >
-                <Plus size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+          <BreakfastRow
+            hotel={h1}
+            labelSuffix={`0 to ${maxP1Breakfast} mornings`}
+            mornings={effectiveP1Breakfast}
+            maxMornings={maxP1Breakfast}
+            currency={currency}
+            onChange={onChangePhase1Breakfast}
+            decreaseLabel="Decrease Phase 1 breakfast mornings"
+            increaseLabel="Increase Phase 1 breakfast mornings"
+          />
 
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <div>
-              <div className="font-medium text-[#0F1E28]">
-                {h2.shortName ?? h2.name} · 0 to {maxP2Breakfast} usable mornings
-              </div>
-              <div className="text-[#4A5A66] tabular-nums">
-                {formatMoney(h2.breakfastJpyPerAdult * 2, currency)} / couple (Dec 23 5 AM excluded)
-              </div>
-            </div>
-            <div className="inline-flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Decrease Phase 2 breakfast mornings"
-                onClick={() => onChangePhase2Breakfast(Math.max(0, effectiveP2Breakfast - 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
-              >
-                <Minus size={14} aria-hidden="true" />
-              </button>
-              <span className="w-5 text-center text-[14px] font-semibold text-[#0F1E28] tabular-nums">
-                {effectiveP2Breakfast}
-              </span>
-              <button
-                type="button"
-                aria-label="Increase Phase 2 breakfast mornings"
-                onClick={() =>
-                  onChangePhase2Breakfast(Math.min(maxP2Breakfast, effectiveP2Breakfast + 1))
-                }
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#C5CAC1] bg-white text-[#0F1E28] hover:bg-[#F5F6F3] transition-surface cursor-pointer"
-              >
-                <Plus size={14} aria-hidden="true" />
-              </button>
-            </div>
+          <div className="pt-1">
+            <BreakfastRow
+              hotel={h2}
+              labelSuffix={`0 to ${maxP2Breakfast} usable mornings`}
+              subtitle="(Dec 23 5 AM excluded)"
+              mornings={effectiveP2Breakfast}
+              maxMornings={maxP2Breakfast}
+              currency={currency}
+              onChange={onChangePhase2Breakfast}
+              decreaseLabel="Decrease Phase 2 breakfast mornings"
+              increaseLabel="Increase Phase 2 breakfast mornings"
+            />
           </div>
         </div>
 
@@ -374,7 +388,8 @@ export function MatrixTab({
             <div className="flex justify-between pt-2 text-[#B7C4CE]">
               <span>Est. Total Trip Driving</span>
               <span className="font-semibold text-white">
-                ~{formatDuration(totalTripDrivingMins)} ({car.skipsDepartureTaxi ? 'No OKA taxi needed' : '+Dec 23 6 AM taxi'})
+                ~{formatDuration(totalTripDrivingMins)} (
+                {car.skipsDepartureTaxi ? 'No OKA taxi needed' : '+Dec 23 6 AM taxi'})
               </span>
             </div>
           </div>
@@ -409,7 +424,7 @@ export function MatrixTab({
           {car.pickupLocation && (
             <div className="py-2.5">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5C6B76]">
-                Pick-Up · Thu Dec 10, 09:30
+                {car.pickupHeading ?? 'Pick-Up'}
               </div>
               <div className="mt-0.5 font-medium text-[#0F1E28]">{car.pickupLocation}</div>
               {car.shuttleNote && (
@@ -420,7 +435,7 @@ export function MatrixTab({
           {car.dropoffLocation && (
             <div className="py-2.5">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5C6B76]">
-                Drop-Off · Tue Dec 22, 18:30
+                {car.dropoffHeading ?? 'Drop-Off'}
               </div>
               <div className="mt-0.5 font-medium text-[#0F1E28]">{car.dropoffLocation}</div>
             </div>
@@ -456,7 +471,7 @@ export function MatrixTab({
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-[#4A5A66]">One-Way Drop-Off (Asahibashi)</span>
+                <span className="text-[#4A5A66]">One-Way Drop-Off</span>
                 <span className="font-medium text-[#0F1E28]">
                   {formatMoney(car.breakdown.dropoffJpy, currency)}
                 </span>
@@ -480,7 +495,7 @@ export function MatrixTab({
                 </span>
               </div>
               <div className="flex justify-between py-1.5 font-semibold text-[#0F1E28]">
-                <span>ORIX Total (tax incl.)</span>
+                <span>{car.totalLabel ?? `${car.agency} Total (tax incl.)`}</span>
                 <span>{formatMoney(car.totalJpy, currency)}</span>
               </div>
               <div className="flex justify-between py-1 text-[#4A5A66]">
@@ -498,11 +513,16 @@ export function MatrixTab({
         )}
 
         <p className="border-t border-[#ECEEE9] bg-[#FAFBF9] px-4 py-2 text-[12px] text-[#4A5A66]">
-          Parking includes {h1.shortName ?? h1.name} (¥{p1ParkingJpy.toLocaleString()} cap) +{' '}
-          {h2.shortName ?? h2.name} (¥{h2.parkingJpyPerNight.toLocaleString()}/nt ×{' '}
+          Parking includes {h1.shortName ?? h1.name}{' '}
+          {h1.parkingCapJpy !== undefined
+            ? `(¥${h1.parkingCapJpy.toLocaleString()} cap)`
+            : `(¥${p1ParkingJpy.toLocaleString()})`}{' '}
+          + {h2.shortName ?? h2.name} (¥{h2.parkingJpyPerNight.toLocaleString()}/nt ×{' '}
           {car.nahaParkingNights}n; first-come lot or cheaper coin lots across the street).
         </p>
       </div>
     </div>
   );
 }
+
+export default MatrixTab;

@@ -1,4 +1,4 @@
-import { AirplaneTilt, ListBullets, MapTrifold } from '@phosphor-icons/react';
+import { AirplaneTilt, ListBullets, MapTrifold } from './icons';
 import { HOTELS } from '../data/hotels';
 import type { Currency } from '../data/types';
 
