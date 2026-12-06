@@ -55,7 +55,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd1-sanpuku',
         time: '13:00',
         label: 'Ocean-view matcha & tea at Sanpuku Chabo (Gala Aoi Umi 2F, Yomitan)',
-        note: '~20 min north of Hamaya Soba, huge free parking; check Instagram for irregular holidays (BANTA CAFE 5 min away as backup, or shift to Day 5 right next to Murasaki Mura)',
+        note: 'Strictly optional after red-eye — if tired after Hamaya Soba, head straight to Marriott Rizzan lobby/beach until room is ready; ~20 min north of Hamaya, huge free parking; check Instagram for irregular holidays (BANTA CAFE 5 min away or Day 5 next to Murasaki Mura as backup)',
         poiIds: ['sanpuku-chabo'],
       },
       {
@@ -283,7 +283,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd5-checkout',
         time: '09:45',
         label: 'Check out of Okinawa Marriott Rizzan',
-        note: 'Earlier start gives ~2h 45m at Ryukyu Mura; keep luggage locked in rental trunk through Yomitan stops',
+        note: 'Earlier start gives ~2h 45m at Ryukyu Mura; keep luggage out of sight in SA compact trunk through Yomitan stops (verify both bags fit at pickup, or pack a dark jacket/cloth to drape over if a rear seat folds)',
         hotelStop: 'phase1',
       },
       {
@@ -563,7 +563,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd9-shuri',
         time: '13:00',
         label: 'Shuri Castle',
-        note: 'Book 13:30 or 14:00 Seiden timed entry online',
+        note: 'Book 13:30 or 14:00 Seiden timed entry online (Webket); shoes must be removed inside — bring small bag or use provided bag',
         poiIds: ['shuri-castle'],
       },
       {
@@ -851,7 +851,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd13-car',
         time: '18:30',
         label: 'Return ORIX SA Compact at Asahibashi Station West (Ref W8365865)',
-        note: 'Closes 19:00 sharp (30-min buffer) — refuel full beforehand & settle ETC tolls at counter; 3-min walk back to THE NEST Naha',
+        note: 'Closes 19:00 sharp right after 17:30–18:30 Naha rush — budget buffer; fill regular petrol (red nozzle レギュラー, not yellow diesel) at nearby ENEOS/Idemitsu in Nishi/Asahibashi & keep dated gas receipt + settle ETC tolls at counter; 3-min walk to THE NEST Naha',
         poiIds: ['orix-asahibashi'],
       },
       {
@@ -894,6 +894,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd14-arrive',
         time: '06:30',
         label: 'Arrive Naha Airport International Terminal',
+        note: 'Complete Tax-Free Customs verification at 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot — keep tax-free items near top of bags in case of Red inspection screen (2F post-security cash refund kiosk if needed)',
         poiIds: ['oka-airport'],
       },
       {

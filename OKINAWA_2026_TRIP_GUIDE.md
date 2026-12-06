@@ -7,6 +7,18 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 
 ---
 
+## Emergency Contacts (Quick Reference)
+
+| Service | Number / Details | Notes |
+| --- | --- | --- |
+| **Police (Emergency)** | `110` | Traffic accidents, theft, emergencies |
+| **Ambulance / Fire** | `119` | Medical emergencies, fire |
+| **JAF Roadside Assistance** | `#8139` | Breakdown, dead battery, flat tire |
+| **ORIX Rent-A-Car** | Toyosaki: `098-851-0543` · Asahibashi: `098-866-0543` | Save ORIX's 24-hr accident hotline sheet provided at pickup |
+| **Singapore MFA (24-hr Hotline)** | `+65 6379 8800` | Consular emergencies |
+
+---
+
 ## 1. Flights (Scoot)
 
 | Sector | Flight | Depart | Arrive | Prep & Notes |
@@ -52,7 +64,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
   - Quick Check-In: **Yes** · 1-hr pickup hold window (until 10:30)
   - Pre-fill Rental Terms & Conditions online before pickup: `car.orix.co.jp/eng/userguide/terms.html`
 - **Drop-Off Counter:** Asahibashi Station West Dedicated foreign language counter (`1582` · 2-3-1 Nishi, Naha · 08:00–19:00 · Tel `098-866-0543`)
-  - Closes **19:00 sharp** · 3-min walk to THE NEST Naha · Refuel full beforehand & settle ETC tolls at counter
+  - Closes **19:00 sharp** (right at the end of Naha's 17:30–18:30 evening rush) · 3-min walk to THE NEST Naha · Refuel full beforehand at a nearby ENEOS/Idemitsu in Nishi/Asahibashi, keep the **dated gas receipt**, and settle ETC tolls at counter.
 - **Payment & Cancellation:** Payment at the Rental Site (credit card preferred). 6–3d prior: 20% · 2–1d: 30% · Pickup day: 50% of basic rate (max ¥12,000 excl. tax); online edits disabled.
 
 ### Car Rental Breakdown (`¥92,180` / ~SGD 746)
@@ -64,6 +76,15 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 | RAP / NOC Zero-Deductible & Tire Cover | ¥8,580 |
 | ETC Card Rental (tolls settled separately at return) | ¥550 |
 | **Total (Tax Incl.)** | **¥92,180** |
+
+### Okinawa Driving, Parking & Tax-Free Quick Reference
+- **Built-In Navi & Phone Mount:** Many domestic SA compacts (Yaris, Aqua, Fit) have Japanese-only head units without Apple CarPlay/Android Auto — rely on your **phone mount + 12V USB-C car charger** (plus offline Google Maps), and save Japanese phone numbers/MapCodes for rural stops (Kouri Shrimp, Arashiyama Lookout, Yachimun no Sato) as fallback.
+- **Trunk Fit (Day 5 Security):** At pickup, check that both suitcases fit out of sight in the SA compact trunk (or keep a dark jacket/cloth to drape over bags if a rear seat must fold).
+- **ETC Expressway Lanes:** Confirm the ETC card is seated and glowing **green** at pickup; slow to **≤20 km/h** through purple ETC lanes.
+- **Wet Road Caution:** Okinawa's coral-limestone asphalt turns noticeably slick even in light rain — take corners and braking gently.
+- **Refueling at Return:** Regular petrol in Japan is the **red nozzle (`レギュラー`)**, *not* yellow (diesel). Keep the dated receipt from a nearby station for ORIX Asahibashi.
+- **Naha Coin Parking:** Check whether the posted daily max (`最大料金`) is **"one-time only" (`1回限り`)** or resets at midnight / 08:00 so you aren't double-charged overnight near THE NEST Naha.
+- **Nov 1, 2026 Tax-Free Departure Rules:** Sealed consumable bags are abolished. Pay full tax-inclusive price in-store (¥5,000 combined threshold), register your refund method (prefer credit card; watch for voucher/point-only stores), and complete **Customs verification** at **OKA Int'l Terminal 3F Check-in Lobby Customs Kiosk** (or Visit Japan Web on lobby Wi-Fi) **BEFORE checking bags with Scoot** (keep tax-free items accessible near top of bags in case of a Red inspection screen; 2F post-security cash refund kiosk is available if needed).
 
 ---
 
@@ -78,10 +99,10 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 | Hotel Parking (max estimate) | ¥15,900 | SGD 129 | ¥1,500 Phase 1 cap + ¥14,400 Phase 2 (¥1,800 × 8N; lower with coin lots) |
 | **Fixed Subtotal** | **¥398,075** | **SGD 3,223** | **~SGD 1,612 per person** *(excl. flights, meals, tickets, fuel, ETC tolls)* |
 
-### Cash & Card Strategy
+### Cash, Cards & Yui Rail Strategy
 - **Change in Singapore:** **~SGD 250–300 per person** (~¥30,000–¥37,000 each; ¥60,000–¥74,000 combined) in JPY — request plenty of **¥1,000 notes** for cash-only soba shops, Uminchu Shokudo ticket machine, Ojima tempura, Makishi Market, smaller Yachimun pottery studios, coin laundry, and Naha coin parking.
-- **Emergency SGD Cash Backup:** **SGD 100 cash per person** (note: 7-Bank / Lawson ATM withdrawals via Trust / YouTrip / Wise generally offer better rates than exchanging SGD cash at street booths).
-- **Cards & Transit:** Zero-FX card (YouTrip / Trust / Wise), primary driver's credit card for ORIX pickup, and Apple Wallet Suica/ICOCA for Yui Rail.
+- **Emergency SGD Cash Backup:** **SGD 100 cash per person** (note: 7-Bank / Lawson ATM withdrawals via Trust / YouTrip / Wise generally beat exchanging SGD cash at street booths).
+- **Cards & Yui Rail:** Zero-FX card (YouTrip / Trust / Wise) and primary driver's credit card for ORIX pickup. For **Yui Rail**, tap any contactless **Visa / Mastercard / JCB** card or phone wallet (Android or iPhone) directly on the **pink gate reader** (1 card/device per person; optional Suica/ICOCA on the blue reader or paper QR tickets).
 
 ---
 
@@ -94,8 +115,8 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
   - *Note:* Free ORIX shuttle from Gate A → Stop 11 (~20 min, Flight TR834, Quick Check-In); hold window 1 hr (until 10:30); grab konbini coffee & light snack for the drive; bring Passport + 1949 IDP + SG licence + credit card.
 - **11:30** — Sit-down lunch at **Hamaya Soba (Chatan)**
   - *Note:* Opens 10:00; cash only; optional quick sea-breeze stretch at nearby Sunabe Seawall.
-- **13:00** — Ocean-view matcha & tea at **Sanpuku Chabo (Gala Aoi Umi 2F, Yomitan)**
-  - *Note:* ~20 min north of Hamaya Soba, huge free parking; check Instagram for irregular holidays (BANTA CAFE 5 min away as backup, or shift to Day 5 right next to Murasaki Mura).
+- **13:00** — Ocean-view matcha & tea at **Sanpuku Chabo (Gala Aoi Umi 2F, Yomitan)** *(Strictly optional)*
+  - *Note:* If tired after the red-eye/Hamaya Soba, head straight to Marriott Rizzan lobby/beach until room is ready; ~20 min north of Hamaya, huge free parking; check Instagram for irregular holidays (BANTA CAFE 5 min away or Day 5 next to Murasaki Mura as backup).
 - **14:45** — Check in at **Okinawa Marriott Rizzan** & unwind from the red-eye
   - *Note:* ~20 min north from Yomitan; settle in & nap before dinner.
 - **19:00** — Dinner at **Ryukyu no Ushi** *(Reserve online; 4 min from hotel)*
@@ -128,7 +149,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 
 ### Day 5 · Mon, Dec 14 — Transfer South via Ryukyu Mura, Pottery & Lanterns
 - **Mode:** Transfer South · Driving · **Weather Sensitivity:** Moderate
-- **09:45** — Check out of **Okinawa Marriott Rizzan** *(Earlier start gives ~2h 45m at Ryukyu Mura; keep luggage locked in rental trunk through Yomitan stops)*
+- **09:45** — Check out of **Okinawa Marriott Rizzan** *(Earlier start gives ~2h 45m at Ryukyu Mura; keep luggage out of sight in SA compact trunk through Yomitan stops — verify both bags fit at pickup, or pack a dark jacket/cloth to drape over if a rear seat folds)*
 - **10:00–12:45** — **Ryukyu Mura** *(10 min south of Marriott Rizzan; Eisa show, heritage houses & craft workshops)*
 - **13:00** — Lunch at **Uminchu Shokudo (Toya Fishing Port)** *(10–12 min away; beats 12:00 rush & well before 15:00 L.O.; cash-only 2F ticket machine, 1F fresh tempura)*
 - **14:30** — **Yachimun no Sato (Yomitan Pottery Village)** *(10 min from Toya Port; unhurried pottery & matcha chawan hunt across climbing-kiln studios; most close ~17:00–17:30; Studio Rainbow glass is 3 min away)*
@@ -167,9 +188,9 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 - **Base:** Phase 2 (THE NEST Naha) · **Mode:** Driving / Yui Rail Flexible · **Weather Sensitivity:** Low
 - **11:05** — Depart THE NEST Naha *(~15–20 min drive or ~24 min via Yui Rail to Shuri)*
 - **11:30** — Early lunch at **Shuri Soba** *(11:00–14:00, sells out early; closed Thu/Sun)*
-- **13:00** — **Shuri Castle** *(Book 13:30 or 14:00 Seiden timed entry online)*
+- **13:00** — **Shuri Castle** *(Book 13:30 or 14:00 Seiden timed entry online via Webket; shoes must be removed inside — bring small bag or use provided bag)*
 - **15:15** — **Kokusai-dori** & **Matcha Cafe SUGURI** *(Afternoon session 13:00–16:30; closed Thu/Sun)*
-- **16:40** — Queue for **Yunangi** *(Opens 17:00; closed Sun)*
+- **16:40** — Queue for **Yunangi** *(Opens 17:00; closed Sun & holidays)*
 - **19:30** — Post-dinner Kokusai-dori stroll or caffeine-free dessert *(USUMASA SUNNYDAY moved to Mon Dec 21 afternoon)*
 
 ### Day 10 · Sat, Dec 19 — Afternoon Whale Watching Opener & Steak
@@ -205,14 +226,14 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 - **11:15** — Depart THE NEST Naha *(~10–15 min walk or short drive to central Naha)*
 - **11:30** — Relaxed brunch (or final **SUGURI Matcha** `10:00–12:00` / `13:00–16:30`, open Tue)
 - **13:00** — Last Whale Watching backup (4th window) OR **DMM Kariyushi Aquarium** fallback / final souvenir haul *(DMM 15 min from Asahibashi ORIX, last entry 18:00, if Sun Dec 20 shifted to Whale Watching/Zamami, plus Don Quijote / Makishi / PARCO CITY)*
-- **18:30** — Return ORIX SA Compact at **Asahibashi Station West (`Ref W8365865`)** *(Closes 19:00 sharp; refuel full beforehand & settle ETC tolls at counter; 3-min walk back to THE NEST Naha)*
+- **18:30** — Return ORIX SA Compact at **Asahibashi Station West (`Ref W8365865`)** *(Closes 19:00 sharp right after 17:30–18:30 Naha rush — budget buffer; fill regular petrol with red nozzle `レギュラー`, keep dated gas receipt from nearby ENEOS/Idemitsu in Nishi/Asahibashi, settle ETC tolls at counter; 3-min walk to THE NEST Naha)*
 - **19:30** — Farewell dinner in Naha
 - **21:00** — Pre-book 06:00 AM taxi at front desk & pack early
 
 ### Day 14 · Wed, Dec 23 — Departure
 - **05:00** — Wake up
 - **06:00** — Pre-booked taxi to Naha Airport *(~8 min from THE NEST Naha)*
-- **06:30** — Arrive Naha Airport International Terminal
+- **06:30** — Arrive Naha Airport International Terminal *(Complete Tax-Free Customs verification at 3F Check-in Lobby Customs Kiosk or Visit Japan Web on lobby Wi-Fi BEFORE checking bags with Scoot — keep tax-free items near top of bags in case of Red inspection; 2F post-security cash refund kiosk if needed)*
 - **08:30** — Board **Scoot TR835** (`09:15 JST → 13:40 SGT`)
 
 ---
@@ -230,7 +251,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 | 6 | **Kafuku Onna (Agu Pork Shabu)** | 沖縄料理とアグー豚しゃぶしゃぶ かふく 恩納 | North | 5:00 PM–10:00 PM | Hidden Gem | 4.9★ pure Yanbaru Agu pork shabu-shabu (3–6 min from Onna resorts) |
 | 7 | **Hamaya Soba (Chatan)** | 浜屋そば (北谷) | Central | 10:00 AM–5:30 PM | Must-Visit | Local legend clear-broth soft nankotsu soki soba (cash only) |
 | 8 | **Taco Rice Cafe Kijimuna (Chatan)** | タコライスカフェ きじむなぁ デポアイランド | Central | 11:00 AM–10:00 PM | Must-Visit | Fluffy Omutaco taco rice right inside American Village Depot Island |
-| 9 | **Yunangi (Naha)** | ゆうなんぎい (那覇) | Naha | 12:00–2:30 PM, 5:30–9:30 PM *(Closed Sun)* | Must-Visit | Traditional Ryukyu tavern (Goya Champuru, Rafute, Squid Ink Soba; queue 4:40 PM) |
+| 9 | **Yunangi (Naha)** | ゆうなんぎい (那覇) | Naha | 5:00 PM–10:00 PM *(Dinner focus — verify lunch locally · Closed Sun & holidays)* | Must-Visit | Traditional Ryukyu tavern (Goya Champuru, Rafute, Squid Ink Soba; queue 4:40 PM) |
 | 10 | **Nakijin Agu Shabu Chodoya (Naha)** | 今帰仁アグーしゃぶしゃぶ 長堂屋 那覇 | Naha | 5:00 PM–11:00 PM | Hidden Gem | 4.8★ Nakijin Agu pork hotpot near Sakaemachi Arcade |
 | 11 | **Shuri Soba** | 首里そば | Naha | 11:00 AM–2:00 PM *(Closed Thu & Sun)* | Hidden Gem | Hand-kneaded soba steps from Shuri Castle; sells out early |
 | 12 | **Pork Tamago Onigiri (Makishi)** | ポーたま 牧志市場店 | Naha | 7:00 AM–7:00 PM | Must-Visit | Okinawan rice sandwich breakfast (order Goya Tempura) |
@@ -274,7 +295,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 | **Okinawa Zoo & Museum** | Central | 9:30 AM–5:30 PM *(Sun till 9:00 PM · Closed Tue)* | 5–10 min from AEON Rycom & Botanical Gardens |
 | **American Village (Chatan)** | Central | 10:00 AM–10:00 PM | Boardwalk shopping, December Christmas lights, dining & sunset |
 | **Murasaki Mura (Ryukyu Lantern Festival)** | Central | 5:30 PM–10:00 PM | 10 min from Yachimun no Sato; ¥1,800 admission, free parking |
-| **Shuri Castle (Reconstructed Seiden)** | Naha | 8:30 AM–6:00 PM (Timed Entry) | Reconstructed Seiden reopened Nov 23, 2026; ¥1,000; book slot online |
+| **Shuri Castle (Reconstructed Seiden)** | Naha | 8:30 AM–6:00 PM (Timed Entry) | Reconstructed Seiden reopened Nov 23, 2026; ¥1,000; book via Webket; remove shoes inside |
 | **Ryukyu Glass Village (Itoman)** | Naha | 9:00 AM–6:00 PM (Factory ~9:30–5:00) | Live 1,300°C glassblowing, gallery & Jangaraya outlet (free entry/parking) |
 | **Okinawa World & Gyokusendo Cave** | Naha | 9:00 AM–5:30 PM | 1 km underground cave (last cave entry 4:00 PM) + 2:30 PM Super Eisa |
 | **Ojima Island (Ou Island)** | Naha | Open daily (Tempura ~10:00–6:00) | Southern fishing island for seafood, mozuku tempura & harbor cats |
@@ -312,17 +333,18 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 - [ ] **Thu Dec 10 (19:00): Reserve Yakiniku Ryukyu no Ushi (Onna)** — Reserve online early for Day 1 dinner (4-min drive from Okinawa Marriott Rizzan).
 - [ ] **Sat Dec 12 (19:00): Reserve Kafuku Onna Agu Pork Shabu-Shabu** — Reserve for Day 3 dinner after Busena Marine Park (3-min drive from Okinawa Marriott Rizzan).
 - [ ] **Thu Dec 17 (19:00): Reserve Nakijin Agu Shabu Chodoya (Naha)** — Reserve for Day 8 dinner near Sakaemachi Arcade.
-- [ ] **Fri Dec 18 (13:30/14:00): Shuri Castle Seiden Timed Entry** — Pre-book online entry slot (13:30 or 14:00) for Fri Dec 18 (reconstructed Seiden reopened Nov 23, 2026; ¥1,000 admission).
+- [ ] **Fri Dec 18 (13:30/14:00): Shuri Castle Seiden Timed Entry** — Pre-book online entry slot (13:30 or 14:00 via Webket) for Fri Dec 18 (reconstructed Seiden Main Hall reopened Nov 23, 2026; ¥1,000 admission). Shoes must be removed inside Seiden — bring a small bag or use the provided bag.
 
 ### High
 - [ ] **Sat Dec 19 (13:30–17:00): Book Whale Watching Opener** — Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows).
 - [ ] **Pre-Buy Discounted Attraction Tickets** — Buy discounted Churaumi Aquarium tickets (OTS counter / konbini / Klook), DMM Kariyushi Aquarium e-tickets (last entry 18:00), Ryukyu Mura online ticket (cheaper than ¥2,000 gate), Southeast Botanical Gardens Illumination ticket (Sun Dec 13 before Dec 19 surge pricing), and Murasaki Mura Ryukyu Lantern Festival (¥1,800, Mon Dec 14).
-- [ ] **Travel Insurance, Driving Docs, Visit Japan Web & Offline Maps** — Buy personal travel/medical insurance (covers Japan medical, flight delays & Scoot baggage — separate from ORIX CDW+RAP). Pack AA Singapore 1949 Geneva IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted; keep sealed consumables unopened until departing Japan) + Visit Japan Web QR codes + credit card in primary driver's name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa.
-- [ ] **Japan eSIM, JPY Cash & Transit Card Setup** — Install Japan eSIM before Dec 9 night departure; bring zero-FX card (YouTrip / Trust / Wise) + Apple Wallet Suica/ICOCA for Yui Rail (ORIX ETC card included; tolls settled at return). Change ~SGD 250–300 per person (~¥30,000–¥37,000 each; ¥60,000–¥74,000 combined) in Singapore for cash-only soba shops, Uminchu Shokudo, Ojima tempura, Makishi Market, Yachimun pottery, coin laundry & Naha coin parking — request plenty of ¥1,000 notes. Also bring SGD 100 cash each as emergency backup (note: 7-Bank/Lawson ATM withdrawal via Trust/YouTrip/Wise usually beats Okinawa street money-changer rates).
+- [ ] **Travel Insurance, Driving Docs, Visit Japan Web & Tax-Free Rules** — Buy personal travel/medical insurance (covers Japan medical, flight delays & Scoot baggage — separate from ORIX CDW+RAP). Pack AA Singapore 1949 Geneva IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted) + Visit Japan Web QR codes + credit card in primary driver's name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa. Note Nov 1, 2026 Tax-Free Reform: sealed consumable bags are abolished; pay full tax-inclusive price in-store (¥5,000 combined threshold), register refund method (prefer credit card; watch for voucher/point-only stores), and complete Customs verification at OKA Int'l 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot (keep items accessible near top of suitcases in case of Red inspection; cash refund kiosk is 2F post-security).
+- [ ] **Japan eSIM, JPY Cash & Yui Rail Tap-to-Pay Setup** — Install Japan eSIM before Dec 9 night departure; bring zero-FX card (YouTrip / Trust / Wise) — Yui Rail accepts direct contactless Visa/Mastercard/JCB tap-to-pay at the pink gate reader (1 card/device per person; works on Android & iPhone; optional Suica/ICOCA on blue reader or paper QR tickets). ORIX ETC card included (verify green light at pickup; ≤20 km/h in purple lanes; tolls settled at return). Change ~SGD 250–300 per person (~¥30,000–¥37,000 each; ¥60,000–¥74,000 combined) in Singapore for cash-only soba shops, Uminchu Shokudo, Ojima tempura, Makishi Market, Yachimun pottery, coin laundry & Naha coin parking — request plenty of ¥1,000 notes. Also bring SGD 100 cash each as emergency backup (7-Bank/Lawson ATM withdrawal via Trust/YouTrip/Wise usually beats Okinawa street money-changer rates).
 
 ### Packing
-- [ ] **Scoot Baggage, Car & Tech Gear** — Check Scoot TR835 return checked baggage weight (matcha tins + Yachimun pottery + Ryukyu glass); pack bubble wrap, phone car mount, USB-A to USB-C/Lightning data cable (for rental car Apple CarPlay/Android Auto) + USB-C car charger, portable power bank, Type A 2-pin plug, and a small coin pouch (¥100/¥500 coins for coin parking, laundry & shrines).
-- [ ] **Red-Eye Flight, December Weather & Daily Daypack** — Pack sunglasses (coastal driving glare & boat tours), sunscreen, windbreaker (Kouri/Busena/boat), compact foldable umbrella or light poncho, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote (shops charge for bags), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.
+- [ ] **Scoot Baggage, Car, Meds & Tech Gear** — Double-check Scoot TR835 return checked baggage weight before buying Yachimun pottery, Ryukyu glass & matcha tins; pack bubble wrap, phone car mount + 12V USB-C car charger (many domestic SA compacts lack Apple CarPlay/Android Auto, so phone mount does heavy lifting; keep USB-A data cable & save rural MapCodes/phone numbers as backup), portable power bank, Type A 2-pin plug, and a small coin pouch (¥100/¥500 coins). Medication check: verify OTC cold/sinus/allergy meds contain NO pseudoephedrine or codeine (strictly prohibited in Japan).
+- [ ] **Red-Eye Flight, December Weather & Daily Daypack** — Pack sunglasses (coastal driving glare & boat tours), sunscreen, windbreaker (Kouri/Busena/boat), compact foldable umbrella or light poncho, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock (few public trash cans in Japan), pocket hand towel / handkerchief (many park/market restrooms lack paper towels or dryers), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.
+- [ ] **Pre-Departure Home Prep** — Confirm pet care/feeder handover (if applicable), water/treat houseplants for 2 weeks away, clear out fridge perishables & trash, and pause any scheduled deliveries.
 
 ### Before Departure (In Okinawa)
 - [ ] **Day 13 Front-Desk 6:00 AM Taxi Pre-Booking** — Pre-book 6:00 AM taxi to OKA Airport at THE NEST Naha front desk on Tue Dec 22 evening for Wed Dec 23 departure (ORIX car is returned Tue Dec 22 by 18:30 at Asahibashi).

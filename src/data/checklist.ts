@@ -41,7 +41,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Urgent',
     title: 'Fri Dec 18 (13:30/14:00): Shuri Castle Seiden Timed Entry',
     detail:
-      'Pre-book online entry slot (13:30 or 14:00) for Fri Dec 18 (reconstructed Seiden Main Hall reopened Nov 23, 2026; ¥1,000 admission).',
+      'Pre-book online entry slot (13:30 or 14:00 via Webket) for Fri Dec 18 (reconstructed Seiden Main Hall reopened Nov 23, 2026; ¥1,000 admission). Shoes must be removed inside Seiden — bring a small bag or use the provided bag.',
   },
   {
     id: 'whale-tour',
@@ -60,30 +60,37 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'docs-insurance',
     urgency: 'High',
-    title: 'Travel Insurance, Driving Docs, Visit Japan Web & Offline Maps',
+    title: 'Travel Insurance, Driving Docs, Visit Japan Web & Tax-Free Rules',
     detail:
-      'Buy personal travel/medical insurance (covers Japan medical, flight delays & Scoot baggage — separate from ORIX CDW+RAP). Pack AA Singapore 1949 Geneva IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted; keep sealed consumables unopened until departing Japan) + Visit Japan Web QR codes + credit card in primary driver\'s name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa.',
+      'Buy personal travel/medical insurance (covers Japan medical, flight delays & Scoot baggage — separate from ORIX CDW+RAP). Pack AA Singapore 1949 Geneva IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted) + Visit Japan Web QR codes + credit card in primary driver\'s name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa. Note Nov 1, 2026 Tax-Free Reform: sealed consumable bags are abolished; pay full tax-inclusive price in-store (¥5,000 combined threshold), register refund method (prefer credit card; watch for voucher/point-only stores), and complete Customs verification at OKA Int\'l 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot (keep items accessible near top of suitcases in case of Red inspection; cash refund kiosk is 2F post-security).',
   },
   {
     id: 'esim-cash-ic',
     urgency: 'High',
-    title: 'Japan eSIM, JPY Cash & Transit Card Setup',
+    title: 'Japan eSIM, JPY Cash & Yui Rail Tap-to-Pay Setup',
     detail:
-      'Install Japan eSIM before Dec 9 night departure; bring zero-FX card (YouTrip / Trust / Wise) + Apple Wallet Suica/ICOCA for Yui Rail (ORIX ETC card included; tolls settled at return). Change ~SGD 250–300 per person (~¥30,000–¥37,000 each; ¥60,000–¥74,000 combined) in Singapore for cash-only soba shops, Uminchu Shokudo, Ojima tempura, Makishi Market, Yachimun pottery, coin laundry & Naha coin parking — request plenty of ¥1,000 notes. Also bring SGD 100 cash each as emergency backup (note: 7-Bank/Lawson ATM withdrawal via Trust/YouTrip/Wise usually beats Okinawa street money-changer rates).',
+      'Install Japan eSIM before Dec 9 night departure; bring zero-FX card (YouTrip / Trust / Wise) — Yui Rail accepts direct contactless Visa/Mastercard/JCB tap-to-pay at the pink gate reader (1 card/device per person; works on Android & iPhone; optional Suica/ICOCA on blue reader or paper QR tickets). ORIX ETC card included (verify green light at pickup; ≤20 km/h in purple lanes; tolls settled at return). Change ~SGD 250–300 per person (~¥30,000–¥37,000 each; ¥60,000–¥74,000 combined) in Singapore for cash-only soba shops, Uminchu Shokudo, Ojima tempura, Makishi Market, Yachimun pottery, coin laundry & Naha coin parking — request plenty of ¥1,000 notes. Also bring SGD 100 cash each as emergency backup (7-Bank/Lawson ATM withdrawal via Trust/YouTrip/Wise usually beats Okinawa street money-changer rates).',
   },
   {
     id: 'packing-gear',
     urgency: 'Packing',
-    title: 'Scoot Baggage, Car & Tech Gear',
+    title: 'Scoot Baggage, Car, Meds & Tech Gear',
     detail:
-      'Check Scoot TR835 return checked baggage weight (matcha tins + Yachimun pottery + Ryukyu glass); pack bubble wrap, phone car mount, USB-A to USB-C/Lightning data cable (for rental car Apple CarPlay/Android Auto) + USB-C car charger, portable power bank, Type A 2-pin plug, and a small coin pouch (¥100/¥500 coins for coin parking, laundry & shrines).',
+      'Double-check Scoot TR835 return checked baggage weight before buying Yachimun pottery, Ryukyu glass & matcha tins; pack bubble wrap, phone car mount + 12V USB-C car charger (many domestic SA compacts lack Apple CarPlay/Android Auto, so phone mount does heavy lifting; keep USB-A data cable & save rural MapCodes/phone numbers as backup), portable power bank, Type A 2-pin plug, and a small coin pouch (¥100/¥500 coins). Medication check: verify OTC cold/sinus/allergy meds contain NO pseudoephedrine or codeine (strictly prohibited in Japan).',
   },
   {
     id: 'packing-daypack',
     urgency: 'Packing',
     title: 'Red-Eye Flight, December Weather & Daily Daypack',
     detail:
-      'Pack sunglasses (coastal driving glare & boat tours), sunscreen, windbreaker (Kouri/Busena/boat), compact foldable umbrella or light poncho, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote (shops charge for bags), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.',
+      'Pack sunglasses (coastal driving glare & boat tours), sunscreen, windbreaker (Kouri/Busena/boat), compact foldable umbrella or light poncho, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock (few public trash cans in Japan), pocket hand towel / handkerchief (many park/market restrooms lack paper towels or dryers), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.',
+  },
+  {
+    id: 'home-prep',
+    urgency: 'Packing',
+    title: 'Pre-Departure Home Prep',
+    detail:
+      'Confirm pet care/feeder handover (if applicable), water/treat houseplants for 2 weeks away, clear out fridge perishables & trash, and pause any scheduled deliveries.',
   },
   {
     id: 'airport-taxi',
