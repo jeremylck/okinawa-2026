@@ -1,3 +1,5 @@
+import type { PoiId } from './pois';
+
 export type Currency = 'SGD' | 'JPY';
 
 export type SidebarTab = 'hotels' | 'itinerary' | 'food' | 'matrix' | 'checklist';
@@ -11,7 +13,7 @@ export type Area = 'North' | 'Central' | 'Naha';
 export type POICategory = 'transit' | 'sight' | 'shop' | 'matcha' | 'food';
 
 export interface HotelDestinationTime {
-  poiId: string;
+  poiId: PoiId;
   label: string;
   minutes: number;
   mode: 'drive' | 'walk' | 'rail' | 'taxi';
@@ -72,9 +74,19 @@ export interface ItineraryItem {
   time: string;
   label: string;
   note?: string;
-  poiIds?: string[];
-  routePoiIds?: string[];
+  poiIds?: PoiId[];
+  routePoiIds?: PoiId[];
   hotelStop?: 'phase1' | 'phase2';
+}
+
+export interface FlightInfo {
+  sector: string;
+  flightNumber: string;
+  prep: string;
+  depart: string;
+  arrive: string;
+  departTime: string;
+  arriveTime: string;
 }
 
 export interface ItineraryDay {
@@ -87,12 +99,13 @@ export interface ItineraryDay {
   modeLabel: string;
   weatherSensitivity: 'Low' | 'Moderate' | 'High';
   summary: string;
-  poiIds: string[];
+  poiIds: PoiId[];
   items: ItineraryItem[];
-  planBPoiIds?: string[];
+  planBPoiIds?: PoiId[];
   planBItems?: ItineraryItem[];
   planBLabel?: string;
   planBNote?: string;
+  alwaysShowPlanBNote?: boolean;
   endsAtBase?: boolean;
 }
 
@@ -113,7 +126,10 @@ export interface CarRentalOption {
   reservationNumber?: string;
   vehicleClass?: string;
   pickupLocation?: string;
+  pickupHeading?: string;
   dropoffLocation?: string;
+  dropoffHeading?: string;
+  totalLabel?: string;
   paymentMethod?: string;
   quickCheckIn?: boolean;
   shuttleNote?: string;

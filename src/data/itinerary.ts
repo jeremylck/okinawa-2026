@@ -1,12 +1,14 @@
-import type { ItineraryDay } from './types';
+import type { FlightInfo, ItineraryDay } from './types';
 
-export const FLIGHTS = [
+export const FLIGHTS: FlightInfo[] = [
   {
     sector: 'Sector 1 · SIN -> OKA',
     flightNumber: 'Scoot TR834',
     prep: 'Wed Dec 9 night at Changi Airport (dinner, shopping, board by 1:00 AM)',
     depart: 'Thu Dec 10 · 01:50 AM SGT',
     arrive: 'Thu Dec 10 · 08:00 AM JST',
+    departTime: '01:50 AM SGT',
+    arriveTime: '08:00 AM JST',
   },
   {
     sector: 'Sector 2 · OKA -> SIN',
@@ -14,6 +16,8 @@ export const FLIGHTS = [
     prep: 'Wed Dec 23 · Wake 05:00 · Leave Naha 06:00 · Arrive OKA 06:30 · Board 08:30',
     depart: 'Wed Dec 23 · 09:15 AM JST',
     arrive: 'Wed Dec 23 · 13:40 PM SGT',
+    departTime: '09:15 AM JST',
+    arriveTime: '13:40 PM SGT',
   },
 ];
 
@@ -410,6 +414,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
       },
     ],
     planBLabel: 'Island Hopping',
+    alwaysShowPlanBNote: true,
     planBNote:
       'Optional buffer swap: if Tue Dec 15 has calmer, sunnier seas than Sun Dec 20, check in at Tomari Port by 08:30 for the 09:00–17:10 Zamami/Tokashiki ferry and shift Takaesu Soba / Minatogawa / PARCO CITY / American Village to Mon Dec 21 or Tue Dec 22.',
   },
@@ -743,6 +748,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
       },
     ],
     planBLabel: 'Early Zamami Ferry',
+    alwaysShowPlanBNote: true,
     planBNote:
       'Optional early swap: if sunny and calm, check in at Tomari Port by 08:30 for the 09:00–17:10 Zamami Island high-speed ferry.',
   },
