@@ -109,6 +109,22 @@ export interface CarRentalOption {
   etcSummary: string;
   dropoffSummary: string;
   isPreferred?: boolean;
+  isLockedIn?: boolean;
+  reservationNumber?: string;
+  vehicleClass?: string;
+  pickupLocation?: string;
+  dropoffLocation?: string;
+  paymentMethod?: string;
+  quickCheckIn?: boolean;
+  shuttleNote?: string;
+  cancellationSummary?: string;
+  breakdown?: {
+    baseJpy: number;
+    dropoffJpy: number;
+    cdwJpy: number;
+    rapJpy: number;
+    etcJpy: number;
+  };
 }
 
 export interface ChecklistItemDef {
