@@ -41,7 +41,7 @@ function makeHotelNode(hotel: Hotel, phase: 1 | 2): RouteNode {
   return {
     id: hotel.id,
     name: `${hotel.id} · ${hotel.name}`,
-    shortLabel: hotel.id,
+    shortLabel: hotel.shortName ?? hotel.name,
     coords: hotel.coords,
     color: phase === 1 ? '#0E5A7A' : '#B84426',
   };
@@ -199,7 +199,7 @@ export function buildDayActiveRoute(
   return {
     kind: 'day-loop',
     title: `Day ${day.day} (${day.dateLabel})${usePlanB ? ' · Plan B' : ''}`,
-    subtitle: `From ${plan.origin.shortLabel} (${plan.origin.name}) · ${plan.legs.length} stops · ~${formatDuration(
+    subtitle: `From ${plan.origin.shortLabel} · ${plan.legs.length} stops · ~${formatDuration(
       plan.totalDriveMinutes
     )} driving`,
     originId: plan.origin.id,

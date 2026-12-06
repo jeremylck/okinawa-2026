@@ -1,4 +1,5 @@
 import { AirplaneTilt, ListBullets, MapTrifold } from '@phosphor-icons/react';
+import { HOTELS } from '../data/hotels';
 import type { Currency } from '../data/types';
 
 interface HeaderProps {
@@ -22,6 +23,11 @@ export function Header({
   selectedPhase2Id,
   onJumpToMatrix,
 }: HeaderProps) {
+  const p1Hotel = HOTELS.find((h) => h.id === selectedPhase1Id) ?? HOTELS.find((h) => h.phase === 1);
+  const p2Hotel = HOTELS.find((h) => h.id === selectedPhase2Id) ?? HOTELS.find((h) => h.phase === 2);
+  const p1Label = p1Hotel?.shortName ?? p1Hotel?.name ?? selectedPhase1Id;
+  const p2Label = p2Hotel?.shortName ?? p2Hotel?.name ?? selectedPhase2Id;
+
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#DCDFD9] bg-white px-3 sm:px-5">
       <div className="flex items-center gap-3 min-w-0">
@@ -56,12 +62,12 @@ export function Header({
           >
             <span className="inline-flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-[#0E5A7A]" aria-hidden="true" />
-              <span className="text-[#0F1E28] font-semibold">{selectedPhase1Id}</span>
+              <span className="text-[#0F1E28] font-semibold">{p1Label}</span>
             </span>
             <span className="text-[#C5CAC1]" aria-hidden="true">/</span>
             <span className="inline-flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-[#B84426]" aria-hidden="true" />
-              <span className="text-[#0F1E28] font-semibold">{selectedPhase2Id}</span>
+              <span className="text-[#0F1E28] font-semibold">{p2Label}</span>
             </span>
           </button>
         )}

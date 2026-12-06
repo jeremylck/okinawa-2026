@@ -52,7 +52,7 @@ export function FoodTeaTab({
     onShowRoute(
       {
         kind: 'poi-focus',
-        title: `${baseHotel.id} → ${poi.name}`,
+        title: `${baseHotel.shortName ?? baseHotel.name} → ${poi.name}`,
         subtitle: `${poi.area} · Est. ${formatDuration(mins)} from ${baseHotel.name}`,
         originId: baseHotel.id,
         originCoords: baseHotel.coords,
@@ -239,7 +239,7 @@ export function FoodTeaTab({
                 >
                   <NavigationArrow size={13} style={{ color: catColor }} aria-hidden="true" />
                   <span>
-                    {formatDuration(mins)} from {baseHotel.id}
+                    {formatDuration(mins)} from {baseHotel.shortName ?? baseHotel.name}
                   </span>
                 </button>
 

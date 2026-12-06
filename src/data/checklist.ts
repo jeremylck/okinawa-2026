@@ -4,37 +4,51 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'car-rental',
     urgency: 'Urgent',
-    title: 'Car Rental: Book AquaKyara (or fallback agency)',
+    title: 'Car Rental: Book Full-Trip AquaKyara (or fallback agency)',
     detail:
-      'AquaKyara Compact (Dec 10, 09:30): Option A Naha hotel drop-off Tue Dec 22 18:00 (est. SGD 802 / ¥99,000) OR Option B OKA Airport drop-off Wed Dec 23 06:30 AM (est. SGD 828 / ¥102,300) — re-quote +2d extension. Fallback: OTS (est. ¥66,800 to ¥72,300) or Times C-1/C-2 (est. ¥79,300 to ¥92,430).',
+      'Live Dec 6 verified full-trip totals (Dec 10 09:30–Dec 22 18:00, +8 Naha parking nts): AquaKyara Compact Option A ¥97,500 (SGD 789) / Option B ¥100,800 (SGD 816, +9 parking nts, incl. ¥3,300 06:30 AM out-of-hours fee — confirm OKA/Naha Flexi handover vs Chatan placeholder via WhatsApp); ORIX SA Foreign Language Counter sale ¥88,880 Airport return / ¥92,180 Asahibashi drop-off (3-min walk to THE NEST Naha, CDW+RAP+ETC incl.); Times C-1 ¥79,200 / C-2 Hybrid ¥92,290 (Super Safety incl., closes 18:00 sharp, no ETC); OTS Basic ¥66,800 / Premium ¥72,300 (ETC incl., manual form confirmation); Toyota C1 ¥136,620 EN rack (JP member est. ¥125,158). Note THE NEST Naha parking is ¥1,800/nt first-come (cheaper coin lots across street).',
   },
   {
     id: 'hotels-book',
     urgency: 'Urgent',
-    title: 'Confirm Phase 1 & Phase 2 Hotels (Dec 6–8 Free-Cancel Cutoffs)',
+    title: 'Locked-In Hotels: Okinawa Marriott Rizzan & THE NEST Naha',
     detail:
-      'Phase 1 Dec 10 to 15 (5N, verified Dec 5 official sites): Okinawa Marriott Rizzan 1 King Ocean View B&B (30 sqm, SGD 1,130 / ¥139,493 Bonvoy member, free cancel until Dec 7), The Moon Beach Renovated Twin RO (32.4 sqm, SGD 787 / ¥97,200, free cancel until Dec 6), or EM Wellness Queen Ocean View B&B+Spa (31 sqm, SGD 703 / ¥86,784 member, free cancel until Dec 8). Phase 2 Dec 15 to 23 (8N): THE NEST Naha Superior Twin (26 sqm, est. SGD 941 / ¥116,216).',
-  },
-  {
-    id: 'shuri-entry',
-    urgency: 'Urgent',
-    title: 'Shuri Castle Reconstructed Seiden Timed Entry',
-    detail:
-      'Pre-book online entry slot (13:30 or 14:00) for Fri Dec 18 (Seiden Main Hall reopened Nov 23, 2026; ¥1,000 admission).',
+      'Phase 1 Dec 10–14 (4N): Okinawa Marriott Rizzan 1 King Ocean View B&B (30 sqm, SGD 982 / ¥121,273 Bonvoy member; free cancel before Dec 7 23:59; confirm ¥1,500 parking cap at check-in). Phase 2 Dec 14–23 (9N): THE NEST Naha Superior Twin RO (26 sqm, SGD 1,366 / ¥168,722; free cancel until Dec 12 23:59 JST).',
   },
   {
     id: 'dining-res',
     urgency: 'Urgent',
-    title: 'Book Yakiniku Ryukyu no Ushi & Agu Pork Dinners',
+    title: 'Thu Dec 10 (19:00): Reserve Yakiniku Ryukyu no Ushi (Onna)',
     detail:
-      'Reserve Yakiniku Ryukyu no Ushi (Onna) online for Thu Dec 10 dinner; check/book Kafuku Onna (Sat Dec 12) and Nakijin Agu Shabu Chodoya (Thu Dec 17).',
+      'Reserve online early for Day 1 dinner (4-min drive from Okinawa Marriott Rizzan).',
+  },
+  {
+    id: 'dining-kafuku',
+    urgency: 'Urgent',
+    title: 'Sat Dec 12 (19:00): Reserve Kafuku Onna Agu Pork Shabu-Shabu',
+    detail:
+      'Reserve for Day 3 dinner after Busena Marine Park (3-min drive from Okinawa Marriott Rizzan).',
+  },
+  {
+    id: 'dining-chodoya',
+    urgency: 'Urgent',
+    title: 'Thu Dec 17 (19:00): Reserve Nakijin Agu Shabu Chodoya (Naha)',
+    detail:
+      'Reserve for Day 8 dinner near Sakaemachi Arcade.',
+  },
+  {
+    id: 'shuri-entry',
+    urgency: 'Urgent',
+    title: 'Fri Dec 18 (13:30/14:00): Shuri Castle Seiden Timed Entry',
+    detail:
+      'Pre-book online entry slot (13:30 or 14:00) for Fri Dec 18 (reconstructed Seiden Main Hall reopened Nov 23, 2026; ¥1,000 admission).',
   },
   {
     id: 'whale-tour',
     urgency: 'High',
-    title: 'Book Sat Dec 19 Afternoon Whale Watching Opener',
+    title: 'Sat Dec 19 (13:30–17:00): Book Whale Watching Opener',
     detail:
-      'Choose Miegusuku Port afternoon tour (13:30–17:00) with free Naha hotel pickup and clear weather refund/reboard policy (Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows).',
+      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows).',
   },
   {
     id: 'tickets-discount',
@@ -62,7 +76,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Scoot Baggage & December Okinawa Car Gear',
     detail:
-      'Check Scoot TR835 return checked baggage weight (matcha tins + Yachimun pottery + Ryukyu glass); pack neck pillow/eye mask for 1:50 AM red-eye, windbreaker (Kouri/Busena/boat), seasickness pills (Sat Dec 19 Whale Watching / Sun Dec 20 optional Zamami), phone car mount + USB-C car charger, Type A 2-pin plug, and bubble wrap.',
+      'Check Scoot TR835 return checked baggage weight (matcha tins + Yachimun pottery + Ryukyu glass); pack neck pillow/eye mask for 1:50 AM red-eye, windbreaker (Kouri/Busena/boat), seasickness pills (Sat Dec 19 Whale Watching / Tue Dec 15 or Sun Dec 20 optional Zamami), phone car mount + USB-C car charger, Type A 2-pin plug, and bubble wrap.',
   },
   {
     id: 'airport-taxi',
