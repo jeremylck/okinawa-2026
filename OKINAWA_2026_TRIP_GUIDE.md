@@ -15,6 +15,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 | **Ambulance / Fire** | `119` | Medical emergencies, fire |
 | **JAF Roadside Assistance** | `#8139` | Breakdown, dead battery, flat tire |
 | **ORIX Rent-A-Car** | Toyosaki: `098-851-0543` · Asahibashi: `098-866-0543` | Save ORIX's 24-hr accident hotline sheet provided at pickup |
+| **MSIG Assist (24-hr Travel Insurance)** | `+65 6323 8288` | MSIG TravelEasy Standard (2 adults); keep policy # handy |
 | **Singapore MFA (24-hr Hotline)** | `+65 6379 8800` | Consular emergencies |
 
 ---
@@ -154,7 +155,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 - **13:00** — Lunch at **Uminchu Shokudo (Toya Fishing Port)** *(10–12 min away; beats 12:00 rush & well before 15:00 L.O.; cash-only 2F ticket machine, 1F fresh tempura)*
 - **14:30** — **Yachimun no Sato (Yomitan Pottery Village)** *(10 min from Toya Port; unhurried pottery & matcha chawan hunt across climbing-kiln studios; most close ~17:00–17:30; Studio Rainbow glass is 3 min away)*
 - **17:30–19:30** — **Murasaki Mura — Ryukyu Lantern Festival** *(10 min from Yachimun no Sato; runs 17:30–22:00, ¥1,800, free parking)*
-- **20:30** — Check in at **THE NEST Naha** & casual dinner *(~45–50 min drive south after 5–7 PM Naha rush hour; grab quick dinner in Yomitan/Chatan en route or near hotel)*
+- **20:30** — Check in at **THE NEST Naha** & casual dinner *(~45–50 min drive south after 5–7 PM Naha rush hour; grab quick dinner in Yomitan/Chatan en route or walk near hotel — **Yang Kyou Fang** open Mon till 22:30 ~5–6 min walk, or **Ryukyu Chuka Waon** open till 02:00)*
 
 ### Day 6 · Tue, Dec 15 — Urasoe, Sunset American Village & Matcha
 - **Base:** Phase 2 (THE NEST Naha) · **Mode:** Flexible · Driving / Optional Ferry · **Weather Sensitivity:** Low
@@ -178,7 +179,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 ### Day 8 · Thu, Dec 17 — Markets, Pottery Lane & Sakaemachi
 - **Base:** Phase 2 (THE NEST Naha) · **Mode:** Driving / Walk Flexible · **Weather Sensitivity:** Low
 - **11:15** — Depart THE NEST Naha *(~15 min walk or ~6 min drive to Makishi)*
-- **11:30** — Brunch at **Pork Tamago Onigiri (Makishi)**
+- **11:30** — Brunch at **Pork Tamago Onigiri (Makishi)** *(Optional early breakfast/coffee at **Sangoza Kitchen** 09:30–13:30 nearby in Sakurazaka if up early)*
 - **12:15** — **Makishi Public Market** & **Ayumi Sata Andagi (2F)**
 - **13:45** — Late lunch at **OKINAWA SOBA EIBUN**
 - **15:15** — **Yachimun Street** & **UCHINA CAFÉ BUKU-BUKU** *(Last order 17:00, closes 18:00; Tsuboya Pottery Museum closed for renovation)*
@@ -195,8 +196,8 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 
 ### Day 10 · Sat, Dec 19 — Afternoon Whale Watching Opener & Steak
 - **Base:** Phase 2 (THE NEST Naha) · **Mode:** Boat Tour / Flexible · **Weather Sensitivity:** High
-- **10:45** — Depart THE NEST Naha *(~10–15 min walk or short drive to central Naha)*
-- **11:00** — Relaxed brunch (or morning **SUGURI** `10:00–12:00` if missed Fri)
+- **10:45** — Depart THE NEST Naha *(~3–4 min drive or ~10–12 min walk north to Wakasa / Naminoue Beach)*
+- **11:00** — Brunch at **Nijiro Cafe** *(Next to Naminoue Beach; 11:00–17:00, closed Thu, check `@nijiirocafeokinawa` IG — Ryukyu chicken rice, ~3–4 min from Miegusuku Port; optional morning **SUGURI** `10:00–12:00` if missed Fri)*
 - **13:00** — Check in at **Miegusuku Port** for **Afternoon Whale Watching** *(Sail 13:30–16:30/17:00)*
 - **17:30** — Casual **Kokusai-dori** stroll / hotel freshen-up
 - **19:30** — Dinner at **Jack's Steak House** *(2-min walk from THE NEST Naha; closes 22:30)*
@@ -208,8 +209,8 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 - **11:30** — **TEN Matcha & Bagel Cafe** *(Open Sun till 13:00)*
 - **13:00** — **DMM Kariyushi Aquarium & iias Toyosaki** (or **Whale Watching backup**)
   - *Note:* 1–1.5 hr indoor digital & interactive aquarium (last entry 18:00) + oceanfront mall / Omoromachi; shifts to Whale Watching backup if Sat was weathered out (DMM moves to Tue Dec 22 afternoon).
-- **18:30** — Open Naha dinner *(Note: Yunangi is closed Sun)*
-- **Plan B (Early Zamami Ferry):** If sunny and calm, depart **08:15** → check in at **Tomari Port** by **08:30** for the **09:00–17:10 Zamami Island high-speed ferry**, followed by **18:30 Open Naha dinner**.
+- **18:30** — Dinner at **Ryukyu Chuka Waon (Sakurazaka)** *(Tucked-away Makishi alley spot open daily 18:00–02:00 — Medicinal Sichuan Mapo Tofu ~¥1,230 & Cheese Mapo Tofu ~¥1,300; Yunangi is closed Sun)*
+- **Plan B (Early Zamami Ferry):** If sunny and calm, depart **08:15** → check in at **Tomari Port** by **08:30** for the **09:00–17:10 Zamami Island high-speed ferry**, followed by **18:30 Dinner at Ryukyu Chuka Waon (Sakurazaka)** *(Open daily 18:00–02:00; Yunangi is closed Sun)*.
 
 ### Day 12 · Mon, Dec 21 — Royal Garden, Kokusai-dori Matcha & Cat Café MOFF
 - **Base:** Phase 2 (THE NEST Naha) · **Mode:** Driving / Walk Flexible · **Weather Sensitivity:** Low
@@ -219,15 +220,15 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 - **15:00** — Afternoon matcha latte & soft serve at **USUMASA SUNNYDAY** *(Open daily 10:00–24:00; right on Kokusai-dori near Ukishima St & RYUBO)*
 - **15:45** — **RYUBO Department Store** (B1F Japanese tea tins) & **Ukishima Street**
 - **16:45–18:15** — **Cat Café MOFF 沖縄国際通り店** *(Open till 20:00; weekday price cap ~¥2,100 and calmer than weekends)*
-- **19:00** — Open Naha dinner *(Afternoon also serves as Whale Watching backup #2 if weekend seas were rough)*
+- **19:00** — Dinner at **Yang Kyou Fang (Izumizaki)** *(Authentic fiery/numbing Sichuan Mapo Tofu ~¥1,680; open Mon 17:30–22:30, closed Tue — ~6–8 min walk from MOFF & ~5–6 min walk to THE NEST Naha; afternoon also serves as Whale Watching backup #2)*
 
 ### Day 13 · Tue, Dec 22 — Final Buffer, Souvenir Haul & Car Return
 - **Base:** Phase 2 (THE NEST Naha) · **Mode:** Final Car Return (18:30) · **Weather Sensitivity:** Moderate
 - **11:15** — Depart THE NEST Naha *(~10–15 min walk or short drive to central Naha)*
-- **11:30** — Relaxed brunch (or final **SUGURI Matcha** `10:00–12:00` / `13:00–16:30`, open Tue)
+- **11:30** — Lunch at **Nuchigafu (Tsuboya)** or final **SUGURI Matcha** *(Traditional Ryukyuan set meal in a Tsuboya kominka house; 11:00–15:00 L.O. 14:30, closed Wed — weekday phone bookings accepted, Tel `098-861-2952`; optional early **Sangoza Kitchen** 09:30–13:30 or **SUGURI Matcha**, open Tue)*
 - **13:00** — Last Whale Watching backup (4th window) OR **DMM Kariyushi Aquarium** fallback / final souvenir haul *(DMM 15 min from Asahibashi ORIX, last entry 18:00, if Sun Dec 20 shifted to Whale Watching/Zamami, plus Don Quijote / Makishi / PARCO CITY)*
 - **18:30** — Return ORIX SA Compact at **Asahibashi Station West (`Ref W8365865`)** *(Closes 19:00 sharp right after 17:30–18:30 Naha rush — budget buffer; fill regular petrol with red nozzle `レギュラー`, keep dated gas receipt from nearby ENEOS/Idemitsu in Nishi/Asahibashi, settle ETC tolls at counter; 3-min walk to THE NEST Naha)*
-- **19:30** — Farewell dinner in Naha
+- **19:30** — Farewell dinner at **Dachibin (Kumoji)** *(Traditional Okinawan kominka izakaya; 17:00–24:00, food L.O. 23:00, open daily — Ishigaki beef nigiri, Beni-buta, Rafute & Awamori; ~10 min walk from THE NEST Naha after returning car)*
 - **21:00** — Pre-book 06:00 AM taxi at front desk & pack early
 
 ### Day 14 · Wed, Dec 23 — Departure
@@ -240,7 +241,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 
 ## 6. Food & Matcha Directory
 
-### Okinawan Specialty Food (18)
+### Okinawan Specialty Food (24)
 | # | Spot | Japanese | Area | Hours & Closures | Badge | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **OKINAWA SOBA EIBUN** | OKINAWA SOBA EIBUN | Naha | 11:00 AM–4:00 PM *(Closed Wed)* | Must-Visit | Modern loaded Okinawa soba with thick pork belly & fresh greens |
@@ -261,6 +262,12 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 | 16 | **Tomari Iyumachi Fish Market** | 泊いゆまち | Naha | 6:00 AM–6:00 PM | Hidden Gem | Working Naha tuna port fish market for ultra-fresh sashimi & maguro bowls |
 | 17 | **Takaesu Soba (Urasoe)** | 高江洲そば (浦添) | Central | 10:00 AM–3:45 PM *(Closed Sun)* | Must-Visit | Originator of Yushi Dofu Soba; sells out early (5 min from Minatogawa) |
 | 18 | **Uminchu Shokudo (Toya Fishing Port)** | 海人食堂 (読谷村漁協・都屋漁港) | Central | 10:00 AM–4:00 PM *(L.O. ~3:00 PM · Irregular holidays)* | Hidden Gem | 2F harbor-view fisheries coop cafeteria + 1F tempura (cash-only ticket machine) |
+| 19 | **Nijiro Cafe (Naminoue Beach)** | ニジイロカフェ (若狭・波の上) | Naha | 11:00 AM–5:00 PM *(Closed Thu · check IG)* | Hidden Gem | Cozy cafe next to Naminoue Beach (1-21-5 Wakasa) recommended for Ryukyu chicken rice |
+| 20 | **Nuchigafu (Tsuboya)** | 琉球料理 ぬちがふぅ (壺屋) | Naha | 11:00 AM–3:00 PM *(L.O. 2:30 PM · Closed Wed)* | Must-Visit | Traditional Ryukyuan set meals in a Tsuboya kominka house (`098-861-2952`; weekday bookings) |
+| 21 | **Dachibin (Kumoji)** | 沖縄居酒屋 抱瓶 那覇久茂地店 | Naha | 5:00 PM–12:00 AM *(Food L.O. 11:00 PM · Open daily)* | Must-Visit | Traditional Okinawan kominka izakaya (Ishigaki beef nigiri, Beni-buta, Rafute & Awamori) |
+| 22 | **Sangoza Kitchen (Sakurazaka)** | さんご座キッチン (桜坂劇場1F) | Naha | 9:30 AM–1:30 PM morning/lunch sets *(Open daily)* | Hidden Gem | Indie-cinema cafe on 1F of Sakurazaka Theater (veggie plates, curry & coffee on Yachimun) |
+| 23 | **Yang Kyou Fang (Izumizaki)** | 燕郷房 (ヤンキョンファン・泉崎) | Naha | Mon, Wed–Fri 11:30–14:00 & 17:30–22:30 · Sat 17:30–22:30 · Sun 12:00–21:30 *(Closed Tue)* | Must-Visit | Authentic fiery/numbing Sichuan Mapo Tofu (~¥1,680; ~5–6 min walk from THE NEST Naha) |
+| 24 | **Ryukyu Chuka Waon (Sakurazaka)** | 琉球中華 蛙吽 (Waon・桜坂) | Naha | 6:00 PM–2:00 AM *(Open daily)* | Hidden Gem | Sakurazaka alley Okinawan-Chinese spot (Medicinal Sichuan ~¥1,230 & Cheese Mapo Tofu ~¥1,300) |
 
 ### Matcha Trail (9)
 | # | Spot | Japanese | Area | Hours & Closures | Notes |
@@ -338,7 +345,7 @@ Complete text reference compiled from the **Okinawa 2026 Trip Planner** for **2 
 ### High
 - [ ] **Sat Dec 19 (13:30–17:00): Book Whale Watching Opener** — Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows).
 - [ ] **Pre-Buy Discounted Attraction Tickets** — Buy discounted Churaumi Aquarium tickets (OTS counter / konbini / Klook), DMM Kariyushi Aquarium e-tickets (last entry 18:00), Ryukyu Mura online ticket (cheaper than ¥2,000 gate), Southeast Botanical Gardens Illumination ticket (Sun Dec 13 before Dec 19 surge pricing), and Murasaki Mura Ryukyu Lantern Festival (¥1,800, Mon Dec 14).
-- [ ] **Travel Insurance, Driving Docs, Visit Japan Web & Tax-Free Rules** — Buy personal travel/medical insurance (covers Japan medical, flight delays & Scoot baggage — separate from ORIX CDW+RAP). Pack AA Singapore 1949 Geneva IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted) + Visit Japan Web QR codes + credit card in primary driver's name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa. Note Nov 1, 2026 Tax-Free Reform: sealed consumable bags are abolished; pay full tax-inclusive price in-store (¥5,000 combined threshold), register refund method (prefer credit card; watch for voucher/point-only stores), and complete Customs verification at OKA Int'l 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot (keep items accessible near top of suitcases in case of Red inspection; cash refund kiosk is 2F post-security).
+- [ ] **Travel Insurance (MSIG TravelEasy Standard) & IDP Ready · Visit Japan Web & Tax-Free** — Settled: MSIG TravelEasy Standard (2 adults; save policy PDF & 24-hr MSIG Assist hotline `+65 6323 8288` — separate from ORIX CDW+RAP) & 1949 Geneva IDP obtained. Pack physical IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted) + Visit Japan Web QR codes + credit card in primary driver's name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa. Note Nov 1, 2026 Tax-Free Reform: sealed consumable bags are abolished; pay full tax-inclusive price in-store (¥5,000 combined threshold), register refund method (prefer credit card; watch for voucher/point-only stores), and complete Customs verification at OKA Int'l 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot (keep items accessible near top of suitcases in case of Red inspection; cash refund kiosk is 2F post-security).
 - [ ] **Japan eSIM, JPY Cash & Yui Rail Tap-to-Pay Setup** — Install Japan eSIM before Dec 9 night departure; bring zero-FX card (YouTrip / Trust / Wise) — Yui Rail accepts direct contactless Visa/Mastercard/JCB tap-to-pay at the pink gate reader (1 card/device per person; works on Android & iPhone; optional Suica/ICOCA on blue reader or paper QR tickets). ORIX ETC card included (verify green light at pickup; ≤20 km/h in purple lanes; tolls settled at return). Change ~SGD 250–300 per person (~¥30,000–¥37,000 each; ¥60,000–¥74,000 combined) in Singapore for cash-only soba shops, Uminchu Shokudo, Ojima tempura, Makishi Market, Yachimun pottery, coin laundry & Naha coin parking — request plenty of ¥1,000 notes. Also bring SGD 100 cash each as emergency backup (7-Bank/Lawson ATM withdrawal via Trust/YouTrip/Wise usually beats Okinawa street money-changer rates).
 
 ### Packing

@@ -322,7 +322,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd5-checkin',
         time: '20:30',
         label: 'Check in at THE NEST Naha & casual dinner',
-        note: '~45–50 min drive south after 5–7 PM Naha rush hour; grab quick dinner in Yomitan/Chatan en route or near hotel',
+        note: '~45–50 min drive south after 5–7 PM Naha rush hour; grab quick dinner in Yomitan/Chatan en route or walk near hotel (Yang Kyou Fang open Mon till 22:30 ~5–6 min walk, or Ryukyu Chuka Waon open till 02:00)',
         hotelStop: 'phase2',
       },
     ],
@@ -506,6 +506,7 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
         id: 'd8-pork',
         time: '11:30',
         label: 'Brunch at Pork Tamago Onigiri (Makishi)',
+        note: 'Optional early breakfast/coffee at Sangoza Kitchen (09:30–13:30) nearby in Sakurazaka if up early',
         poiIds: ['pork-tamago'],
       },
       {
@@ -605,21 +606,23 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Boat Tour / Flexible',
     weatherSensitivity: 'High',
     summary:
-      "11:00 Relaxed brunch (or morning SUGURI 10:00–12:00) -> 13:00 Miegusuku Port Whale Watching (13:30–17:00) -> 17:30 Kokusai-dori -> 19:30 Jack's Steak House.",
-    poiIds: ['suguri-matcha', 'miegusuku-port', 'kokusai-dori', 'jacks-steak'],
+      "11:00 Nijiro Cafe brunch (Ryukyu chicken rice by Naminoue Beach) -> 13:00 Miegusuku Port Whale Watching (13:30–17:00) -> 17:30 Kokusai-dori -> 19:30 Jack's Steak House.",
+    poiIds: ['nijiro-cafe', 'suguri-matcha', 'miegusuku-port', 'kokusai-dori', 'jacks-steak'],
     items: [
       {
         id: 'd10-depart',
         time: '10:45',
         label: 'Depart THE NEST Naha',
-        note: '~10–15 min walk or short drive to central Naha',
+        note: '~3–4 min drive or ~10–12 min walk north to Wakasa / Naminoue Beach',
         hotelStop: 'phase2',
       },
       {
         id: 'd10-brunch',
         time: '11:00',
-        label: 'Relaxed brunch (or morning SUGURI 10:00–12:00 if missed Fri)',
-        poiIds: ['suguri-matcha'],
+        label: 'Brunch at Nijiro Cafe (next to Naminoue Beach)',
+        note: '11:00–17:00 (closed Thu; check @nijiirocafeokinawa IG) — Ryukyu chicken rice, ~3–4 min from Miegusuku Port; optional morning SUGURI 10:00–12:00 if missed Fri',
+        poiIds: ['nijiro-cafe', 'suguri-matcha'],
+        routePoiIds: ['nijiro-cafe'],
       },
       {
         id: 'd10-whale',
@@ -687,8 +690,8 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Flexible / Optional Ferry',
     weatherSensitivity: 'High',
     summary:
-      '11:30 TEN Matcha & Bagel -> 13:00 DMM Kariyushi Aquarium & iias Toyosaki / Omoromachi (or Whale Watching backup) -> 18:30 Open Naha dinner.',
-    poiIds: ['ten-matcha', 'dmm-kariyushi', 'iias-toyosaki', 'miegusuku-port', 'omoromachi'],
+      '11:30 TEN Matcha & Bagel -> 13:00 DMM Kariyushi Aquarium & iias Toyosaki / Omoromachi (or Whale Watching backup) -> 18:30 Ryukyu Chuka Waon (Sakurazaka).',
+    poiIds: ['ten-matcha', 'dmm-kariyushi', 'iias-toyosaki', 'miegusuku-port', 'omoromachi', 'ryukyu-chuka-waon'],
     items: [
       {
         id: 'd11-depart',
@@ -715,11 +718,12 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
       {
         id: 'd11-dinner',
         time: '18:30',
-        label: 'Open Naha dinner',
-        note: 'Note: Yunangi is closed Sun',
+        label: 'Dinner at Ryukyu Chuka Waon (Sakurazaka)',
+        note: 'Tucked-away Makishi alley spot open daily 18:00–02:00 — Medicinal Sichuan Mapo Tofu (~¥1,230) & Cheese Mapo Tofu (~¥1,300); Yunangi is closed Sun',
+        poiIds: ['ryukyu-chuka-waon'],
       },
     ],
-    planBPoiIds: ['tomari-port'],
+    planBPoiIds: ['tomari-port', 'ryukyu-chuka-waon'],
     planBItems: [
       {
         id: 'd11b-depart',
@@ -743,8 +747,9 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
       {
         id: 'd11b-dinner',
         time: '18:30',
-        label: 'Open Naha dinner',
-        note: 'Note: Yunangi is closed Sun',
+        label: 'Dinner at Ryukyu Chuka Waon (Sakurazaka)',
+        note: 'Open daily 18:00–02:00 — Medicinal Sichuan & Cheese Mapo Tofu (Yunangi is closed Sun)',
+        poiIds: ['ryukyu-chuka-waon'],
       },
     ],
     planBLabel: 'Early Zamami Ferry',
@@ -762,8 +767,8 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Driving / Walk Flexible',
     weatherSensitivity: 'Low',
     summary:
-      '11:30 Tomari Iyumachi Fish Market (or TEN Matcha) -> 13:30 Shikina-en Royal Garden -> 15:00 USUMASA SUNNYDAY -> 15:45 RYUBO & Ukishima St -> 16:45–18:15 Cat Café MOFF -> 19:00 Dinner.',
-    poiIds: ['ten-matcha', 'tomari-iyumachi', 'shikina-en', 'usumasa', 'ryubo', 'cat-cafe-moff'],
+      '11:30 Tomari Iyumachi Fish Market (or TEN Matcha) -> 13:30 Shikina-en Royal Garden -> 15:00 USUMASA SUNNYDAY -> 15:45 RYUBO & Ukishima St -> 16:45–18:15 Cat Café MOFF -> 19:00 Yang Kyou Fang.',
+    poiIds: ['ten-matcha', 'tomari-iyumachi', 'shikina-en', 'usumasa', 'ryubo', 'cat-cafe-moff', 'yang-kyou-fang'],
     items: [
       {
         id: 'd12-depart',
@@ -811,10 +816,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
       {
         id: 'd12-dinner',
         time: '19:00',
-        label: 'Open Naha dinner',
-        note: 'Afternoon also serves as Whale Watching backup #2 if weekend seas were rough',
-        poiIds: ['miegusuku-port'],
-        routePoiIds: [],
+        label: 'Dinner at Yang Kyou Fang (Izumizaki)',
+        note: 'Authentic fiery/numbing Sichuan Mapo Tofu (~¥1,680; open Mon 17:30–22:30, closed Tue), ~6–8 min walk from MOFF & ~5–6 min walk to THE NEST Naha; afternoon also serves as Whale Watching backup #2',
+        poiIds: ['yang-kyou-fang', 'miegusuku-port'],
+        routePoiIds: ['yang-kyou-fang'],
       },
     ],
   },
@@ -828,8 +833,8 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
     modeLabel: 'Final Car Return (18:30)',
     weatherSensitivity: 'Moderate',
     summary:
-      '11:30 Brunch or SUGURI Matcha -> 13:00 Whale Watching backup (4th window) OR DMM Kariyushi / Don Quijote / Makishi / PARCO haul -> 18:30 Return ORIX SA (Asahibashi) -> 19:30 Farewell dinner.',
-    poiIds: ['suguri-matcha', 'miegusuku-port', 'dmm-kariyushi', 'makishi-market', 'parco-city', 'orix-asahibashi'],
+      '11:30 Nuchigafu Ryukyuan lunch (Tsuboya) -> 13:00 Whale Watching backup (4th window) OR DMM Kariyushi / Don Quijote / Makishi / PARCO haul -> 18:30 Return ORIX SA (Asahibashi) -> 19:30 Farewell dinner at Dachibin (Kumoji).',
+    poiIds: ['nuchigafu', 'suguri-matcha', 'miegusuku-port', 'dmm-kariyushi', 'makishi-market', 'parco-city', 'orix-asahibashi', 'dachibin'],
     items: [
       {
         id: 'd13-depart',
@@ -841,9 +846,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
       {
         id: 'd13-brunch',
         time: '11:30',
-        label: 'Relaxed brunch (or final SUGURI Matcha 10:00–12:00 / 13:00–16:30)',
-        note: 'Open Tue',
-        poiIds: ['suguri-matcha'],
+        label: 'Lunch at Nuchigafu (Tsuboya) or final SUGURI Matcha',
+        note: 'Traditional Ryukyuan set meal in a Tsuboya kominka house (11:00–15:00 L.O. 14:30, closed Wed — weekday phone bookings accepted, Tel 098-861-2952); optional early Sangoza Kitchen (09:30–13:30) or SUGURI Matcha (open Tue)',
+        poiIds: ['nuchigafu', 'suguri-matcha'],
+        routePoiIds: ['nuchigafu'],
       },
       {
         id: 'd13-backup',
@@ -863,7 +869,10 @@ export const ITINERARY_DAYS: ItineraryDay[] = [
       {
         id: 'd13-dinner',
         time: '19:30',
-        label: 'Farewell dinner in Naha',
+        label: 'Farewell dinner at Dachibin (Kumoji)',
+        note: 'Traditional Okinawan kominka izakaya (17:00–24:00, food L.O. 23:00, open daily) — Ishigaki beef nigiri, Beni-buta, Rafute & Awamori; ~10 min walk from THE NEST Naha after returning car',
+        poiIds: ['dachibin'],
+        routePoiIds: [],
       },
       {
         id: 'd13-taxi',

@@ -468,7 +468,7 @@ export const POIS = definePois([
     indexNumber: 9,
   },
 
-  // Okinawan Specialty Food (18)
+  // Okinawan Specialty Food (24)
   {
     id: 'eibun',
     name: 'OKINAWA SOBA EIBUN',
@@ -699,6 +699,89 @@ export const POIS = definePois([
     tightWindowNote: 'Last order ~3:00 PM · 2F cash-only ticket machine',
     badge: 'Hidden Gem',
     indexNumber: 18,
+  },
+  {
+    id: 'nijiro-cafe',
+    name: 'Nijiro Cafe (Naminoue Beach)',
+    japaneseName: 'ニジイロカフェ (若狭・波の上)',
+    category: 'food',
+    area: 'Naha',
+    coords: [26.2192, 127.6730],
+    description:
+      'Cozy cafe next to Naminoue Beach (1-21-5 Wakasa) recommended for Ryukyu chicken rice — 3–4 min from THE NEST Naha & Miegusuku Port.',
+    hours: '11:00 AM to 5:00 PM (Closed Thu · check @nijiirocafeokinawa IG)',
+    closedDays: [4],
+    badge: 'Hidden Gem',
+    indexNumber: 19,
+  },
+  {
+    id: 'nuchigafu',
+    name: 'Nuchigafu (Tsuboya)',
+    japaneseName: '琉球料理 ぬちがふぅ (壺屋)',
+    category: 'food',
+    area: 'Naha',
+    coords: [26.2129, 127.6930],
+    description:
+      'Traditional Ryukyuan set meals served in a historic red-tile kominka house & garden in Tsuboya (1-28-3 Tsuboya; Tel 098-861-2952).',
+    hours: '11:00 AM to 3:00 PM (L.O. 2:30 PM · Closed Wed)',
+    closedDays: [3],
+    tightWindowNote: '11:00 AM–3:00 PM (L.O. 2:30 PM) · Weekday phone reservations accepted',
+    badge: 'Must-Visit',
+    indexNumber: 20,
+  },
+  {
+    id: 'dachibin',
+    name: 'Dachibin (Kumoji)',
+    japaneseName: '沖縄居酒屋 抱瓶 那覇久茂地店',
+    category: 'food',
+    area: 'Naha',
+    coords: [26.2183, 127.6825],
+    description:
+      'Traditional Okinawan kominka folk-house izakaya in Kumoji (2-18-1 Kumoji) — Ishigaki beef nigiri, Beni-buta, Rafute, Jimami tofu & Awamori (~10 min walk from THE NEST Naha).',
+    hours: '5:00 PM to 12:00 AM (Food L.O. 11:00 PM · Open daily)',
+    badge: 'Must-Visit',
+    indexNumber: 21,
+  },
+  {
+    id: 'sangoza-kitchen',
+    name: 'Sangoza Kitchen (Sakurazaka)',
+    japaneseName: 'さんご座キッチン (桜坂劇場1F)',
+    category: 'food',
+    area: 'Naha',
+    coords: [26.2148, 127.6900],
+    description:
+      'Indie-cinema cafe on 1F of Sakurazaka Theater (3-6-10 Makishi) serving healthy Okinawa veggie plates, curry & coffee on Yachimun ceramics — optional light morning/brunch stop.',
+    hours: '9:30 AM to 1:30 PM morning/lunch sets (Sakurazaka Theater cafe open daily)',
+    badge: 'Hidden Gem',
+    indexNumber: 22,
+  },
+  {
+    id: 'yang-kyou-fang',
+    name: 'Yang Kyou Fang (Izumizaki)',
+    japaneseName: '燕郷房 (ヤンキョンファン・泉崎)',
+    category: 'food',
+    area: 'Naha',
+    coords: [26.2134, 127.6769],
+    description:
+      'Authentic fiery & numbing Sichuan restaurant in Izumizaki (1-11-3 Izumizaki; ~5–6 min walk from THE NEST Naha) — Sichuan Mapo Tofu ~¥1,680 (typical spend ¥1,000–¥5,000).',
+    hours: 'Mon, Wed–Fri 11:30–14:00 & 17:30–22:30 · Sat 17:30–22:30 · Sun 12:00–21:30 (Closed Tue)',
+    closedDays: [2],
+    tightWindowNote: 'Closed Tue · ~5–6 min walk from THE NEST Naha',
+    badge: 'Must-Visit',
+    indexNumber: 23,
+  },
+  {
+    id: 'ryukyu-chuka-waon',
+    name: 'Ryukyu Chuka Waon (Sakurazaka)',
+    japaneseName: '琉球中華 蛙吽 (Waon・桜坂)',
+    category: 'food',
+    area: 'Naha',
+    coords: [26.2143, 127.6898],
+    description:
+      'Tucked-away Sakurazaka alley Okinawan-Chinese spot (3-6-6 Makishi) serving Medicinal Sichuan Mapo Tofu (~¥1,230) & Medicinal Cheese Mapo Tofu (~¥1,300; typical spend ¥2,000–¥3,000).',
+    hours: '6:00 PM to 2:00 AM (Open daily)',
+    badge: 'Hidden Gem',
+    indexNumber: 24,
   },
 ]);
 

@@ -60,9 +60,9 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'docs-insurance',
     urgency: 'High',
-    title: 'Travel Insurance, Driving Docs, Visit Japan Web & Tax-Free Rules',
+    title: 'Travel Insurance (MSIG TravelEasy Standard) & IDP Ready · Visit Japan Web & Tax-Free',
     detail:
-      'Buy personal travel/medical insurance (covers Japan medical, flight delays & Scoot baggage — separate from ORIX CDW+RAP). Pack AA Singapore 1949 Geneva IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted) + Visit Japan Web QR codes + credit card in primary driver\'s name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa. Note Nov 1, 2026 Tax-Free Reform: sealed consumable bags are abolished; pay full tax-inclusive price in-store (¥5,000 combined threshold), register refund method (prefer credit card; watch for voucher/point-only stores), and complete Customs verification at OKA Int\'l 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot (keep items accessible near top of suitcases in case of Red inspection; cash refund kiosk is 2F post-security).',
+      'Settled: MSIG TravelEasy Standard (2 adults; save policy PDF & 24-hr MSIG Assist hotline +65 6323 8288 — separate from ORIX CDW+RAP) & 1949 Geneva IDP obtained. Pack physical IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted) + Visit Japan Web QR codes + credit card in primary driver\'s name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa. Note Nov 1, 2026 Tax-Free Reform: sealed consumable bags are abolished; pay full tax-inclusive price in-store (¥5,000 combined threshold), register refund method (prefer credit card; watch for voucher/point-only stores), and complete Customs verification at OKA Int\'l 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot (keep items accessible near top of suitcases in case of Red inspection; cash refund kiosk is 2F post-security).',
   },
   {
     id: 'esim-cash-ic',
