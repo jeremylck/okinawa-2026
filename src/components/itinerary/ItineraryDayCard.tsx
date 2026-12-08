@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUUpLeft,
@@ -9,11 +9,18 @@ import {
   MinusSquare,
   Square,
   WarningCircle,
+  Wind,
 } from '../icons';
 import { POI_BY_ID } from '../../data/pois';
 import type { Hotel, ItineraryDay, ItineraryItemStatus } from '../../data/types';
 import { PHASE_COLORS, formatDuration, getCategoryColor } from '../../utils/format';
 import type { DayRoutePlan, RouteNode } from '../../utils/itineraryRoute';
+import {
+  getDayWeather,
+  getItemHourlyWeather,
+  type OkinawaWeatherBundle,
+} from '../../utils/weather';
+import { WeatherGlyph } from './WeatherGlyph';
 
 interface ItineraryDayCardProps {
   day: ItineraryDay;
@@ -21,6 +28,9 @@ interface ItineraryDayCardProps {
   usePlanB: boolean;
   plan: DayRoutePlan;
   baseHotel: Hotel;
+  phase1Hotel?: Hotel;
+  phase2Hotel?: Hotel;
+  weatherBundle?: OkinawaWeatherBundle | null;
   itineraryStatus: Record<string, ItineraryItemStatus>;
   onPlotDayRoute: (day: ItineraryDay, usePlanB: boolean) => void;
   onSetDayPlanMode: (day: ItineraryDay, nextPlanB: boolean) => void;
@@ -36,6 +46,9 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
   usePlanB,
   plan,
   baseHotel,
+  phase1Hotel,
+  phase2Hotel,
+  weatherBundle = null,
   itineraryStatus,
   onPlotDayRoute,
   onSetDayPlanMode,
@@ -44,6 +57,7 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
   onToggleSkip,
   onFocusSinglePoi,
 }: ItineraryDayCardProps) {
+  const [openWeatherItemId, setOpenWeatherItemId] = useState<string | null>(null);
   const dayItems = usePlanB && day.planBItems ? day.planBItems : day.items;
   const allLegsVerified = plan.legs.length > 0 && plan.legs.every((l) => l.isRoadVerified);
   const phaseColor = PHASE_COLORS[day.phase];
@@ -51,6 +65,7 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
 
   const dayDone = dayItems.filter((i) => itineraryStatus[i.id] === 'done').length;
   const daySkipped = dayItems.filter((i) => itineraryStatus[i.id] === 'skipped').length;
+  const dayWeather = getDayWeather(weatherBundle, day, usePlanB, baseHotel);
 
   return (
     <div
@@ -97,6 +112,29 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
                 </>
               )}
               {daySkipped > 0 && <span className="text-[#4A5A66]">({daySkipped} skipped)</span>}
+              {dayWeather && (
+                <>
+                  <span className="text-[#C5CAC1]" aria-hidden="true">
+                    ·
+                  </span>
+                  <span
+                    className="inline-flex items-center gap-1 font-medium text-[#2E3E49] tabular-nums"
+                    title={dayWeather.summaryText}
+                  >
+                    <WeatherGlyph code={dayWeather.weatherCode} size={13} />
+                    <span>
+                      {dayWeather.tempMaxC}/{dayWeather.tempMinC}°C
+                    </span>
+                    <span className="text-[#4A5A66]">· {dayWeather.precipProbMax}%</span>
+                    {dayWeather.windMaxMs >= 7 && (
+                      <span className="inline-flex items-center gap-0.5 text-[#4A5A66]">
+                        · <Wind size={11} aria-hidden="true" />
+                        {dayWeather.windMaxMs}m/s
+                      </span>
+                    )}
+                  </span>
+                </>
+              )}
               {day.weatherSensitivity === 'High' && (
                 <>
                   <span className="text-[#C5CAC1]" aria-hidden="true">
@@ -183,6 +221,16 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
           const isLastBeforeReturn = idx === dayItems.length - 1 && Boolean(plan.returnLeg);
           const hasNextRow = idx < dayItems.length - 1 || Boolean(plan.returnLeg);
           const nextIsConnector = nextHasArrivalLeg || isLastBeforeReturn;
+          const itemWeather = getItemHourlyWeather(
+            weatherBundle,
+            day,
+            item,
+            usePlanB,
+            baseHotel,
+            phase1Hotel,
+            phase2Hotel
+          );
+          const isWeatherOpen = Boolean(itemWeather) && openWeatherItemId === item.id;
 
           return (
             <li key={item.id}>
@@ -292,12 +340,33 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="min-w-0 flex-1 text-[13px]">
-                      <span
-                        className={`font-semibold tabular-nums mr-2 ${
-                          isDone || isSkipped ? 'text-[#74828A]' : 'text-[#0E5A7A]'
-                        }`}
-                      >
-                        {item.time}
+                      <span className="inline-flex items-center gap-1 mr-2 align-baseline">
+                        <span
+                          className={`font-semibold tabular-nums ${
+                            isDone || isSkipped ? 'text-[#74828A]' : 'text-[#0E5A7A]'
+                          }`}
+                        >
+                          {item.time}
+                        </span>
+                        {itemWeather && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenWeatherItemId((prev) => (prev === item.id ? null : item.id))
+                            }
+                            title={itemWeather.summaryText}
+                            aria-label={`${item.time} weather: ${itemWeather.summaryText}`}
+                            aria-expanded={isWeatherOpen}
+                            className="inline-flex items-center justify-center rounded p-0.5 hover:bg-[#ECEEE9] transition-surface cursor-pointer align-middle"
+                          >
+                            <WeatherGlyph
+                              code={itemWeather.weatherCode}
+                              isNight={itemWeather.isNight}
+                              size={14}
+                              muted={isDone || isSkipped}
+                            />
+                          </button>
+                        )}
                       </span>
                       <span
                         className={`font-medium ${
@@ -321,6 +390,22 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
                       {isSkipped ? 'Skipped' : 'Skip'}
                     </button>
                   </div>
+
+                  {isWeatherOpen && itemWeather && (
+                    <div className="mt-1 inline-flex flex-wrap items-center gap-1.5 rounded border border-[#DCDFD9] bg-[#FAFBF9] px-2 py-0.5 text-[12px] text-[#2E3E49] tabular-nums">
+                      <WeatherGlyph
+                        code={itemWeather.weatherCode}
+                        isNight={itemWeather.isNight}
+                        size={13}
+                      />
+                      <span className="font-medium">{itemWeather.label}</span>
+                      <span className="text-[#4A5A66]">
+                        · {itemWeather.tempC}°C · {itemWeather.precipProb}% rain
+                        {itemWeather.precipMm >= 0.5 ? ` (${itemWeather.precipMm} mm)` : ''} ·{' '}
+                        {itemWeather.windMs} m/s · {itemWeather.regionLabel}
+                      </span>
+                    </div>
+                  )}
 
                   {item.note && (
                     <div

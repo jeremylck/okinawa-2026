@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { ArrowsClockwise } from './icons';
 import { HOTELS } from '../data/hotels';
 import { FLIGHTS, ITINERARY_DAYS } from '../data/itinerary';
 import { POI_BY_ID } from '../data/pois';
@@ -16,6 +17,12 @@ import {
   type RouteNode,
 } from '../utils/itineraryRoute';
 import { getCachedRoadRoute, makeRoutePairKey } from '../utils/routing';
+import {
+  fetchOkinawaWeather,
+  formatJstClockTime,
+  getCachedOkinawaWeather,
+  type OkinawaWeatherBundle,
+} from '../utils/weather';
 import { FlightSummaryCard } from './itinerary/FlightSummaryCard';
 import { ItineraryDayCard } from './itinerary/ItineraryDayCard';
 import { TripProgressCard } from './itinerary/TripProgressCard';
@@ -50,6 +57,59 @@ export function ItineraryTab({
 }: ItineraryTabProps) {
   const [activeDay, setActiveDay] = useState<number | null>(null);
   const [planBActive, setPlanBActive] = useState<Record<number, boolean>>({});
+  const [weatherBundle, setWeatherBundle] = useState<OkinawaWeatherBundle | null>(
+    () => getCachedOkinawaWeather()?.bundle ?? null
+  );
+  const [weatherRefreshing, setWeatherRefreshing] = useState(false);
+  const weatherRefreshAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const cached = getCachedOkinawaWeather();
+    if (cached?.isFresh) return;
+
+    const controller = new AbortController();
+    let active = true;
+    setWeatherRefreshing(true);
+
+    fetchOkinawaWeather({ signal: controller.signal })
+      .then((bundle) => {
+        if (active && bundle) {
+          setWeatherBundle(bundle);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setWeatherRefreshing(false);
+        }
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => () => weatherRefreshAbortRef.current?.abort(), []);
+
+  const handleRefreshWeather = useCallback(() => {
+    if (weatherRefreshing) return;
+    weatherRefreshAbortRef.current?.abort();
+    const controller = new AbortController();
+    weatherRefreshAbortRef.current = controller;
+    setWeatherRefreshing(true);
+
+    fetchOkinawaWeather({ force: true, signal: controller.signal })
+      .then((bundle) => {
+        if (!controller.signal.aborted && bundle) {
+          setWeatherBundle(bundle);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setWeatherRefreshing(false);
+        }
+      });
+  }, [weatherRefreshing]);
 
   const phase1Hotel = useMemo(
     () => HOTELS.find((h) => h.id === selectedPhase1Id) ?? HOTELS[0],
@@ -308,6 +368,9 @@ export function ItineraryTab({
                 usePlanB={usePlanB}
                 plan={dayPlans[day.day]}
                 baseHotel={baseHotel}
+                phase1Hotel={phase1Hotel}
+                phase2Hotel={phase2Hotel}
+                weatherBundle={weatherBundle}
                 itineraryStatus={itineraryStatus}
                 onPlotDayRoute={handlePlotDay}
                 onSetDayPlanMode={setDayPlanMode}
@@ -318,6 +381,43 @@ export function ItineraryTab({
               />
             );
           })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] text-[#4A5A66] tabular-nums">
+          <span>
+            {weatherBundle ? (
+              <>
+                Live forecast (hourly icons shown for next 72h) · Updated{' '}
+                {formatJstClockTime(weatherBundle.fetchedAt)} ·{' '}
+                <a
+                  href="https://open-meteo.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[#0F1E28]"
+                >
+                  Open-Meteo
+                </a>
+              </>
+            ) : weatherRefreshing ? (
+              'Loading live forecast...'
+            ) : (
+              'Live forecast unavailable offline'
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={handleRefreshWeather}
+            disabled={weatherRefreshing}
+            aria-label="Refresh weather forecast"
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-[#4A5A66] hover:bg-[#ECEEE9] hover:text-[#0F1E28] disabled:opacity-60 transition-surface cursor-pointer"
+          >
+            <ArrowsClockwise
+              size={12}
+              className={weatherRefreshing ? 'animate-spin' : undefined}
+              aria-hidden="true"
+            />
+            <span>{weatherRefreshing ? 'Refreshing' : weatherBundle ? 'Refresh' : 'Retry'}</span>
+          </button>
         </div>
       </section>
     </div>
