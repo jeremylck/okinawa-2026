@@ -48,7 +48,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'High',
     title: 'Sat Dec 19 (13:30–17:00): Book Whale Watching Opener',
     detail:
-      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows).',
+      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows). Re-check marine & wave forecasts ~48h ahead (Wed–Thu Dec 16–17) due to Dec 19–20 frontal uncertainty.',
   },
   {
     id: 'tickets-discount',
@@ -83,7 +83,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Red-Eye Flight, December Weather & Daily Daypack',
     detail:
-      'Pack sunglasses (coastal driving glare & boat tours), sunscreen, windbreaker (Kouri/Busena/boat), compact foldable umbrella or light poncho, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock (few public trash cans in Japan), pocket hand towel / handkerchief (many park/market restrooms lack paper towels or dryers), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.',
+      'Forecast is unseasonably warm & humid in Phase 1 (23–26°C, 75–92% RH) — pack breathable short sleeves/light shirts + a thin waterproof rain shell or light poncho & compact foldable umbrella (skip heavy winter coats). Keep a light windbreaker for breezy Mon Dec 14 coastal lanterns, Tue Dec 15, Kouri/Busena & boat tours, plus water-resistant footwear, spare dry socks & a small bag for wet shoes (damp Sun Dec 13 Zoo/Botanical paths & Fri Dec 18 rainy Shuri Castle Seiden). Also pack sunglasses (coastal driving glare & boat tours), sunscreen, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock (few public trash cans in Japan), pocket hand towel / handkerchief (many park/market restrooms lack paper towels or dryers), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.',
   },
   {
     id: 'home-prep',
