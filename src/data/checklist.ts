@@ -25,9 +25,9 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'dining-kafuku',
     urgency: 'Urgent',
-    title: 'Sat Dec 12 (19:00): Reserve Kafuku Onna Agu Pork Shabu-Shabu',
+    title: 'Sat Dec 12: Casual Dinner Near Okinawa Zoo (Skip/Cancel Kafuku Onna)',
     detail:
-      'Reserve for Day 3 dinner after Busena Marine Park (3-min drive from Okinawa Marriott Rizzan).',
+      'Day 3 shifted to Kouri Island + Okinawa Zoo with dinner near the Zoo / Koza instead of driving back to Onna for 19:00 Kafuku — cancel any Kafuku booking if already made.',
   },
   {
     id: 'dining-chodoya',
@@ -48,7 +48,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'High',
     title: 'Sat Dec 19 (13:30–17:00): Book Whale Watching Opener',
     detail:
-      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows). Re-check marine & wave forecasts ~48h ahead (Wed–Thu Dec 16–17) due to Dec 19–20 frontal uncertainty.',
+      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows). Re-check marine & wave forecasts ~48h ahead (Thu Dec 17) — Sat Dec 19 looks improving while Sun PM–Tue Dec 22 may turn windier/wetter.',
   },
   {
     id: 'tickets-discount',
@@ -83,7 +83,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Red-Eye Flight, December Weather & Daily Daypack',
     detail:
-      'Forecast is unseasonably warm & humid in Phase 1 (23–26°C, 75–92% RH) — pack breathable short sleeves/light shirts + a thin waterproof rain shell or light poncho & compact foldable umbrella (skip heavy winter coats). Keep a light windbreaker for breezy Mon Dec 14 coastal lanterns, Tue Dec 15, Kouri/Busena & boat tours, plus water-resistant footwear, spare dry socks & a small bag for wet shoes (damp Sun Dec 13 Zoo/Botanical paths & Fri Dec 18 rainy Shuri Castle Seiden). Also pack sunglasses (coastal driving glare & boat tours), sunscreen, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock (few public trash cans in Japan), pocket hand towel / handkerchief (many park/market restrooms lack paper towels or dryers), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.',
+      'Forecast stays warm & humid through Dec 20 (23–26°C) before cooling on Mon–Tue Dec 21–22 (21–22°C, 17–18°C lows) — keep breathable short sleeves/light shirts + thin rain shell/poncho & compact umbrella for Sun Dec 13, Mon Dec 14 AM, and Mon–Tue Dec 21–22 rain. Keep a light windbreaker for breezy Kouri Island, boat tours, and cooler Dec 21–22 evenings, plus water-resistant footwear, spare dry socks & a small bag for wet shoes (damp Sun Dec 13 Botanical Gardens paths & Fri Dec 18 Shuri Castle Seiden). Also pack sunglasses (sunny Wed–Thu Dec 16–17 & boat tours), sunscreen, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock (few public trash cans in Japan), pocket hand towel / handkerchief (many park/market restrooms lack paper towels or dryers), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.',
   },
   {
     id: 'home-prep',
@@ -97,6 +97,6 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Before Departure',
     title: 'Day 13 Front-Desk 6:00 AM Taxi Pre-Booking',
     detail:
-      'Pre-book 6:00 AM taxi to OKA Airport at THE NEST Naha front desk on Tue Dec 22 evening for Wed Dec 23 departure (ORIX car is returned Tue Dec 22 by 18:30 at Asahibashi).',
+      'Pre-book 6:00 AM taxi to OKA Airport at THE NEST Naha front desk on Tue Dec 22 evening for Wed Dec 23 departure (aim to return ORIX car by 18:00 at Asahibashi for rainy rush-hour buffer; closes 19:00 sharp).',
   },
 ];

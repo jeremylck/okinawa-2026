@@ -34,13 +34,13 @@ describe('buildDayRoutePlan', () => {
       false,
       p1,
       p2,
-      { 'd3-arashiyama': 'skipped' },
+      { 'd3-tower': 'skipped' },
       {}
     );
 
-    expect(planWithSkip.legs.some((l) => l.to.id === 'arashiyama-deck')).toBe(false);
-    const busenaLeg = planWithSkip.legs.find((l) => l.to.id === 'busena-marine-park');
-    expect(busenaLeg?.from.id).toBe('kouri-ocean-tower');
+    expect(planWithSkip.legs.some((l) => l.to.id === 'kouri-ocean-tower')).toBe(false);
+    const zooLeg = planWithSkip.legs.find((l) => l.to.id === 'oka-zoo');
+    expect(zooLeg?.from.id).toBe('kouri-shrimp');
 
     const planB = buildDayRoutePlan(day3, true, p1, p2, {}, {});
     expect(planB.legs[0].to.id).toBe('ryukyu-mura');

@@ -169,7 +169,7 @@ export const POIS = definePois([
     area: 'Central',
     coords: [26.3270, 127.8065],
     description: '5 to 10 min from AEON Rycom & Botanical Gardens.',
-    hours: '9:30 AM to 5:30 PM (Sun till 9:00 PM · Closed Tue)',
+    hours: '9:30 AM to 5:30 PM (Sat–Sun till 9:00 PM · Closed Tue)',
     closedDays: [2],
   },
   {
