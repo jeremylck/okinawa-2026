@@ -137,7 +137,8 @@ export const POIS = definePois([
     category: 'sight',
     area: 'Central',
     coords: [26.4287, 127.7819],
-    description: 'Traditional Ryukyu village along Route 58 (¥2,000 gate, cheaper online).',
+    description:
+      'Traditional Ryukyu village along Route 58 (¥2,000 gate, cheaper online). Daily Eisa shows 10:00/12:00/14:00/16:00 (~20 min) & Folk/Dance shows 11:00/12:30/13:30/15:00 (~15–20 min).',
     hours: '9:30 AM to 5:00 PM',
   },
   {
@@ -251,7 +252,8 @@ export const POIS = definePois([
     category: 'sight',
     area: 'Central',
     coords: [26.4071, 127.7198],
-    description: '10 min from Yachimun no Sato; Ryukyu Lantern Festival runs 17:30–22:00 (¥1,800 admission, free parking).',
+    description:
+      '10 min from Yachimun no Sato; Ryukyu Lantern Festival runs 17:30–22:00 (lanterns lit 18:00; projection mapping 19:00/20:00/21:00; ¥1,800 admission, free parking).',
     hours: '5:30 PM to 10:00 PM (Lantern Festival)',
   },
   {
@@ -695,8 +697,9 @@ export const POIS = definePois([
     coords: [26.3902, 127.7236],
     description:
       '2F harbor-view cafeteria run by the Yomitan Fisheries Cooperative — fresh Toya Uminchu Don, butter-yaki fish, squid-ink soup & cheap 1F Okinawan tempura (cash-only ticket machine).',
-    hours: '10:00 AM to 4:00 PM (Food L.O. ~3:00 PM · Irregular holidays)',
-    tightWindowNote: 'Last order ~3:00 PM · 2F cash-only ticket machine',
+    hours: '11:00 AM to 3:00 PM (Closed Tue · popular bowls can sell out early)',
+    closedDays: [2],
+    tightWindowNote: '11:00 AM–3:00 PM · Closed Tue · 2F cash-only ticket machine',
     badge: 'Hidden Gem',
     indexNumber: 18,
   },
