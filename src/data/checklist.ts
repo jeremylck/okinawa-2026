@@ -48,7 +48,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'High',
     title: 'Sat Dec 19 (13:30–17:00): Book Whale Watching Opener',
     detail:
-      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Sun Dec 20, Mon Dec 21 & Tue Dec 22 are 3 backup windows). Re-check marine & wave forecasts ~48h ahead (Thu Dec 17) — Sat Dec 19 looks improving while Sun PM–Tue Dec 22 may turn windier/wetter.',
+      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Mon Dec 21 & Tue Dec 22 are cleaner backups). Re-check marine & wave forecasts ~48h ahead (Thu Dec 17) — Sat Dec 19 PM now forecasts clearing/sunny (0 mm, 25–26°C, 6–7 m/s S wind) after morning showers, while Sun Dec 20 brings a stormy cold front (90%, 17–22 mm, NNW 10 m/s).',
   },
   {
     id: 'tickets-discount',
@@ -83,7 +83,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Red-Eye Flight, December Weather & Daily Daypack',
     detail:
-      'Forecast stays warm & humid through Dec 20 (23–26°C) before cooling on Mon–Tue Dec 21–22 (21–22°C, 17–18°C lows) — keep breathable short sleeves/light shirts + thin rain shell/poncho & compact umbrella for Sun Dec 13, Mon Dec 14 AM, and Mon–Tue Dec 21–22 rain. Keep a light windbreaker for breezy Kouri Island, boat tours, and cooler Dec 21–22 evenings, plus water-resistant footwear, spare dry socks & a small bag for wet shoes (damp Sun Dec 13 Botanical Gardens paths & Fri Dec 18 Shuri Castle Seiden). Also pack sunglasses (sunny Wed–Thu Dec 16–17 & boat tours), sunscreen, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock (few public trash cans in Japan), pocket hand towel / handkerchief (many park/market restrooms lack paper towels or dryers), seasickness pills (Sat Dec 19 Whale Watching / optional Zamami), neck pillow/eye mask, and empty water bottle + light snacks for the 1:50 AM Scoot TR834 red-eye.',
+      'Updated Dec 13 forecast: stays warm & humid through Dec 20 (22–26°C) before cooling to 20–22°C (17–18°C lows) on Mon–Tue Dec 21–22 — keep breathable short sleeves/light shirts + thin rain shell/poncho & compact umbrella for Mon Dec 14 passing showers (clearing by evening), Fri Dec 18 PM/evening rain (70–80%), Sat Dec 19 AM showers, and Sun Dec 20 cold-front rain (90%, 17 mm). Keep a light windbreaker for breezy Mon Dec 14 night lanterns, boat tours, and cooler/breezier Mon–Tue Dec 21–22 (dry 20–22°C, 5–8 m/s N–NE wind), plus water-resistant footwear, spare dry socks & a small bag for wet shoes (damp Yomitan paths & Fri Dec 18 Shuri Castle Seiden). Also pack sunglasses (calm sunny Wed–Thu Dec 16–17 & clearing Sat Dec 19 PM), sunscreen, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock, pocket hand towel / handkerchief, seasickness pills (Sat Dec 19 Whale Watching / Thu Dec 17 Zamami), neck pillow/eye mask, and empty water bottle.',
   },
   {
     id: 'home-prep',
@@ -97,6 +97,6 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Before Departure',
     title: 'Day 13 Front-Desk 6:00 AM Taxi Pre-Booking',
     detail:
-      'Pre-book 6:00 AM taxi to OKA Airport at THE NEST Naha front desk on Tue Dec 22 evening for Wed Dec 23 departure (aim to return ORIX car by 18:00 at Asahibashi for rainy rush-hour buffer; closes 19:00 sharp).',
+      'Pre-book 6:00 AM taxi to OKA Airport at THE NEST Naha front desk on Tue Dec 22 evening for Wed Dec 23 departure (aim to return ORIX car by 18:00 at Asahibashi for Naha rush-hour buffer; closes 19:00 sharp).',
   },
 ];
