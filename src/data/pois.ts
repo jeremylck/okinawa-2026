@@ -466,7 +466,7 @@ export const POIS = definePois([
     description:
       'Kyoto-machiya-inspired ocean-view Japanese tea house in Gala Aoi Umi (opened 2025) — curated matcha, sencha & wagashi with huge free parking.',
     hours: '11:00 AM to Sunset (Irregular holidays — check Instagram)',
-    tightWindowNote: 'Irregular holidays · Check Instagram day-of (scheduled Day 5 16:15 next to Murasaki Mura; BANTA CAFE 5 min away as backup)',
+    tightWindowNote: 'Irregular holidays · Check Instagram day-of (scheduled Day 5 16:25 next to Murasaki Mura; BANTA CAFE 5 min away as backup)',
     indexNumber: 9,
   },
 
