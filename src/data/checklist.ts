@@ -48,7 +48,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'High',
     title: 'Sat Dec 19 (13:30–17:00): Book Whale Watching Opener',
     detail:
-      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy — Mon Dec 21 & Tue Dec 22 are cleaner backups). Re-check marine & wave forecasts ~48h ahead (Thu Dec 17) — Sat Dec 19 PM now forecasts clearing/sunny (0 mm, 25–26°C, 6–7 m/s S wind) after morning showers, while Sun Dec 20 brings a stormy cold front (90%, 17–22 mm, NNW 10 m/s).',
+      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy). Re-check marine & wave forecasts ~48h ahead (Thu Dec 17) — Dec 14 23:00 upgrade: Sat Dec 19 is now completely dry all day (0 mm, 26/22°C, clearing to sunny late PM, 5–7 m/s SSE–S wind), making it the clear #1 shot before Sun Dec 20 cold-front rain (90%, 16 mm, 8–9 m/s) and choppy/wet offshore Mon–Tue Dec 21–22.',
   },
   {
     id: 'tickets-discount',
@@ -83,7 +83,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Red-Eye Flight, December Weather & Daily Daypack',
     detail:
-      'Updated Dec 13 forecast: stays warm & humid through Dec 20 (22–26°C) before cooling to 20–22°C (17–18°C lows) on Mon–Tue Dec 21–22 — keep breathable short sleeves/light shirts + thin rain shell/poncho & compact umbrella for Mon Dec 14 passing showers (clearing by evening), Fri Dec 18 PM/evening rain (70–80%), Sat Dec 19 AM showers, and Sun Dec 20 cold-front rain (90%, 17 mm). Keep a light windbreaker for breezy Mon Dec 14 night lanterns, boat tours, and cooler/breezier Mon–Tue Dec 21–22 (dry 20–22°C, 5–8 m/s N–NE wind), plus water-resistant footwear, spare dry socks & a small bag for wet shoes (damp Yomitan paths & Fri Dec 18 Shuri Castle Seiden). Also pack sunglasses (calm sunny Wed–Thu Dec 16–17 & clearing Sat Dec 19 PM), sunscreen, easy slip-on shoes + clean socks (tatami soba shops & tea houses), collapsible eco-tote, small trash pouch / ziplock, pocket hand towel / handkerchief, seasickness pills (Sat Dec 19 Whale Watching / Thu Dec 17 Zamami), neck pillow/eye mask, and empty water bottle.',
+      'Updated Dec 14 23:00 forecast: stays mild/warm through Dec 20 (23–26°C) before cooling to 21°C (16–19°C lows) on Mon–Tue Dec 21–22 — dry Tue–Thu Dec 15–17 (breezy N 7 m/s Tue, glass-calm 2–3 m/s Wed, PM 7 m/s breeze Thu), light PM rain Fri Dec 18 (70%, 2.7 mm), completely dry & warm Sat Dec 19 (0 mm, 26°C), heavy AM cold-front rain Sun Dec 20 (90%, 16 mm, SW→NNW 8–9 m/s, dry by 18:00), and dry/breezy Mon–Wed Dec 21–23 in Naha (0 mm, 21–24°C, N–NE 6–9 m/s). Pack breathable shirts + windbreaker (Tue Chatan boardwalk, boat days & cooler Mon–Tue Dec 21–22), thin rain shell & compact umbrella (Fri Dec 18 PM & Sun Dec 20 AM), small bag for shoes (Fri Dec 18 Shuri Castle Seiden), sunglasses, sunscreen, easy slip-on shoes + clean socks, collapsible eco-tote, seasickness pills (Thu Dec 17 Zamami & Sat Dec 19 Whale Watching), and empty water bottle.',
   },
   {
     id: 'home-prep',
