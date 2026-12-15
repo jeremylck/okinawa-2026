@@ -32,9 +32,9 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'dining-chodoya',
     urgency: 'Urgent',
-    title: 'Thu Dec 17 (19:00): Reserve Nakijin Agu Shabu Chodoya (Naha)',
+    title: 'Sat Dec 19 (19:00): Optional Nakijin Agu Shabu Chodoya (or Naha Izakaya)',
     detail:
-      'Reserve for Day 8 dinner near Sakaemachi Arcade.',
+      'Moved from Thu Dec 17 to Sat Dec 19 (replacing Jack’s Steak House, already visited Mon Dec 14) so Thu has a full American Village evening — keep flexible with Naha late-night izakayas if preferred.',
   },
   {
     id: 'shuri-entry',
@@ -46,9 +46,9 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'whale-tour',
     urgency: 'High',
-    title: 'Sat Dec 19 (13:30–17:00): Book Whale Watching Opener',
+    title: 'Sat Dec 19 (13:30–17:00): Whale Watching Opener (Operator Weather Call)',
     detail:
-      'Choose Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify clear weather refund/reboard policy). Re-check marine & wave forecasts ~48h ahead (Thu Dec 17) — Dec 14 23:00 upgrade: Sat Dec 19 is now completely dry all day (0 mm, 26/22°C, clearing to sunny late PM, 5–7 m/s SSE–S wind), making it the clear #1 shot before Sun Dec 20 cold-front rain (90%, 16 mm, 8–9 m/s) and choppy/wet offshore Mon–Tue Dec 21–22.',
+      'Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify free weather-cancel policy). Dec 15 21:00 update: Sat Dec 19 has 11 mm AM rain then a dry 12:00–18:00 window (0 mm, 26°C, S 6 m/s) ahead of Sun’s cold front — let the operator make the wave call Fri/Sat AM; if cancelled or bumpy, swap cleanly to 5-hr indoor PARCO CITY Round 2 (Tue Dec 22 improved to dry/partly sunny NE 6–7 m/s as cleanest backup).',
   },
   {
     id: 'tickets-discount',
@@ -83,7 +83,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Red-Eye Flight, December Weather & Daily Daypack',
     detail:
-      'Updated Dec 14 23:00 forecast: stays mild/warm through Dec 20 (23–26°C) before cooling to 21°C (16–19°C lows) on Mon–Tue Dec 21–22 — dry Tue–Thu Dec 15–17 (breezy N 7 m/s Tue, glass-calm 2–3 m/s Wed, PM 7 m/s breeze Thu), light PM rain Fri Dec 18 (70%, 2.7 mm), completely dry & warm Sat Dec 19 (0 mm, 26°C), heavy AM cold-front rain Sun Dec 20 (90%, 16 mm, SW→NNW 8–9 m/s, dry by 18:00), and dry/breezy Mon–Wed Dec 21–23 in Naha (0 mm, 21–24°C, N–NE 6–9 m/s). Pack breathable shirts + windbreaker (Tue Chatan boardwalk, boat days & cooler Mon–Tue Dec 21–22), thin rain shell & compact umbrella (Fri Dec 18 PM & Sun Dec 20 AM), small bag for shoes (Fri Dec 18 Shuri Castle Seiden), sunglasses, sunscreen, easy slip-on shoes + clean socks, collapsible eco-tote, seasickness pills (Thu Dec 17 Zamami & Sat Dec 19 Whale Watching), and empty water bottle.',
+      'Updated Dec 15 21:00 forecast: dry & mild Wed–Fri daytime Dec 16–18 (24–25°C, 0 mm through Fri 18:00; only 1 mm light Fri evening rain), wet Sat AM Dec 19 (11 mm) with a dry 12:00–18:00 afternoon window (26°C, S 6 m/s), cold-front rain Sun Dec 20 (10 mm: 7 mm AM, 1 mm PM, dry by 18:00, windy N 9–10 m/s), then dry & cooler Mon–Wed Dec 21–23 (21–23°C, 17–18°C lows, N–NE 5–9 m/s). Pack breathable shirts + windbreaker (Thu Chatan boardwalk, Sat boat & cooler Mon–Tue Dec 21–22), thin rain shell & compact umbrella (Fri evening, Sat AM & Sun AM), small bag for shoes (Fri Shuri Castle Seiden), physical passports (Casio Ashibinaa, AEON Rycom, PARCO), sunglasses, sunscreen, easy slip-on shoes + clean socks, collapsible eco-tote, seasickness pills (Sat Whale Watching), and empty water bottle.',
   },
   {
     id: 'home-prep',
