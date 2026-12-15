@@ -21,6 +21,8 @@ export interface DayLeg {
   from: RouteNode;
   to: RouteNode;
   toItemId: string;
+  toItemTime?: string;
+  toItemLabel?: string;
   minutes: number;
   distanceKm?: number;
   isRoadVerified: boolean;
@@ -28,6 +30,7 @@ export interface DayLeg {
 }
 
 export interface DayRoutePlan {
+  baseHotelId: string;
   origin: RouteNode;
   legs: DayLeg[];
   itemArrivalLegs: Record<string, DayLeg[]>;
@@ -106,7 +109,13 @@ export function buildDayRoutePlan(
       : baseNode;
 
   const activeItems = usePlanB && day.planBItems ? day.planBItems : day.items;
-  const rawLegs: Array<{ from: RouteNode; to: RouteNode; toItemId: string }> = [];
+  const rawLegs: Array<{
+    from: RouteNode;
+    to: RouteNode;
+    toItemId: string;
+    toItemTime: string;
+    toItemLabel: string;
+  }> = [];
   const itemPrevNode: Record<string, RouteNode> = {};
   let prevNode = origin;
 
@@ -135,7 +144,13 @@ export function buildDayRoutePlan(
 
     for (const node of candidateNodes) {
       if (node.id === prevNode.id) continue;
-      rawLegs.push({ from: prevNode, to: node, toItemId: item.id });
+      rawLegs.push({
+        from: prevNode,
+        to: node,
+        toItemId: item.id,
+        toItemTime: item.time,
+        toItemLabel: item.label,
+      });
       prevNode = node;
     }
   }
@@ -153,6 +168,8 @@ export function buildDayRoutePlan(
       from: raw.from,
       to: raw.to,
       toItemId: raw.toItemId,
+      toItemTime: raw.toItemTime,
+      toItemLabel: raw.toItemLabel,
       minutes: resolved.minutes,
       distanceKm: resolved.distanceKm,
       isRoadVerified: resolved.isRoadVerified,
@@ -181,6 +198,7 @@ export function buildDayRoutePlan(
   }
 
   return {
+    baseHotelId: baseHotel.id,
     origin,
     legs,
     itemArrivalLegs,
@@ -196,6 +214,10 @@ export function buildDayActiveRoute(
   usePlanB: boolean,
   plan: DayRoutePlan
 ): ActiveRoute {
+  const scopedIds = Array.from(
+    new Set<string>([plan.origin.id, plan.baseHotelId, ...plan.legs.map((leg) => leg.to.id)])
+  );
+
   return {
     kind: 'day-loop',
     title: `Day ${day.day} (${day.dateLabel})${usePlanB ? ' · Plan B' : ''}`,
@@ -205,13 +227,20 @@ export function buildDayActiveRoute(
     originId: plan.origin.id,
     originCoords: plan.origin.coords,
     originLabel: plan.origin.name,
+    originShortLabel: plan.origin.shortLabel,
+    scopedMarkerIds: scopedIds,
+    scopedLabel: `Day ${day.day} stops`,
     stops: plan.legs.map((leg) => ({
       id: leg.to.id,
       name: leg.to.name,
+      shortLabel: leg.to.shortLabel,
       coords: leg.to.coords,
       minutes: leg.minutes,
+      distanceKm: leg.distanceKm,
       color: leg.to.color,
       stepNumber: leg.stepNumber,
+      time: leg.toItemTime,
+      itemLabel: leg.toItemLabel,
     })),
     color: day.phase === 1 ? '#0E5A7A' : '#B84426',
     isSequential: true,

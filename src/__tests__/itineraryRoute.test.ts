@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOTELS } from '../data/hotels';
 import { ITINERARY_DAYS } from '../data/itinerary';
-import { buildDayRoutePlan } from '../utils/itineraryRoute';
+import { buildDayActiveRoute, buildDayRoutePlan } from '../utils/itineraryRoute';
 
 describe('buildDayRoutePlan', () => {
   const p1 = HOTELS.find((h) => h.phase === 1)!;
@@ -55,5 +55,55 @@ describe('buildDayRoutePlan', () => {
     expect(plan.legs[0].minutes).toBe(14);
     expect(plan.legs[0].distanceKm).toBe(6.2);
     expect(plan.legs[0].isRoadVerified).toBe(true);
+  });
+});
+
+describe('buildDayActiveRoute', () => {
+  const p1 = HOTELS.find((h) => h.phase === 1)!;
+  const p2 = HOTELS.find((h) => h.phase === 2)!;
+
+  it('scopes Day 6 markers strictly to base hotel and numbered route stops', () => {
+    const day6 = ITINERARY_DAYS.find((d) => d.day === 6)!;
+    const plan = buildDayRoutePlan(day6, false, p1, p2, {}, {});
+    const route = buildDayActiveRoute(day6, false, plan);
+
+    expect(route.scopedLabel).toBe('Day 6 stops');
+    expect(route.scopedMarkerIds).toEqual([
+      p2.id,
+      'takaesu-soba',
+      'parco-city',
+      'american-village',
+    ]);
+    // Co-located non-route sub-POIs should not appear in scopedMarkerIds
+    expect(route.scopedMarkerIds).not.toContain('lupicia-parco');
+    expect(route.scopedMarkerIds).not.toContain('goen-matcha');
+    expect(route.scopedMarkerIds).not.toContain('kijimuna');
+
+    // Stops include time and item labels for the expandable route drawer
+    expect(route.stops[0]).toMatchObject({
+      id: 'takaesu-soba',
+      stepNumber: 1,
+      time: '11:30',
+    });
+    expect(route.stops[1]).toMatchObject({
+      id: 'parco-city',
+      stepNumber: 2,
+      time: '12:45',
+    });
+  });
+
+  it('excludes skipped stops from scopedMarkerIds and keeps base hotel on Day 1', () => {
+    const day6 = ITINERARY_DAYS.find((d) => d.day === 6)!;
+    const skippedPlan = buildDayRoutePlan(day6, false, p1, p2, { 'd6-parco': 'skipped' }, {});
+    const skippedRoute = buildDayActiveRoute(day6, false, skippedPlan);
+
+    expect(skippedRoute.scopedMarkerIds).toEqual([p2.id, 'takaesu-soba', 'american-village']);
+
+    const day1 = ITINERARY_DAYS.find((d) => d.day === 1)!;
+    const day1Plan = buildDayRoutePlan(day1, false, p1, p2, { 'd1-checkin': 'skipped' }, {});
+    const day1Route = buildDayActiveRoute(day1, false, day1Plan);
+
+    expect(day1Route.scopedMarkerIds).toContain('oka-airport');
+    expect(day1Route.scopedMarkerIds).toContain(p1.id);
   });
 });

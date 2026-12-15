@@ -183,6 +183,14 @@ export function App() {
     });
   }, []);
 
+  const handleFocusCategory = useCallback((cat: MapCategory) => {
+    setActiveCategories([cat]);
+  }, []);
+
+  const handleResetCategories = useCallback(() => {
+    setActiveCategories(ALL_MAP_CATEGORIES);
+  }, []);
+
   const handleShowRoute = useCallback(
     (
       route: ActiveRoute,
@@ -505,6 +513,8 @@ export function App() {
                 currency={persisted.currency}
                 activeCategories={activeCategories}
                 onToggleCategory={handleToggleCategory}
+                onFocusCategory={handleFocusCategory}
+                onResetCategories={handleResetCategories}
                 basemap={basemap}
                 onBasemapChange={setBasemap}
                 activeRoute={activeRoute}

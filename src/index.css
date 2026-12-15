@@ -166,6 +166,12 @@ textarea:focus-visible {
   pointer-events: none;
 }
 
+.ok-time-pill-interactive {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
 .leaflet-popup-content-wrapper {
   border-radius: 10px;
   border: 1px solid #dcdfd9;

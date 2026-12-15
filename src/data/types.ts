@@ -155,6 +155,20 @@ export interface ResolvedRoadTime {
   distanceKm: number;
 }
 
+export interface ActiveRouteStop {
+  id: string;
+  name: string;
+  shortLabel?: string;
+  coords: [number, number];
+  minutes: number;
+  distanceKm?: number;
+  mode?: 'drive' | 'walk' | 'rail' | 'taxi';
+  color: string;
+  stepNumber?: number;
+  time?: string;
+  itemLabel?: string;
+}
+
 export interface ActiveRoute {
   kind: 'hotel-all' | 'hotel-single' | 'day-loop' | 'poi-focus';
   title: string;
@@ -162,15 +176,12 @@ export interface ActiveRoute {
   originId?: string;
   originCoords: [number, number];
   originLabel: string;
-  stops: Array<{
-    id: string;
-    name: string;
-    coords: [number, number];
-    minutes: number;
-    mode?: 'drive' | 'walk' | 'rail' | 'taxi';
-    color: string;
-    stepNumber?: number;
-  }>;
+  originShortLabel?: string;
+  /** Optional marker ID allowlist to declutter the map when viewing a day route. */
+  scopedMarkerIds?: string[];
+  /** Compact label for the map scope pill (e.g. "Day 6 stops"). */
+  scopedLabel?: string;
+  stops: ActiveRouteStop[];
   color: string;
   isSequential: boolean;
 }
