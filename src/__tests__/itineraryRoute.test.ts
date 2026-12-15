@@ -62,7 +62,7 @@ describe('buildDayActiveRoute', () => {
   const p1 = HOTELS.find((h) => h.phase === 1)!;
   const p2 = HOTELS.find((h) => h.phase === 2)!;
 
-  it('scopes Day 6 markers strictly to base hotel and numbered route stops', () => {
+  it('scopes Day 6 and Day 8 markers strictly to base hotel and numbered route stops', () => {
     const day6 = ITINERARY_DAYS.find((d) => d.day === 6)!;
     const plan = buildDayRoutePlan(day6, false, p1, p2, {}, {});
     const route = buildDayActiveRoute(day6, false, plan);
@@ -72,12 +72,9 @@ describe('buildDayActiveRoute', () => {
       p2.id,
       'takaesu-soba',
       'parco-city',
-      'american-village',
     ]);
     // Co-located non-route sub-POIs should not appear in scopedMarkerIds
     expect(route.scopedMarkerIds).not.toContain('lupicia-parco');
-    expect(route.scopedMarkerIds).not.toContain('goen-matcha');
-    expect(route.scopedMarkerIds).not.toContain('kijimuna');
 
     // Stops include time and item labels for the expandable route drawer
     expect(route.stops[0]).toMatchObject({
@@ -88,8 +85,16 @@ describe('buildDayActiveRoute', () => {
     expect(route.stops[1]).toMatchObject({
       id: 'parco-city',
       stepNumber: 2,
-      time: '12:45',
+      time: '12:45–22:00',
     });
+
+    const day8 = ITINERARY_DAYS.find((d) => d.day === 8)!;
+    const day8Plan = buildDayRoutePlan(day8, false, p1, p2, {}, {});
+    const day8Route = buildDayActiveRoute(day8, false, day8Plan);
+    expect(day8Route.scopedMarkerIds).toEqual([p2.id, 'aeon-rycom', 'american-village']);
+    expect(day8Route.scopedMarkerIds).not.toContain('nipponcha');
+    expect(day8Route.scopedMarkerIds).not.toContain('goen-matcha');
+    expect(day8Route.scopedMarkerIds).not.toContain('kijimuna');
   });
 
   it('excludes skipped stops from scopedMarkerIds and keeps base hotel on Day 1', () => {
@@ -97,7 +102,7 @@ describe('buildDayActiveRoute', () => {
     const skippedPlan = buildDayRoutePlan(day6, false, p1, p2, { 'd6-parco': 'skipped' }, {});
     const skippedRoute = buildDayActiveRoute(day6, false, skippedPlan);
 
-    expect(skippedRoute.scopedMarkerIds).toEqual([p2.id, 'takaesu-soba', 'american-village']);
+    expect(skippedRoute.scopedMarkerIds).toEqual([p2.id, 'takaesu-soba']);
 
     const day1 = ITINERARY_DAYS.find((d) => d.day === 1)!;
     const day1Plan = buildDayRoutePlan(day1, false, p1, p2, { 'd1-checkin': 'skipped' }, {});

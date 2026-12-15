@@ -116,6 +116,7 @@ describe('Okinawa Weather Client & Resolvers', () => {
     const day5 = ITINERARY_DAYS.find((d) => d.day === 5)!;
     const day6 = ITINERARY_DAYS.find((d) => d.day === 6)!;
     const day8 = ITINERARY_DAYS.find((d) => d.day === 8)!;
+    const day9 = ITINERARY_DAYS.find((d) => d.day === 9)!;
 
     expect(resolveDayWeatherRegion(day1, false, p1Hotel)).toBe('Central');
     expect(resolveDayWeatherRegion(day2, false, p1Hotel)).toBe('North');
@@ -123,7 +124,8 @@ describe('Okinawa Weather Client & Resolvers', () => {
     expect(resolveDayWeatherRegion(day3, true, p1Hotel)).toBe('Central');
     expect(resolveDayWeatherRegion(day5, false, p1Hotel)).toBe('Central');
     expect(resolveDayWeatherRegion(day6, false, p2Hotel)).toBe('Naha');
-    expect(resolveDayWeatherRegion(day8, false, p2Hotel)).toBe('Naha');
+    expect(resolveDayWeatherRegion(day8, false, p2Hotel)).toBe('Central');
+    expect(resolveDayWeatherRegion(day9, false, p2Hotel)).toBe('Naha');
 
     const d1Land = day1.items.find((i) => i.id === 'd1-land')!;
     const d1Checkin = day1.items.find((i) => i.id === 'd1-checkin')!;
