@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
-import { ArrowsOutSimple, Path, X } from './icons';
+import { ArrowsOutSimple, X } from './icons';
 import { HOTELS } from '../data/hotels';
 import { POIS } from '../data/pois';
 import type { ActiveRoute, BasemapId, Currency, MapCategory, ResolvedRoadTime } from '../data/types';
@@ -14,11 +14,18 @@ import {
   buildPoiMarkerIcon,
   buildPoiPopupHtml,
 } from './map/mapTemplates';
+import {
+  RouteDrawerCard,
+  type RouteLegDisplay,
+  type RouteSelection,
+} from './map/RouteDrawerCard';
 
 interface MapPanelProps {
   currency: Currency;
   activeCategories: MapCategory[];
   onToggleCategory: (cat: MapCategory) => void;
+  onFocusCategory: (cat: MapCategory) => void;
+  onResetCategories: () => void;
   basemap: BasemapId;
   onBasemapChange: (bm: BasemapId) => void;
   activeRoute: ActiveRoute | null;
@@ -31,7 +38,21 @@ interface MapPanelProps {
   onNotify: (msg: string) => void;
 }
 
-const ALL_CATEGORIES: MapCategory[] = ['hotels', 'sight', 'shop', 'matcha', 'food', 'transit'];
+interface MarkerEntry {
+  id: string;
+  category: MapCategory;
+  marker: L.Marker;
+  baseZIndex: number;
+}
+
+interface RenderedRouteLeg {
+  coords: [number, number][];
+  durationMinutes: number;
+  distanceKm?: number;
+  isRoadVerified: boolean;
+  mode?: 'drive' | 'walk' | 'rail' | 'taxi';
+}
+
 const OKINAWA_CENTER: [number, number] = [26.43, 127.8];
 const OKINAWA_ZOOM = 10;
 
@@ -44,6 +65,8 @@ export function MapPanel({
   currency,
   activeCategories,
   onToggleCategory,
+  onFocusCategory,
+  onResetCategories,
   basemap,
   onBasemapChange,
   activeRoute,
@@ -56,15 +79,19 @@ export function MapPanel({
   onNotify,
 }: MapPanelProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const topBarRef = useRef<HTMLDivElement | null>(null);
+  const routeCardRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
-  const categoryLayersRef = useRef<Record<MapCategory, L.LayerGroup> | null>(null);
+  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const markerEntriesRef = useRef<MarkerEntry[]>([]);
   const routesLayerRef = useRef<L.LayerGroup | null>(null);
   const markerMapRef = useRef<Record<string, L.Marker>>({});
-  const pendingBoundsRef = useRef<L.LatLngBounds | null>(null);
+  const pendingBoundsRef = useRef<{ bounds: L.LatLngBounds; maxZoom: number } | null>(null);
   const pendingFocusRef = useRef<{ coords: [number, number]; id: string; zoom: number } | null>(
     null
   );
+  const popupTimerRef = useRef<number | null>(null);
   const activeRouteRef = useRef<ActiveRoute | null>(activeRoute);
   activeRouteRef.current = activeRoute;
 
@@ -80,28 +107,138 @@ export function MapPanel({
     loading: boolean;
     summaryOverride: string | null;
   }>({ loading: false, summaryOverride: null });
+  const [renderedLegs, setRenderedLegs] = useState<RenderedRouteLeg[]>([]);
+  const renderedLegsRef = useRef<RenderedRouteLeg[]>(renderedLegs);
+  renderedLegsRef.current = renderedLegs;
+
+  const [isDrawerExpanded, setIsDrawerExpanded] = useState(false);
+  const [routeSelection, setRouteSelection] = useState<RouteSelection>(null);
+  const routeSelectionRef = useRef<RouteSelection>(routeSelection);
+  routeSelectionRef.current = routeSelection;
+
+  const [showAllPins, setShowAllPins] = useState(false);
+  const prevRouteTitleRef = useRef<string | null>(null);
+
+  const hasScopedIds = Boolean(activeRoute?.scopedMarkerIds && activeRoute.scopedMarkerIds.length > 0);
+  const useDayScope = hasScopedIds && !showAllPins;
+  const scopedMarkerSet = useMemo(
+    () => (hasScopedIds && activeRoute?.scopedMarkerIds ? new Set(activeRoute.scopedMarkerIds) : null),
+    [hasScopedIds, activeRoute]
+  );
+
+  // Reset day scope, selection, and collapse drawer when switching routes
+  useEffect(() => {
+    if (popupTimerRef.current) {
+      window.clearTimeout(popupTimerRef.current);
+      popupTimerRef.current = null;
+    }
+    const nextTitle = activeRoute?.title ?? null;
+    if (nextTitle !== prevRouteTitleRef.current) {
+      setIsDrawerExpanded(false);
+      prevRouteTitleRef.current = nextTitle;
+    }
+    setRouteSelection(null);
+    routeSelectionRef.current = null;
+    setShowAllPins(false);
+  }, [activeRoute]);
 
   const safeFitBounds = useCallback(
-    (map: L.Map, bounds: L.LatLngBounds, animate = true): boolean => {
+    (map: L.Map, bounds: L.LatLngBounds, animate = true, maxZoom = 14): boolean => {
       if (!bounds.isValid()) return false;
       if (!isMapReadyVisible(map)) {
-        pendingBoundsRef.current = bounds;
+        pendingBoundsRef.current = { bounds, maxZoom };
         return false;
       }
       map.invalidateSize({ animate: false });
       const size = map.getSize();
       if (size.x < 50 || size.y < 50) {
-        pendingBoundsRef.current = bounds;
+        pendingBoundsRef.current = { bounds, maxZoom };
         return false;
       }
-      const pad = Math.max(16, Math.min(56, Math.floor(Math.min(size.x, size.y) * 0.14)));
+
+      const basePad = Math.max(20, Math.min(54, Math.floor(Math.min(size.x, size.y) * 0.13)));
+      let padLeft = basePad;
+      const padRight = basePad;
+      const topBarHeight = topBarRef.current?.getBoundingClientRect().height ?? 44;
+      const padTop = Math.max(basePad, Math.min(Math.ceil(topBarHeight) + 28, Math.floor(size.y * 0.3)));
+      let padBottom = basePad;
+
+      const cardEl = routeCardRef.current;
+      if (cardEl && activeRouteRef.current) {
+        const rect = cardEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          if (size.x < 640) {
+            padBottom = Math.max(
+              padBottom,
+              Math.min(Math.ceil(rect.height) + 24, Math.floor(size.y * 0.5))
+            );
+          } else if (rect.height > 130 && size.x > rect.width + 220) {
+            padLeft = Math.max(
+              padLeft,
+              Math.min(Math.ceil(rect.width) + 28, Math.floor(size.x * 0.45))
+            );
+          } else {
+            padBottom = Math.max(
+              padBottom,
+              Math.min(Math.ceil(rect.height) + 24, Math.floor(size.y * 0.28))
+            );
+          }
+        }
+      }
+
+      // Ensure valid inner viewport for fitBounds
+      if (padLeft + padRight > size.x - 60) {
+        padLeft = basePad;
+      }
+      if (padTop + padBottom > size.y - 60) {
+        padBottom = basePad;
+      }
+
       pendingBoundsRef.current = null;
       map.fitBounds(bounds, {
-        padding: [pad, pad],
-        maxZoom: 14,
+        paddingTopLeft: [padLeft, padTop],
+        paddingBottomRight: [padRight, padBottom],
+        maxZoom,
         animate,
       });
       return true;
+    },
+    []
+  );
+
+  const flyToAvoidingCard = useCallback(
+    (map: L.Map, coords: [number, number], targetZoom = 15, leavePopupRoom = true) => {
+      if (!isMapReadyVisible(map)) return;
+      map.invalidateSize({ animate: false });
+      const size = map.getSize();
+      const topBarHeight = topBarRef.current?.getBoundingClientRect().height ?? 44;
+
+      // Desired screen offset (dx, dy) of the target marker from container center
+      let dx = 0;
+      let dy = leavePopupRoom ? Math.min(82, Math.floor(size.y * 0.12)) : 0;
+
+      const cardEl = routeCardRef.current;
+      if (cardEl && activeRouteRef.current) {
+        const rect = cardEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          if (size.x < 640) {
+            // Card spans the bottom on mobile; place marker above card while leaving top room
+            const bottomOcc = Math.min(rect.height + 20, size.y * 0.5);
+            const openMidY = (topBarHeight + 24 + (size.y - bottomOcc)) / 2;
+            dy = Math.round(openMidY - size.y / 2 + (leavePopupRoom ? 36 : 0));
+          } else if (rect.height > 130 && size.x > rect.width + 240) {
+            // Expanded card sits on the left on desktop; center marker in the open right canvas
+            const leftOcc = Math.min(rect.width + 28, size.x * 0.45);
+            dx = Math.round(leftOcc / 2);
+            const openMidY = (topBarHeight + 24 + size.y) / 2;
+            dy = Math.round(openMidY - size.y / 2 + (leavePopupRoom ? 64 : 0));
+          }
+        }
+      }
+
+      const targetPx = map.project(coords, targetZoom);
+      const centerLatLng = map.unproject(L.point(targetPx.x - dx, targetPx.y - dy), targetZoom);
+      map.flyTo(centerLatLng, targetZoom, { duration: 0.45 });
     },
     []
   );
@@ -112,9 +249,9 @@ export function MapPanel({
       map.invalidateSize({ animate: false });
       const hadPendingBounds = Boolean(pendingBoundsRef.current);
       if (pendingBoundsRef.current) {
-        const b = pendingBoundsRef.current;
+        const { bounds, maxZoom } = pendingBoundsRef.current;
         pendingBoundsRef.current = null;
-        safeFitBounds(map, b, false);
+        safeFitBounds(map, bounds, false, maxZoom);
       }
       if (pendingFocusRef.current) {
         const f = pendingFocusRef.current;
@@ -135,7 +272,7 @@ export function MapPanel({
     [safeFitBounds]
   );
 
-  // Initialize Leaflet map and static marker layers once
+  // Initialize Leaflet map and static marker pool once
   useEffect(() => {
     const container = mapContainerRef.current;
     if (!container || mapRef.current) return;
@@ -154,52 +291,60 @@ export function MapPanel({
       maxZoom: bm.maxZoom,
     }).addTo(map);
 
-    const categoryLayers: Record<MapCategory, L.LayerGroup> = {
-      hotels: L.layerGroup(),
-      sight: L.layerGroup(),
-      shop: L.layerGroup(),
-      matcha: L.layerGroup(),
-      food: L.layerGroup(),
-      transit: L.layerGroup(),
-    };
-
-    for (const cat of ALL_CATEGORIES) {
-      if (initialActiveCategoriesRef.current.includes(cat)) {
-        categoryLayers[cat].addTo(map);
-      }
-    }
-
+    const markersLayer = L.layerGroup().addTo(map);
     const routesLayer = L.layerGroup().addTo(map);
 
     const markers: Record<string, L.Marker> = {};
+    const entries: MarkerEntry[] = [];
+    const initialScopedSet =
+      activeRouteRef.current?.scopedMarkerIds && activeRouteRef.current.scopedMarkerIds.length > 0
+        ? new Set(activeRouteRef.current.scopedMarkerIds)
+        : null;
 
     HOTELS.forEach((hotel) => {
       const isActiveBase =
         hotel.id === initialSelectedP1Ref.current || hotel.id === initialSelectedP2Ref.current;
+      const baseZIndex = hotel.isTopPick ? 300 : 200;
       const marker = L.marker(hotel.coords, {
         icon: buildHotelMarkerIcon(hotel, isActiveBase),
-        zIndexOffset: hotel.isTopPick ? 300 : 200,
-      })
-        .bindPopup(buildHotelPopupHtml(hotel, initialCurrencyRef.current), {
-          autoPanPaddingTopLeft: L.point(12, 138),
-        })
-        .addTo(categoryLayers.hotels);
+        zIndexOffset: baseZIndex,
+      }).bindPopup(buildHotelPopupHtml(hotel, initialCurrencyRef.current), {
+        autoPanPaddingTopLeft: L.point(12, 138),
+      });
+
+      const shouldShow = initialScopedSet
+        ? initialScopedSet.has(hotel.id)
+        : initialActiveCategoriesRef.current.includes('hotels');
+      if (shouldShow) {
+        markersLayer.addLayer(marker);
+      }
+
       markers[hotel.id] = marker;
+      entries.push({ id: hotel.id, category: 'hotels', marker, baseZIndex });
     });
 
     POIS.forEach((poi) => {
+      const baseZIndex = 50;
       const marker = L.marker(poi.coords, {
         icon: buildPoiMarkerIcon(poi),
-        zIndexOffset: 50,
-      })
-        .bindPopup(buildPoiPopupHtml(poi), { autoPanPaddingTopLeft: L.point(12, 138) })
-        .addTo(categoryLayers[poi.category]);
+        zIndexOffset: baseZIndex,
+      }).bindPopup(buildPoiPopupHtml(poi), { autoPanPaddingTopLeft: L.point(12, 138) });
+
+      const shouldShow = initialScopedSet
+        ? initialScopedSet.has(poi.id)
+        : initialActiveCategoriesRef.current.includes(poi.category);
+      if (shouldShow) {
+        markersLayer.addLayer(marker);
+      }
+
       markers[poi.id] = marker;
+      entries.push({ id: poi.id, category: poi.category, marker, baseZIndex });
     });
 
     mapRef.current = map;
     tileLayerRef.current = tileLayer;
-    categoryLayersRef.current = categoryLayers;
+    markersLayerRef.current = markersLayer;
+    markerEntriesRef.current = entries;
     routesLayerRef.current = routesLayer;
     markerMapRef.current = markers;
 
@@ -211,11 +356,16 @@ export function MapPanel({
     ro.observe(container);
 
     return () => {
+      if (popupTimerRef.current) {
+        window.clearTimeout(popupTimerRef.current);
+        popupTimerRef.current = null;
+      }
       ro.disconnect();
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
-      categoryLayersRef.current = null;
+      markersLayerRef.current = null;
+      markerEntriesRef.current = [];
       routesLayerRef.current = null;
       markerMapRef.current = {};
     };
@@ -298,23 +448,55 @@ export function MapPanel({
     };
   }, [isVisibleOnMobile, flushPendingCamera]);
 
-  // Toggle category layers without recreating markers or closing open popups
+  // Reconcile marker visibility (day-only scoping vs category filters) and selection emphasis
   useEffect(() => {
-    const map = mapRef.current;
-    const layers = categoryLayersRef.current;
-    if (!map || !layers) return;
+    const markersLayer = markersLayerRef.current;
+    if (!markersLayer) return;
 
-    for (const cat of ALL_CATEGORIES) {
-      const group = layers[cat];
-      const shouldShow = activeCategories.includes(cat);
-      const isShown = map.hasLayer(group);
-      if (shouldShow && !isShown) {
-        map.addLayer(group);
-      } else if (!shouldShow && isShown) {
-        map.removeLayer(group);
+    let highlightedIds: Set<string> | null = null;
+    if (activeRoute?.isSequential && routeSelection) {
+      highlightedIds = new Set<string>();
+      if (routeSelection.kind === 'origin') {
+        if (activeRoute.originId) highlightedIds.add(activeRoute.originId);
+      } else if (routeSelection.kind === 'leg') {
+        const fromId =
+          routeSelection.legIndex === 0
+            ? activeRoute.originId
+            : activeRoute.stops[routeSelection.legIndex - 1]?.id;
+        const toId = activeRoute.stops[routeSelection.legIndex]?.id;
+        if (fromId) highlightedIds.add(fromId);
+        if (toId) highlightedIds.add(toId);
+      } else if (routeSelection.kind === 'stop') {
+        const stopId = activeRoute.stops[routeSelection.stopIndex]?.id;
+        if (stopId) highlightedIds.add(stopId);
       }
     }
-  }, [activeCategories]);
+
+    for (const entry of markerEntriesRef.current) {
+      const shouldShow =
+        useDayScope && scopedMarkerSet
+          ? scopedMarkerSet.has(entry.id)
+          : activeCategories.includes(entry.category);
+      const isShown = markersLayer.hasLayer(entry.marker);
+
+      if (shouldShow && !isShown) {
+        markersLayer.addLayer(entry.marker);
+      } else if (!shouldShow && isShown) {
+        markersLayer.removeLayer(entry.marker);
+      }
+
+      if (shouldShow) {
+        if (highlightedIds) {
+          const isHighlighted = highlightedIds.has(entry.id);
+          entry.marker.setOpacity(isHighlighted ? 1 : 0.42);
+          entry.marker.setZIndexOffset(isHighlighted ? entry.baseZIndex + 350 : entry.baseZIndex);
+        } else {
+          entry.marker.setOpacity(1);
+          entry.marker.setZIndexOffset(entry.baseZIndex);
+        }
+      }
+    }
+  }, [activeCategories, scopedMarkerSet, useDayScope, activeRoute, routeSelection]);
 
   // Update hotel marker icons and popup contents in place on currency or base hotel change
   useEffect(() => {
@@ -327,75 +509,124 @@ export function MapPanel({
     });
   }, [currency, selectedPhase1Id, selectedPhase2Id]);
 
-  // Draw routes (instant curved fallback, then upgrade to real OSRM road-following routes)
-  useEffect(() => {
-    const routesLayer = routesLayerRef.current;
-    const map = mapRef.current;
-    if (!routesLayer || !map) return;
-    routesLayer.clearLayers();
+  // Handle selecting an individual portion (origin, leg, or stop) of a sequential day route
+  const handleSelectRoutePart = useCallback(
+    (next: RouteSelection) => {
+      const map = mapRef.current;
+      const route = activeRouteRef.current;
+      if (popupTimerRef.current) {
+        window.clearTimeout(popupTimerRef.current);
+        popupTimerRef.current = null;
+      }
 
-    if (!activeRoute || activeRoute.stops.length === 0) {
+      setRouteSelection(next);
+      routeSelectionRef.current = next;
+
+      if (!map || !route || !isMapReadyVisible(map)) return;
+
+      const schedulePopup = (markerId: string | undefined) => {
+        if (!markerId) return;
+        const marker = markerMapRef.current[markerId];
+        if (!marker) return;
+        popupTimerRef.current = window.setTimeout(() => {
+          popupTimerRef.current = null;
+          if (mapRef.current && isMapReadyVisible(mapRef.current)) {
+            marker.openPopup();
+          }
+        }, 320);
+      };
+
+      if (next === null) {
+        map.closePopup();
+        const allCoords: [number, number][] = [];
+        for (const leg of renderedLegsRef.current) {
+          for (const pt of leg.coords) allCoords.push(pt);
+        }
+        if (allCoords.length < 2) {
+          allCoords.push(route.originCoords, ...route.stops.map((s) => s.coords));
+        }
+        if (allCoords.length >= 2) {
+          safeFitBounds(map, L.latLngBounds(allCoords), true, 14);
+        }
+        return;
+      }
+
+      if (next.kind === 'origin') {
+        flyToAvoidingCard(map, route.originCoords, 15, true);
+        schedulePopup(route.originId);
+        return;
+      }
+
+      if (next.kind === 'leg') {
+        map.closePopup();
+        const leg = renderedLegsRef.current[next.legIndex];
+        const fromCoords =
+          next.legIndex === 0
+            ? route.originCoords
+            : route.stops[next.legIndex - 1]?.coords ?? route.originCoords;
+        const toCoords = route.stops[next.legIndex]?.coords;
+        const legCoords =
+          leg && leg.coords.length >= 2
+            ? leg.coords
+            : toCoords
+              ? [fromCoords, toCoords]
+              : [fromCoords];
+        if (legCoords.length >= 2) {
+          safeFitBounds(map, L.latLngBounds(legCoords), true, 15);
+        }
+        return;
+      }
+
+      if (next.kind === 'stop') {
+        const stop = route.stops[next.stopIndex];
+        if (!stop) return;
+        flyToAvoidingCard(map, stop.coords, 15, true);
+        schedulePopup(stop.id);
+      }
+    },
+    [flyToAvoidingCard, safeFitBounds]
+  );
+
+  // Effect 1: Resolve route geometry (instant curved fallback, then upgrade via OSRM)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (!activeRoute) {
+      setRenderedLegs([]);
       setRouteMeta({ loading: false, summaryOverride: null });
+      return;
+    }
+
+    if (activeRoute.stops.length === 0) {
+      setRenderedLegs([]);
+      setRouteMeta({ loading: false, summaryOverride: null });
+      if (isMapReadyVisible(map)) {
+        map.flyTo(activeRoute.originCoords, 14, { duration: 0.45 });
+      }
       return;
     }
 
     const controller = new AbortController();
 
-    const drawStopBadges = () => {
-      if (!activeRoute.isSequential) return;
-      activeRoute.stops.forEach((stop, idx) => {
-        const badgeIcon = L.divIcon({
-          className: 'ok-time-pill',
-          iconSize: [20, 20],
-          iconAnchor: [-4, 18],
-          html: `<div style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:9999px;background:${activeRoute.color};color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 5px rgba(15,23,42,0.35);">${
-            idx + 1
-          }</div>`,
-        });
-        L.marker(stop.coords, { icon: badgeIcon, interactive: false, zIndexOffset: 500 }).addTo(
-          routesLayer
-        );
-      });
-    };
-
-    const drawTimePill = (
-      coords: [number, number],
-      minutes: number,
-      isSequential: boolean,
-      modeSuffix?: 'walk' | 'rail' | 'drive' | 'taxi'
-    ) => {
-      const label =
-        modeSuffix === 'walk' || modeSuffix === 'rail'
-          ? `${formatDuration(minutes)} ${modeSuffix}`
-          : formatDuration(minutes);
-      const pill = L.divIcon({
-        className: 'ok-time-pill',
-        iconSize: [78, 22],
-        iconAnchor: [39, 11],
-        html: isSequential
-          ? `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#0F1E28;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(15,30,40,0.3);font-variant-numeric:tabular-nums;">${label}</div>`
-          : `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:#fff;color:#0F1E28;font-size:11px;font-weight:600;white-space:nowrap;border:1.5px solid ${activeRoute.color};box-shadow:0 2px 6px rgba(15,30,40,0.22);font-variant-numeric:tabular-nums;">${label}</div>`,
-      });
-      L.marker(coords, { icon: pill, interactive: false, zIndexOffset: 400 }).addTo(routesLayer);
-    };
-
     // 1. Immediate curved fallback while OSRM loads
     const initialBounds: [number, number][] = [activeRoute.originCoords];
+    const fallbackLegs: RenderedRouteLeg[] = [];
+
     if (activeRoute.isSequential) {
       let prevCoords = activeRoute.originCoords;
       activeRoute.stops.forEach((stop, idx) => {
         initialBounds.push(stop.coords);
         const arc = buildCurvedArc(prevCoords, stop.coords, idx % 2 === 0 ? 0.14 : -0.14);
-        L.polyline(arc, {
-          color: activeRoute.color,
-          weight: 3,
-          opacity: 0.55,
-          dashArray: '6 5',
-        }).addTo(routesLayer);
-        drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, true, stop.mode);
+        fallbackLegs.push({
+          coords: arc,
+          durationMinutes: stop.minutes,
+          distanceKm: stop.distanceKm,
+          isRoadVerified: false,
+          mode: stop.mode,
+        });
         prevCoords = stop.coords;
       });
-      drawStopBadges();
     } else {
       activeRoute.stops.forEach((stop, idx) => {
         initialBounds.push(stop.coords);
@@ -404,15 +635,17 @@ export function MapPanel({
           stop.coords,
           idx % 2 === 0 ? 0.16 : -0.16
         );
-        L.polyline(arc, {
-          color: activeRoute.color,
-          weight: 3,
-          opacity: stop.mode === 'walk' || stop.mode === 'rail' ? 0.85 : 0.55,
-          dashArray: stop.mode === 'rail' ? '4 6' : '6 5',
-        }).addTo(routesLayer);
-        drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, false, stop.mode);
+        fallbackLegs.push({
+          coords: arc,
+          durationMinutes: stop.minutes,
+          distanceKm: stop.distanceKm,
+          isRoadVerified: false,
+          mode: stop.mode,
+        });
       });
     }
+
+    setRenderedLegs(fallbackLegs);
 
     if (initialBounds.length >= 2) {
       safeFitBounds(map, L.latLngBounds(initialBounds), true);
@@ -475,41 +708,28 @@ export function MapPanel({
           }
         }
 
-        routesLayer.clearLayers();
-        const roadBounds: [number, number][] = [];
+        const roadLegs: RenderedRouteLeg[] = road.legs.map((leg: RoadLeg, idx: number) => ({
+          coords: leg.coords,
+          durationMinutes: leg.durationMinutes,
+          distanceKm: leg.distanceKm,
+          isRoadVerified: true,
+          mode: activeRoute.stops[idx]?.mode,
+        }));
 
-        road.legs.forEach((leg: RoadLeg, idx: number) => {
-          leg.coords.forEach((pt) => roadBounds.push(pt));
-          L.polyline(leg.coords, {
-            color: '#FFFFFF',
-            weight: 6.5,
-            opacity: 0.92,
-            lineCap: 'round',
-            lineJoin: 'round',
-          }).addTo(routesLayer);
-          L.polyline(leg.coords, {
-            color: activeRoute.color,
-            weight: 4,
-            opacity: 0.95,
-            lineCap: 'round',
-            lineJoin: 'round',
-          }).addTo(routesLayer);
+        setRenderedLegs(roadLegs);
 
-          const mid = leg.coords[Math.floor(leg.coords.length / 2)];
-          if (mid) {
-            drawTimePill(
-              mid,
-              leg.durationMinutes,
-              activeRoute.isSequential,
-              activeRoute.stops[idx]?.mode
-            );
+        const currentSelection = routeSelectionRef.current;
+        if (currentSelection === null) {
+          const roadBounds: [number, number][] = [];
+          roadLegs.forEach((leg) => leg.coords.forEach((pt) => roadBounds.push(pt)));
+          if (roadBounds.length >= 2) {
+            safeFitBounds(map, L.latLngBounds(roadBounds), true);
           }
-        });
-
-        drawStopBadges();
-
-        if (roadBounds.length >= 2) {
-          safeFitBounds(map, L.latLngBounds(roadBounds), true);
+        } else if (currentSelection.kind === 'leg') {
+          const selectedLeg = roadLegs[currentSelection.legIndex];
+          if (selectedLeg && selectedLeg.coords.length >= 2) {
+            safeFitBounds(map, L.latLngBounds(selectedLeg.coords), true, 15);
+          }
         }
 
         const summaryText = activeRoute.isSequential
@@ -567,45 +787,34 @@ export function MapPanel({
         return;
       }
 
-      routesLayer.clearLayers();
       const roadBounds: [number, number][] = [activeRoute.originCoords];
-
-      activeRoute.stops.forEach((stop, idx) => {
+      const resolvedRadialLegs: RenderedRouteLeg[] = activeRoute.stops.map((stop, idx) => {
         const leg = legResults[idx];
         if (leg && leg.coords.length >= 2) {
           leg.coords.forEach((pt) => roadBounds.push(pt));
-          L.polyline(leg.coords, {
-            color: '#FFFFFF',
-            weight: 5.5,
-            opacity: 0.85,
-            lineCap: 'round',
-            lineJoin: 'round',
-          }).addTo(routesLayer);
-          L.polyline(leg.coords, {
-            color: activeRoute.color,
-            weight: 3.5,
-            opacity: 0.88,
-            lineCap: 'round',
-            lineJoin: 'round',
-          }).addTo(routesLayer);
-          const mid = leg.coords[Math.floor(leg.coords.length / 2)];
-          if (mid) drawTimePill(mid, leg.durationMinutes, false, stop.mode);
-        } else {
-          roadBounds.push(stop.coords);
-          const arc = buildCurvedArc(
+          return {
+            coords: leg.coords,
+            durationMinutes: leg.durationMinutes,
+            distanceKm: leg.distanceKm,
+            isRoadVerified: true,
+            mode: stop.mode,
+          };
+        }
+        roadBounds.push(stop.coords);
+        return {
+          coords: buildCurvedArc(
             activeRoute.originCoords,
             stop.coords,
             idx % 2 === 0 ? 0.16 : -0.16
-          );
-          L.polyline(arc, {
-            color: activeRoute.color,
-            weight: 3,
-            opacity: stop.mode === 'walk' || stop.mode === 'rail' ? 0.85 : 0.7,
-            dashArray: stop.mode === 'rail' ? '4 6' : '6 5',
-          }).addTo(routesLayer);
-          drawTimePill(arc[Math.floor(arc.length / 2)], stop.minutes, false, stop.mode);
-        }
+          ),
+          durationMinutes: stop.minutes,
+          distanceKm: stop.distanceKm,
+          isRoadVerified: false,
+          mode: stop.mode,
+        };
       });
+
+      setRenderedLegs(resolvedRadialLegs);
 
       if (roadBounds.length >= 2) {
         safeFitBounds(map, L.latLngBounds(roadBounds), true);
@@ -623,6 +832,194 @@ export function MapPanel({
       controller.abort();
     };
   }, [activeRoute, onRoadTimesResolved, safeFitBounds]);
+
+  // Effect 2: Draw polylines, interactive time pills, and stop badges with segment highlighting
+  useEffect(() => {
+    const routesLayer = routesLayerRef.current;
+    if (!routesLayer) return;
+    routesLayer.clearLayers();
+
+    if (!activeRoute || renderedLegs.length === 0) return;
+
+    const isSequential = activeRoute.isSequential;
+
+    const getLegVisualState = (idx: number): 'boosted' | 'normal' | 'soft' | 'dimmed' => {
+      if (!isSequential || routeSelection === null) return 'normal';
+      if (routeSelection.kind === 'leg') {
+        return idx === routeSelection.legIndex ? 'boosted' : 'dimmed';
+      }
+      if (routeSelection.kind === 'stop') {
+        return idx === routeSelection.stopIndex ? 'boosted' : 'dimmed';
+      }
+      // origin selected
+      return idx === 0 ? 'soft' : 'dimmed';
+    };
+
+    const drawLeg = (leg: RenderedRouteLeg, idx: number, state: 'boosted' | 'normal' | 'soft' | 'dimmed') => {
+      const isDimmed = state === 'dimmed';
+      const isBoosted = state === 'boosted';
+      const isSoft = state === 'soft';
+
+      const onLegClick = isSequential
+        ? (e: L.LeafletMouseEvent) => {
+            L.DomEvent.stopPropagation(e);
+            const cur = routeSelectionRef.current;
+            const isAlreadySelected = cur?.kind === 'leg' && cur.legIndex === idx;
+            handleSelectRoutePart(isAlreadySelected ? null : { kind: 'leg', legIndex: idx });
+          }
+        : undefined;
+
+      if (leg.isRoadVerified) {
+        const casing = L.polyline(leg.coords, {
+          color: '#FFFFFF',
+          weight: isBoosted ? 8.5 : isDimmed ? 4.5 : isSequential ? 6.5 : 5.5,
+          opacity: isDimmed ? 0.35 : isSoft ? 0.65 : isSequential ? 0.94 : 0.85,
+          lineCap: 'round',
+          lineJoin: 'round',
+          interactive: isSequential,
+        }).addTo(routesLayer);
+
+        const stroke = L.polyline(leg.coords, {
+          color: activeRoute.color,
+          weight: isBoosted ? 5.2 : isDimmed ? 2.6 : isSequential ? 4 : 3.5,
+          opacity: isDimmed ? 0.25 : isSoft ? 0.58 : isSequential ? 0.96 : 0.88,
+          lineCap: 'round',
+          lineJoin: 'round',
+          interactive: isSequential,
+        }).addTo(routesLayer);
+
+        if (onLegClick) {
+          casing.on('click', onLegClick);
+          stroke.on('click', onLegClick);
+        }
+      } else {
+        const arcLine = L.polyline(leg.coords, {
+          color: activeRoute.color,
+          weight: isBoosted ? 4.5 : isDimmed ? 2.2 : 3,
+          opacity: isDimmed
+            ? 0.22
+            : isSoft
+              ? 0.5
+              : leg.mode === 'walk' || leg.mode === 'rail'
+                ? 0.85
+                : isBoosted
+                  ? 0.92
+                  : 0.58,
+          dashArray: leg.mode === 'rail' ? '4 6' : '6 5',
+          interactive: isSequential,
+        }).addTo(routesLayer);
+
+        if (onLegClick) {
+          arcLine.on('click', onLegClick);
+        }
+      }
+
+      const mid = leg.coords[Math.floor(leg.coords.length / 2)];
+      if (!mid) return;
+
+      const label =
+        leg.mode === 'walk' || leg.mode === 'rail'
+          ? `${formatDuration(leg.durationMinutes)} ${leg.mode}`
+          : formatDuration(leg.durationMinutes);
+
+      const pillBg = isSequential ? (isBoosted ? activeRoute.color : '#0F1E28') : '#fff';
+      const pillText = isSequential ? '#fff' : '#0F1E28';
+      const pillBorder = isSequential ? '#fff' : activeRoute.color;
+      const pillOpacity = isDimmed ? 0.38 : isSoft ? 0.72 : 1;
+      const pillShadow = isBoosted
+        ? `0 0 0 2px ${activeRoute.color}55, 0 4px 10px rgba(15,30,40,0.34)`
+        : isSequential
+          ? '0 2px 6px rgba(15,30,40,0.3)'
+          : '0 2px 6px rgba(15,30,40,0.22)';
+
+      const pillIcon = L.divIcon({
+        className: isSequential ? 'ok-time-pill-interactive' : 'ok-time-pill',
+        iconSize: [78, 22],
+        iconAnchor: [39, 11],
+        html: `<div style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:9999px;background:${pillBg};color:${pillText};font-size:11px;font-weight:${
+          isBoosted ? 700 : 600
+        };white-space:nowrap;border:1.5px solid ${pillBorder};box-shadow:${pillShadow};opacity:${pillOpacity};font-variant-numeric:tabular-nums;">${label}</div>`,
+      });
+
+      const pillMarker = L.marker(mid, {
+        icon: pillIcon,
+        interactive: isSequential,
+        zIndexOffset: isBoosted ? 520 : isDimmed ? 360 : 400,
+      }).addTo(routesLayer);
+
+      if (onLegClick) {
+        pillMarker.on('click', onLegClick);
+      }
+    };
+
+    // Draw dimmed legs first, then emphasized/boosted legs on top
+    const legEntries = renderedLegs.map((leg, idx) => ({
+      leg,
+      idx,
+      state: getLegVisualState(idx),
+    }));
+    legEntries
+      .filter((item) => item.state === 'dimmed' || item.state === 'soft')
+      .forEach((item) => drawLeg(item.leg, item.idx, item.state));
+    legEntries
+      .filter((item) => item.state === 'normal' || item.state === 'boosted')
+      .forEach((item) => drawLeg(item.leg, item.idx, item.state));
+
+    // Sequential numbered stop badges (clickable to focus that stop)
+    if (isSequential) {
+      activeRoute.stops.forEach((stop, idx) => {
+        let badgeState: 'boosted' | 'normal' | 'dimmed' = 'normal';
+        if (routeSelection !== null) {
+          if (routeSelection.kind === 'stop') {
+            badgeState = idx === routeSelection.stopIndex ? 'boosted' : 'dimmed';
+          } else if (routeSelection.kind === 'leg') {
+            if (idx === routeSelection.legIndex) {
+              badgeState = 'boosted';
+            } else if (idx === routeSelection.legIndex - 1) {
+              badgeState = 'normal';
+            } else {
+              badgeState = 'dimmed';
+            }
+          } else {
+            badgeState = 'dimmed';
+          }
+        }
+
+        const size = badgeState === 'boosted' ? 24 : 20;
+        const opacity = badgeState === 'dimmed' ? 0.42 : 1;
+        const ring =
+          badgeState === 'boosted'
+            ? `box-shadow:0 0 0 2.5px ${activeRoute.color}55, 0 3px 8px rgba(15,23,42,0.4);`
+            : 'box-shadow:0 2px 5px rgba(15,23,42,0.35);';
+
+        const badgeIcon = L.divIcon({
+          className: 'ok-time-pill-interactive',
+          iconSize: [size, size],
+          iconAnchor: [-4, size - 2],
+          html: `<div style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${
+            activeRoute.color
+          };color:#fff;font-size:${
+            badgeState === 'boosted' ? 12 : 11
+          }px;font-weight:700;border:2px solid #fff;opacity:${opacity};${ring}">${
+            stop.stepNumber ?? idx + 1
+          }</div>`,
+        });
+
+        const badgeMarker = L.marker(stop.coords, {
+          icon: badgeIcon,
+          interactive: true,
+          zIndexOffset: badgeState === 'boosted' ? 620 : badgeState === 'dimmed' ? 460 : 500,
+        }).addTo(routesLayer);
+
+        badgeMarker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          const cur = routeSelectionRef.current;
+          const isAlreadySelected = cur?.kind === 'stop' && cur.stopIndex === idx;
+          handleSelectRoutePart(isAlreadySelected ? null : { kind: 'stop', stopIndex: idx });
+        });
+      });
+    }
+  }, [activeRoute, renderedLegs, routeSelection, handleSelectRoutePart]);
 
   // Fly to focused POI / Hotel and open popup (only when map container is visible & sized)
   useEffect(() => {
@@ -656,25 +1053,114 @@ export function MapPanel({
   const handleResetView = () => {
     const map = mapRef.current;
     if (!map || !isMapReadyVisible(map)) return;
+    setRouteSelection(null);
+    routeSelectionRef.current = null;
+    map.closePopup();
     map.invalidateSize({ animate: false });
     map.flyTo(OKINAWA_CENTER, OKINAWA_ZOOM, { duration: 0.5 });
   };
 
+  const handleToggleDayScope = () => {
+    if (useDayScope) {
+      setShowAllPins(true);
+      onResetCategories();
+    } else {
+      setShowAllPins(false);
+    }
+  };
+
+  const handleCategoryPillClick = (cat: MapCategory) => {
+    if (useDayScope) {
+      setShowAllPins(true);
+      onFocusCategory(cat);
+      return;
+    }
+    onToggleCategory(cat);
+  };
+
+  // Re-frame full route or active leg when the bottom-left drawer expands so it doesn't cover route pins
+  useEffect(() => {
+    if (!isDrawerExpanded) return;
+    const map = mapRef.current;
+    const route = activeRouteRef.current;
+    if (!map || !route || !route.isSequential || !isMapReadyVisible(map)) return;
+
+    const rafId = requestAnimationFrame(() => {
+      const sel = routeSelectionRef.current;
+      if (sel === null) {
+        const allCoords: [number, number][] = [];
+        for (const leg of renderedLegsRef.current) {
+          for (const pt of leg.coords) allCoords.push(pt);
+        }
+        if (allCoords.length < 2) {
+          allCoords.push(route.originCoords, ...route.stops.map((s) => s.coords));
+        }
+        if (allCoords.length >= 2) {
+          safeFitBounds(map, L.latLngBounds(allCoords), true, 14);
+        }
+      } else if (sel.kind === 'leg') {
+        const leg = renderedLegsRef.current[sel.legIndex];
+        if (leg && leg.coords.length >= 2) {
+          safeFitBounds(map, L.latLngBounds(leg.coords), true, 15);
+        }
+      }
+    });
+
+    return () => cancelAnimationFrame(rafId);
+  }, [isDrawerExpanded, safeFitBounds]);
+
+  const legsDisplay: RouteLegDisplay[] = useMemo(
+    () =>
+      renderedLegs.map((leg) => ({
+        durationMinutes: leg.durationMinutes,
+        distanceKm: leg.distanceKm,
+        isRoadVerified: leg.isRoadVerified,
+      })),
+    [renderedLegs]
+  );
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#DDE3E0]">
-      <div ref={mapContainerRef} className="h-full w-full" aria-label="Okinawa interactive map" />
+      <div
+        ref={mapContainerRef}
+        className="relative z-0 h-full w-full"
+        aria-label="Okinawa interactive map"
+      />
 
       {/* Top Floating Map Controls (Matched h-9 across Layer Pills & Right Controls) */}
-      <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-[450] flex flex-wrap items-center justify-between gap-2">
+      <div
+        ref={topBarRef}
+        className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-[450] flex flex-wrap items-center justify-between gap-2"
+      >
         <div
           role="group"
           aria-label="Map layer filters"
           className="pointer-events-auto flex flex-wrap items-center gap-1.5"
         >
+          {hasScopedIds && activeRoute && (
+            <button
+              type="button"
+              onClick={handleToggleDayScope}
+              aria-pressed={useDayScope}
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[13px] font-medium transition-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E5A7A] ${
+                useDayScope
+                  ? 'border-[#0F1E28] bg-[#0F1E28] text-white shadow-[0_4px_14px_rgba(15,30,40,0.16)] hover:bg-[#19303F]'
+                  : 'border-[#DCDFD9] bg-white/95 text-[#0F1E28] shadow-[0_4px_14px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3]'
+              }`}
+            >
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${useDayScope ? 'ring-1 ring-white/80' : ''}`}
+                style={{ backgroundColor: activeRoute.color }}
+                aria-hidden="true"
+              />
+              <span>{activeRoute.scopedLabel ?? 'Day stops'}</span>
+            </button>
+          )}
+
           {(() => {
-            const isAllActive = activeCategories.length === FILTER_OPTIONS.length;
+            const isAllActive = !useDayScope && activeCategories.length === FILTER_OPTIONS.length;
             return FILTER_OPTIONS.map((opt) => {
-              const active = activeCategories.includes(opt.id);
+              const active = !useDayScope && activeCategories.includes(opt.id);
               const pillCls = isAllActive
                 ? 'border-[#DCDFD9] bg-white/95 text-[#0F1E28] shadow-[0_4px_14px_rgba(15,30,40,0.09)] backdrop-blur-md hover:bg-[#F5F6F3]'
                 : active
@@ -690,7 +1176,7 @@ export function MapPanel({
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => onToggleCategory(opt.id)}
+                  onClick={() => handleCategoryPillClick(opt.id)}
                   aria-pressed={active}
                   className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[13px] font-medium transition-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E5A7A] ${pillCls}`}
                 >
@@ -773,34 +1259,22 @@ export function MapPanel({
         </div>
       </div>
 
-      {/* Bottom-Left Active Route Summary Banner */}
+      {/* Bottom-Left Active Route Summary & Expandable Itinerary Drawer */}
       {activeRoute && (
-        <div
-          className="pointer-events-auto absolute bottom-4 left-3.5 z-[450] max-w-[calc(100%-4.75rem)] sm:max-w-sm rounded-lg border border-[#DCDFD9] bg-white/95 px-3.5 py-2.5 shadow-[0_8px_24px_rgba(15,30,40,0.12)] backdrop-blur-md"
-          style={{ borderLeftWidth: '3px', borderLeftColor: activeRoute.color }}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0F1E28]">
-                <Path size={16} weight="bold" style={{ color: activeRoute.color }} aria-hidden="true" />
-                <span className="truncate">{activeRoute.title}</span>
-              </div>
-              <p className="mt-0.5 text-[13px] text-[#4A5A66] tabular-nums">
-                {routeMeta.loading
-                  ? `${activeRoute.subtitle} · Fetching road route...`
-                  : routeMeta.summaryOverride ?? activeRoute.subtitle}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onClearRoute}
-              aria-label="Clear active route"
-              className="rounded-md p-1 text-[#4A5A66] hover:bg-[#F5F6F3] hover:text-[#0F1E28] transition-surface cursor-pointer"
-            >
-              <X size={15} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        <RouteDrawerCard
+          cardRef={routeCardRef}
+          activeRoute={activeRoute}
+          routeMeta={routeMeta}
+          legsDisplay={legsDisplay}
+          isExpanded={isDrawerExpanded}
+          onToggleExpanded={() => setIsDrawerExpanded((v) => !v)}
+          selection={routeSelection}
+          onSelect={handleSelectRoutePart}
+          onClearRoute={onClearRoute}
+          isDayScoped={useDayScope}
+          canToggleDayScope={hasScopedIds}
+          onToggleDayScope={handleToggleDayScope}
+        />
       )}
     </div>
   );
