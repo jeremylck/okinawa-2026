@@ -48,7 +48,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'High',
     title: 'Sat Dec 19 (13:30–17:00): Whale Watching Opener (Operator Weather Call)',
     detail:
-      'Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify free weather-cancel policy). Dec 15 21:00 update: Sat Dec 19 has 11 mm AM rain then a dry 12:00–18:00 window (0 mm, 26°C, S 6 m/s) ahead of Sun’s cold front — let the operator make the wave call Fri/Sat AM; if cancelled or bumpy, swap cleanly to 5-hr indoor PARCO CITY Round 2 (Tue Dec 22 improved to dry/partly sunny NE 6–7 m/s as cleanest backup).',
+      'Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify free weather-cancel policy). Dec 16 20:00 upgrade: Sat Dec 19 rain slashed to 2.6 mm AM then completely dry 12:00–24:00 (0 mm, 26/23°C, SSW 7→6 m/s) ahead of Sun’s cold front — looking much more promising; let the operator make the wave call Fri/Sat AM & pack seasickness pills (if cancelled or bumpy, swap cleanly to 5-hr indoor PARCO CITY Round 2; Tue Dec 22 is dry/partly sunny NE 6–7 m/s as cleanest backup).',
   },
   {
     id: 'tickets-discount',
@@ -83,7 +83,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Red-Eye Flight, December Weather & Daily Daypack',
     detail:
-      'Updated Dec 15 21:00 forecast: dry & mild Wed–Fri daytime Dec 16–18 (24–25°C, 0 mm through Fri 18:00; only 1 mm light Fri evening rain), wet Sat AM Dec 19 (11 mm) with a dry 12:00–18:00 afternoon window (26°C, S 6 m/s), cold-front rain Sun Dec 20 (10 mm: 7 mm AM, 1 mm PM, dry by 18:00, windy N 9–10 m/s), then dry & cooler Mon–Wed Dec 21–23 (21–23°C, 17–18°C lows, N–NE 5–9 m/s). Pack breathable shirts + windbreaker (Thu Chatan boardwalk, Sat boat & cooler Mon–Tue Dec 21–22), thin rain shell & compact umbrella (Fri evening, Sat AM & Sun AM), small bag for shoes (Fri Shuri Castle Seiden), physical passports (Casio Ashibinaa, AEON Rycom, PARCO), sunglasses, sunscreen, easy slip-on shoes + clean socks, collapsible eco-tote, seasickness pills (Sat Whale Watching), and empty water bottle.',
+      'Updated Dec 16 20:00 forecast: dry Thu–Fri daytime Dec 17–18 (22–24°C, 0 mm through Fri 19:00; brisk NNE 8 m/s Thu PM & only 0.8 mm light Fri late-evening drizzle), Sat Dec 19 improved dramatically (only 2.6 mm AM rain then completely dry 12:00–24:00, 26/23°C, SSW 7→6 m/s), wetter cold-front rain Sun Dec 20 (23 mm total: 15 mm heavy AM, 3 mm PM, dry by 18:00, gusty SW→N 9 m/s), then dry Mon–Wed Dec 21–23 (coolest Mon 20/18°C N 8 m/s, turning partly sunny Tue 22/17°C & Wed 24/18°C). Pack breathable shirts + windbreaker (Thu Chatan boardwalk, Sat boat & cooler Mon–Tue Dec 21–22), thin rain shell & compact umbrella (Fri late night, Sat AM & Sun AM), small bag for shoes (Fri Shuri Castle Seiden), physical passports (AEON Rycom, PARCO), sunglasses, sunscreen, easy slip-on shoes + clean socks, collapsible eco-tote, seasickness pills (Sat Whale Watching), and empty water bottle.',
   },
   {
     id: 'home-prep',
