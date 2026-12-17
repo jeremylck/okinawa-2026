@@ -13,7 +13,9 @@ import { estimateDriveMinutes, formatDuration, getCategoryColor } from '../utils
 import {
   buildDayActiveRoute,
   buildDayRoutePlan,
+  classifyItineraryDay,
   type DayRoutePlan,
+  type DayTemporalState,
   type RouteNode,
 } from '../utils/itineraryRoute';
 import { getCachedRoadRoute, makeRoutePairKey } from '../utils/routing';
@@ -57,11 +59,24 @@ export function ItineraryTab({
 }: ItineraryTabProps) {
   const [activeDay, setActiveDay] = useState<number | null>(null);
   const [planBActive, setPlanBActive] = useState<Record<number, boolean>>({});
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [dayCollapseOverrides, setDayCollapseOverrides] = useState<Record<number, boolean>>({});
   const [weatherBundle, setWeatherBundle] = useState<OkinawaWeatherBundle | null>(
     () => getCachedOkinawaWeather()?.bundle ?? null
   );
   const [weatherRefreshing, setWeatherRefreshing] = useState(false);
   const weatherRefreshAbortRef = useRef<AbortController | null>(null);
+
+  // Refresh JST day classification when returning to an open PWA tab on a new morning
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        setNowMs(Date.now());
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
 
   useEffect(() => {
     const cached = getCachedOkinawaWeather();
@@ -325,12 +340,70 @@ export function ItineraryTab({
     }
   }, [onResetItineraryStatus, activeDay, activeRouteKind, planBActive, plotDayRoute]);
 
+  const dayStates = useMemo(() => {
+    const map: Record<number, DayTemporalState> = {};
+    ITINERARY_DAYS.forEach((day) => {
+      map[day.day] = classifyItineraryDay(day.dateIso, nowMs);
+    });
+    return map;
+  }, [nowMs]);
+
+  const dayStatesRef = useRef(dayStates);
+  dayStatesRef.current = dayStates;
+
+  const handleToggleCollapse = useCallback((dayNum: number) => {
+    setDayCollapseOverrides((prev) => {
+      const defaultCollapsed = dayStatesRef.current[dayNum] === 'past';
+      const current = prev[dayNum] ?? defaultCollapsed;
+      return { ...prev, [dayNum]: !current };
+    });
+  }, []);
+
+  const { pastCount, collapsedPastCount, totalCollapsedCount } = useMemo(() => {
+    let past = 0;
+    let collapsedPast = 0;
+    let totalCollapsed = 0;
+    ITINERARY_DAYS.forEach((day) => {
+      const isPast = dayStates[day.day] === 'past';
+      const isCollapsed = dayCollapseOverrides[day.day] ?? isPast;
+      if (isPast) past += 1;
+      if (isPast && isCollapsed) collapsedPast += 1;
+      if (isCollapsed) totalCollapsed += 1;
+    });
+    return {
+      pastCount: past,
+      collapsedPastCount: collapsedPast,
+      totalCollapsedCount: totalCollapsed,
+    };
+  }, [dayStates, dayCollapseOverrides]);
+
+  const handleBulkCollapseToggle = useCallback(() => {
+    if (pastCount > 0 && collapsedPastCount === pastCount) {
+      const expandedAll: Record<number, boolean> = {};
+      ITINERARY_DAYS.forEach((day) => {
+        expandedAll[day.day] = false;
+      });
+      setDayCollapseOverrides(expandedAll);
+      return;
+    }
+    setDayCollapseOverrides({});
+  }, [pastCount, collapsedPastCount]);
+
   const handlePlotDay = useCallback(
     (day: ItineraryDay, usePlanB: boolean) => {
       plotDayRoute(day, usePlanB);
     },
     [plotDayRoute]
   );
+
+  const bulkToggleLabel =
+    pastCount > 0 && collapsedPastCount === pastCount
+      ? `Expand past (${pastCount})`
+      : pastCount > 0
+        ? 'Collapse past'
+        : totalCollapsedCount > 0
+          ? 'Expand all'
+          : null;
 
   return (
     <div className="space-y-5">
@@ -345,26 +418,54 @@ export function ItineraryTab({
 
       {/* 14-Day Architectural Timeline */}
       <section aria-labelledby="schedule-heading" className="space-y-2.5">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 id="schedule-heading" className="font-display text-[18px] font-semibold text-[#0F1E28]">
-            14-Day Schedule
-          </h2>
-          <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums">
-            Bases: {phase1Hotel.shortName ?? phase1Hotel.name} ·{' '}
-            {phase2Hotel.shortName ?? phase2Hotel.name}
-          </span>
+        <div className="space-y-0.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2
+              id="schedule-heading"
+              className="font-display text-[18px] font-semibold text-[#0F1E28]"
+            >
+              14-Day Schedule
+            </h2>
+            {bulkToggleLabel ? (
+              <button
+                type="button"
+                onClick={handleBulkCollapseToggle}
+                className="inline-flex shrink-0 items-center rounded-md border border-[#DCDFD9] bg-white px-2.5 py-1 text-[12px] font-medium text-[#2E3E49] hover:border-[#C5CAC1] hover:bg-[#ECEEE9] hover:text-[#0F1E28] transition-surface cursor-pointer tabular-nums"
+              >
+                {bulkToggleLabel}
+              </button>
+            ) : (
+              <span className="text-[13px] font-medium text-[#4A5A66] tabular-nums">
+                Bases: {phase1Hotel.shortName ?? phase1Hotel.name} ·{' '}
+                {phase2Hotel.shortName ?? phase2Hotel.name}
+              </span>
+            )}
+          </div>
+          {bulkToggleLabel && (
+            <div className="text-[12.5px] font-medium text-[#4A5A66] tabular-nums">
+              Bases: {phase1Hotel.shortName ?? phase1Hotel.name} ·{' '}
+              {phase2Hotel.shortName ?? phase2Hotel.name}
+            </div>
+          )}
         </div>
 
         <div className="divide-y divide-[#DCDFD9] rounded-lg border border-[#DCDFD9] bg-white overflow-hidden">
           {ITINERARY_DAYS.map((day) => {
             const usePlanB = Boolean(planBActive[day.day]);
             const baseHotel = day.phase === 1 ? phase1Hotel : phase2Hotel;
+            const temporal = dayStates[day.day];
+            const isPast = temporal === 'past';
+            const isToday = temporal === 'today';
+            const isCollapsed = dayCollapseOverrides[day.day] ?? isPast;
 
             return (
               <ItineraryDayCard
                 key={day.day}
                 day={day}
                 isSelected={activeDay === day.day}
+                isPast={isPast}
+                isToday={isToday}
+                isCollapsed={isCollapsed}
                 usePlanB={usePlanB}
                 plan={dayPlans[day.day]}
                 baseHotel={baseHotel}
@@ -378,6 +479,7 @@ export function ItineraryTab({
                 onSetItemStatus={onSetItemStatus}
                 onToggleSkip={handleToggleSkip}
                 onFocusSinglePoi={focusSinglePoi}
+                onToggleCollapse={handleToggleCollapse}
               />
             );
           })}

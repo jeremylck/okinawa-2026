@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowUUpLeft,
   Car,
+  CaretDown,
   CheckSquare,
   CloudRain,
   MapPin,
@@ -25,6 +26,9 @@ import { WeatherGlyph } from './WeatherGlyph';
 interface ItineraryDayCardProps {
   day: ItineraryDay;
   isSelected: boolean;
+  isPast: boolean;
+  isToday: boolean;
+  isCollapsed: boolean;
   usePlanB: boolean;
   plan: DayRoutePlan;
   baseHotel: Hotel;
@@ -38,11 +42,15 @@ interface ItineraryDayCardProps {
   onSetItemStatus: (itemId: string, status: ItineraryItemStatus | null) => void;
   onToggleSkip: (day: ItineraryDay, itemId: string, isCurrentlySkipped: boolean) => void;
   onFocusSinglePoi: (day: ItineraryDay, itemId: string, poiId: string) => void;
+  onToggleCollapse: (dayNum: number) => void;
 }
 
 export const ItineraryDayCard = memo(function ItineraryDayCard({
   day,
   isSelected,
+  isPast,
+  isToday,
+  isCollapsed,
   usePlanB,
   plan,
   baseHotel,
@@ -56,6 +64,7 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
   onSetItemStatus,
   onToggleSkip,
   onFocusSinglePoi,
+  onToggleCollapse,
 }: ItineraryDayCardProps) {
   const [openWeatherItemId, setOpenWeatherItemId] = useState<string | null>(null);
   const dayItems = usePlanB && day.planBItems ? day.planBItems : day.items;
@@ -66,22 +75,29 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
   const dayDone = dayItems.filter((i) => itineraryStatus[i.id] === 'done').length;
   const daySkipped = dayItems.filter((i) => itineraryStatus[i.id] === 'skipped').length;
   const dayWeather = getDayWeather(weatherBundle, day, usePlanB, baseHotel);
+  const isMutedPast = isPast && isCollapsed;
 
   return (
     <div
-      className={`p-3.5 transition-surface ${isSelected ? 'bg-[#F5F6F3]' : 'bg-white'}`}
+      className={`${isCollapsed ? 'px-3.5 py-2.5' : 'p-3.5'} transition-surface ${
+        isSelected ? 'bg-[#F5F6F3]' : isMutedPast ? 'bg-[#FAFBF9]' : 'bg-white'
+      }`}
       style={{
-        boxShadow: `inset ${isSelected ? '4px' : '3px'} 0 0 ${phaseColor}`,
+        boxShadow: `inset ${isSelected ? '4px' : '3px'} 0 0 ${
+          isMutedPast ? `${phaseColor}80` : phaseColor
+        }`,
       }}
     >
-      <div className="flex items-start justify-between gap-2.5">
+      <div className="flex items-start justify-between gap-2">
         <button
           type="button"
           onClick={() => onPlotDayRoute(day, usePlanB)}
-          className="flex flex-1 items-start gap-3 text-left cursor-pointer group"
+          className="flex min-w-0 flex-1 items-start gap-3 text-left cursor-pointer group"
         >
           <span
-            className="font-display text-[18px] font-semibold leading-none tabular-nums pt-0.5 shrink-0"
+            className={`font-display text-[18px] font-semibold leading-none tabular-nums pt-0.5 shrink-0 ${
+              isMutedPast ? 'opacity-70' : ''
+            }`}
             style={{ color: phaseColor }}
           >
             {dayNum}
@@ -89,18 +105,32 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-[#4A5A66] tabular-nums">
-              <span className="font-medium text-[#2E3E49]">{day.dateLabel}</span>
-              <span className="text-[#C5CAC1]" aria-hidden="true">
-                ·
+              <span className={`font-medium ${isMutedPast ? 'text-[#4A5A66]' : 'text-[#2E3E49]'}`}>
+                {day.dateLabel}
               </span>
-              <span>{day.modeLabel}</span>
+              {isToday && (
+                <span
+                  className="inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white"
+                  style={{ backgroundColor: phaseColor }}
+                >
+                  Today
+                </span>
+              )}
+              {!isCollapsed && (
+                <>
+                  <span className="text-[#C5CAC1]" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{day.modeLabel}</span>
+                </>
+              )}
               <span className="text-[#C5CAC1]" aria-hidden="true">
                 ·
               </span>
               <span className="font-medium text-[#265C42]">
                 {dayDone}/{dayItems.length} done
               </span>
-              {plan.legs.length > 0 && (
+              {!isCollapsed && plan.legs.length > 0 && (
                 <>
                   <span className="text-[#C5CAC1]" aria-hidden="true">
                     ·
@@ -112,7 +142,7 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
                 </>
               )}
               {daySkipped > 0 && <span className="text-[#4A5A66]">({daySkipped} skipped)</span>}
-              {dayWeather && (
+              {!isCollapsed && dayWeather && (
                 <>
                   <span className="text-[#C5CAC1]" aria-hidden="true">
                     ·
@@ -135,7 +165,7 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
                   </span>
                 </>
               )}
-              {day.weatherSensitivity === 'High' && (
+              {!isCollapsed && day.weatherSensitivity === 'High' && (
                 <>
                   <span className="text-[#C5CAC1]" aria-hidden="true">
                     ·
@@ -147,56 +177,83 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
                 </>
               )}
             </div>
-            <div className="mt-0.5 text-[14px] font-semibold text-[#0F1E28] group-hover:text-[#0E5A7A] transition-surface">
+            <div
+              className={`mt-0.5 font-semibold group-hover:text-[#0E5A7A] transition-surface ${
+                isCollapsed
+                  ? `truncate text-[13.5px] ${isMutedPast ? 'text-[#2E3E49]' : 'text-[#0F1E28]'}`
+                  : 'text-[14px] text-[#0F1E28]'
+              }`}
+            >
               {day.title}
             </div>
           </div>
         </button>
 
-        {day.planBPoiIds && (
-          <div
-            role="group"
-            aria-label={`Route option for Day ${day.day}`}
-            className="inline-flex shrink-0 rounded-md border border-[#DCDFD9] bg-[#ECEEE9] p-0.5 text-[13px]"
+        <div className="flex shrink-0 items-center gap-1.5">
+          {!isCollapsed && day.planBPoiIds && (
+            <div
+              role="group"
+              aria-label={`Route option for Day ${day.day}`}
+              className="inline-flex shrink-0 rounded-md border border-[#DCDFD9] bg-[#ECEEE9] p-0.5 text-[13px]"
+            >
+              <button
+                type="button"
+                onClick={() => onSetDayPlanMode(day, false)}
+                aria-pressed={!usePlanB}
+                className={`rounded px-2 py-0.5 font-medium transition-surface cursor-pointer ${
+                  !usePlanB
+                    ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                    : 'text-[#4A5A66] hover:text-[#0F1E28]'
+                }`}
+              >
+                Primary
+              </button>
+              <button
+                type="button"
+                onClick={() => onSetDayPlanMode(day, true)}
+                aria-pressed={usePlanB}
+                className={`rounded px-2 py-0.5 font-medium transition-surface cursor-pointer ${
+                  usePlanB
+                    ? 'bg-[#8A5E10] text-white shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
+                    : 'text-[#4A5A66] hover:text-[#0F1E28]'
+                }`}
+              >
+                Plan B
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onToggleCollapse(day.day)}
+            aria-expanded={!isCollapsed}
+            aria-controls={`day-${day.day}-body`}
+            aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} Day ${day.day} (${day.dateLabel})`}
+            title={isCollapsed ? 'Expand day' : 'Collapse day'}
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#4A5A66] hover:bg-[#ECEEE9] hover:text-[#0F1E28] transition-surface cursor-pointer"
           >
-            <button
-              type="button"
-              onClick={() => onSetDayPlanMode(day, false)}
-              aria-pressed={!usePlanB}
-              className={`rounded px-2 py-0.5 font-medium transition-surface cursor-pointer ${
-                !usePlanB
-                  ? 'bg-white text-[#0F1E28] shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
-                  : 'text-[#4A5A66] hover:text-[#0F1E28]'
-              }`}
-            >
-              Primary
-            </button>
-            <button
-              type="button"
-              onClick={() => onSetDayPlanMode(day, true)}
-              aria-pressed={usePlanB}
-              className={`rounded px-2 py-0.5 font-medium transition-surface cursor-pointer ${
-                usePlanB
-                  ? 'bg-[#8A5E10] text-white shadow-[0_1px_2px_rgba(15,30,40,0.08)]'
-                  : 'text-[#4A5A66] hover:text-[#0F1E28]'
-              }`}
-            >
-              Plan B
-            </button>
-          </div>
-        )}
+            <CaretDown
+              size={15}
+              weight="bold"
+              aria-hidden="true"
+              className={`transition-transform duration-180 ${isCollapsed ? '-rotate-90' : ''}`}
+            />
+          </button>
+        </div>
       </div>
 
-      {usePlanB && day.planBNote && (
-        <p className="mt-1.5 pl-8 text-[13px] font-medium text-[#8A5E10]">{day.planBNote}</p>
-      )}
+      {!isCollapsed && (
+        <div id={`day-${day.day}-body`}>
+          {usePlanB && day.planBNote && (
+            <p className="mt-1.5 pl-8 text-[13px] font-medium text-[#8A5E10]">{day.planBNote}</p>
+          )}
 
-      {!usePlanB && day.alwaysShowPlanBNote && day.planBNote && (
-        <p className="mt-1.5 pl-8 text-[13px] text-[#4A5A66]">{day.planBNote}</p>
-      )}
+          {!usePlanB && day.alwaysShowPlanBNote && day.planBNote && (
+            <p className="mt-1.5 pl-8 text-[13px] text-[#4A5A66]">{day.planBNote}</p>
+          )}
 
-      {/* Timed Activity Checklist */}
-      <ul className="mt-3 pl-8">
+          {/* Timed Activity Checklist */}
+          <ul className="mt-3 pl-8">
         {dayItems.map((item, idx) => {
           const status = itineraryStatus[item.id];
           const isDone = status === 'done';
@@ -519,6 +576,8 @@ export const ItineraryDayCard = memo(function ItineraryDayCard({
           </li>
         )}
       </ul>
+        </div>
+      )}
     </div>
   );
 });
