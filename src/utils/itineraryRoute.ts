@@ -8,6 +8,16 @@ import type {
 } from '../data/types';
 import { estimateDriveMinutes, formatDuration, getCategoryColor } from './format';
 import { getCachedRoadRoute, makeRoutePairKey } from './routing';
+import { jstDayDiff } from './weather';
+
+export type DayTemporalState = 'past' | 'today' | 'upcoming';
+
+export function classifyItineraryDay(dateIso: string, nowMs = Date.now()): DayTemporalState {
+  const diff = jstDayDiff(dateIso, nowMs);
+  if (diff < 0) return 'past';
+  if (diff === 0) return 'today';
+  return 'upcoming';
+}
 
 export interface RouteNode {
   id: string;

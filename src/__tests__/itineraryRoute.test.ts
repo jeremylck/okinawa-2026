@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { HOTELS } from '../data/hotels';
 import { ITINERARY_DAYS } from '../data/itinerary';
-import { buildDayActiveRoute, buildDayRoutePlan } from '../utils/itineraryRoute';
+import {
+  buildDayActiveRoute,
+  buildDayRoutePlan,
+  classifyItineraryDay,
+} from '../utils/itineraryRoute';
 
 describe('buildDayRoutePlan', () => {
   const p1 = HOTELS.find((h) => h.phase === 1)!;
@@ -110,5 +114,18 @@ describe('buildDayActiveRoute', () => {
 
     expect(day1Route.scopedMarkerIds).toContain('oka-airport');
     expect(day1Route.scopedMarkerIds).toContain(p1.id);
+  });
+});
+
+describe('classifyItineraryDay', () => {
+  it('classifies past, today, and upcoming days using Okinawa JST calendar date', () => {
+    // 2026-12-16 15:30 UTC === 2026-12-17 00:30 JST (Day 8)
+    const dec17EarlyJst = Date.UTC(2026, 11, 16, 15, 30);
+
+    expect(classifyItineraryDay('2026-12-10', dec17EarlyJst)).toBe('past');
+    expect(classifyItineraryDay('2026-12-16', dec17EarlyJst)).toBe('past');
+    expect(classifyItineraryDay('2026-12-17', dec17EarlyJst)).toBe('today');
+    expect(classifyItineraryDay('2026-12-18', dec17EarlyJst)).toBe('upcoming');
+    expect(classifyItineraryDay('2026-12-23', dec17EarlyJst)).toBe('upcoming');
   });
 });
