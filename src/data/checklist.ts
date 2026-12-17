@@ -48,7 +48,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'High',
     title: 'Sat Dec 19 (13:30–17:00): Whale Watching Opener (Operator Weather Call)',
     detail:
-      'Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify free weather-cancel policy). Dec 16 20:00 upgrade: Sat Dec 19 rain slashed to 2.6 mm AM then completely dry 12:00–24:00 (0 mm, 26/23°C, SSW 7→6 m/s) ahead of Sun’s cold front — looking much more promising; let the operator make the wave call Fri/Sat AM & pack seasickness pills (if cancelled or bumpy, swap cleanly to 5-hr indoor PARCO CITY Round 2; Tue Dec 22 is dry/partly sunny NE 6–7 m/s as cleanest backup).',
+      'Miegusuku Port afternoon tour (9-min walk from THE NEST Naha; verify free weather-cancel policy). Dec 16 20:00 upgrade: Sat Dec 19 rain slashed to 2.6 mm AM then completely dry 12:00–24:00 (0 mm, 26/23°C, SSW 7→6 m/s) ahead of Sun’s cold front — looking much more promising; let the operator make the wave call Fri/Sat AM & pack seasickness pills (if cancelled or bumpy, swap cleanly to San-A Naha Main Place + RYUBO 1F JILL STUART; Tue Dec 22 is dry/partly sunny NE 6–7 m/s as cleanest backup).',
   },
   {
     id: 'tickets-discount',
@@ -62,7 +62,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'High',
     title: 'Travel Insurance & IDP Ready · Visit Japan Web & Tax-Free',
     detail:
-      'Save travel insurance policy PDF & 24-hr emergency hotline (separate from ORIX CDW+RAP), and have your 1949 Geneva IDP ready. Pack physical IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, Ashibinaa & Don Quijote — photocopies not accepted) + Visit Japan Web QR codes + credit card in primary driver\'s name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa. Note Nov 1, 2026 Tax-Free Reform: sealed consumable bags are abolished; pay full tax-inclusive price in-store (¥5,000 combined threshold), register refund method (prefer credit card; watch for voucher/point-only stores), and complete Customs verification at OKA Int\'l 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot (keep items accessible near top of suitcases in case of Red inspection; cash refund kiosk is 2F post-security).',
+      'Save travel insurance policy PDF & 24-hr emergency hotline (separate from ORIX CDW+RAP), and have your 1949 Geneva IDP ready. Pack physical IDP + Singapore physical driving licence + physical passports (needed for tax-free shopping at PARCO CITY, AEON Rycom, RYUBO, MEGA Don Quijote & Ashibinaa — photocopies not accepted) + Visit Japan Web QR codes + credit card in primary driver\'s name (for ORIX Pay at Rental Site). Pre-download offline Google Maps for Okinawa. Note Nov 1, 2026 Tax-Free Reform: sealed consumable bags are abolished; pay full tax-inclusive price in-store (¥5,000 combined threshold), register refund method (prefer credit card; watch for voucher/point-only stores), and complete Customs verification at OKA Int\'l 3F Check-in Lobby Customs Kiosk (or Visit Japan Web on lobby Wi-Fi) BEFORE checking bags with Scoot (keep items accessible near top of suitcases in case of Red inspection; cash refund kiosk is 2F post-security).',
   },
   {
     id: 'esim-cash-ic',

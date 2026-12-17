@@ -361,6 +361,17 @@ export const POIS = definePois([
     description: 'Modern oceanfront mall next to Ashibinaa Outlets & DMM Kariyushi Aquarium.',
     hours: '10:00 AM to 9:00 PM',
   },
+  {
+    id: 'mega-donki-tomigusuku',
+    name: 'MEGA Don Quijote Tomigusuku',
+    japaneseName: 'MEGAドン・キホーテ 豊見城店',
+    category: 'shop',
+    area: 'Naha',
+    coords: [26.1610, 127.6690],
+    description:
+      'Largest MEGA Don Quijote in Okinawa (~12 min south of THE NEST Naha; huge free parking & Tax-Free — far wider selection than Kokusai-dori).',
+    hours: '9:00 AM to 3:00 AM',
+  },
 
   // Matcha Trail (9)
   {
@@ -376,12 +387,13 @@ export const POIS = definePois([
   },
   {
     id: 'ryubo',
-    name: 'RYUBO Dept Store (B1F & 2F, Kumoji)',
+    name: 'RYUBO Dept Store (1F JILL STUART & B1F Tea)',
     japaneseName: 'デパートリウボウ (久茂地)',
     category: 'matcha',
     area: 'Naha',
     coords: [26.2143, 127.6793],
-    description: 'B1F Japanese tea counters for Uji/Kyoto gift tins + 2F Resort Dept Store.',
+    description:
+      '1F Cosmetics (JILL STUART Beauty, Tel 098-861-1250), B1F Uji/Kyoto tea gift tins & 2F Resort Dept Store (8-min walk from THE NEST Naha).',
     hours: '10:00 AM to 8:30 PM',
     indexNumber: 2,
   },
