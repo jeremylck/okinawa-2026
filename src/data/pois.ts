@@ -279,6 +279,18 @@ export const POIS = definePois([
     hours: '9:00 AM to 7:00 PM (Last entry 6:00 PM)',
     tightWindowNote: 'Last entry 1 hr before close (~6:00 PM)',
   },
+  {
+    id: 'okimyu',
+    name: 'Okinawa Prefectural Museum & Art Museum (Okimyu)',
+    japaneseName: '沖縄県立博物館・美術館 (おきみゅー)',
+    category: 'sight',
+    area: 'Naha',
+    coords: [26.2273, 127.6936],
+    description:
+      'Modern gusuku-inspired history & art museum complex in Omoromachi (across from San-A Naha Main Place; free parking, ¥530 history / ¥400 art).',
+    hours: '9:00 AM to 6:00 PM (Fri–Sat till 8:00 PM · Closed Mon)',
+    closedDays: [1],
+  },
 
   // Shopping Hubs (8)
   {
@@ -797,6 +809,20 @@ export const POIS = definePois([
     hours: '6:00 PM to 2:00 AM (Open daily)',
     badge: 'Hidden Gem',
     indexNumber: 24,
+  },
+  {
+    id: 'grill-pancake-rise',
+    name: 'Grill&Pancake RISE',
+    japaneseName: 'グリル&パンケーキ ライズ',
+    category: 'food',
+    area: 'Naha',
+    coords: [26.2000, 127.6749],
+    description:
+      '4.9★ Hawaiian-style brunch cafe near Onoyama Park Sta. (3-7 Kyoharacho, pink building; 4 parking spots out front) — savory sausage/bacon/egg pancake plates, 3-Flavor pancakes & garlic shrimp.',
+    hours: '8:00 AM to 3:00 PM (Closed Mon & Tue)',
+    closedDays: [1, 2],
+    badge: 'Hidden Gem',
+    indexNumber: 25,
   },
 ]);
 
