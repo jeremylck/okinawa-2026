@@ -83,7 +83,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     urgency: 'Packing',
     title: 'Red-Eye Flight, December Weather & Daily Daypack',
     detail:
-      'Updated Dec 18 19:00 forecast: rainy Sat Dec 19 (80–100%, 25/22°C, High Wave 2.5→3 m & Thunderstorm Advisories — 100% indoor Toyosaki/OKA loop), windy cold front Sun Dec 20 (N 11–12 m/s, 24°C→19°C, passing showers clearing by 19:00 — indoor Naha/Okimyu/RYUBO), then upgraded dry & partly sunny Mon Dec 21 (曇時々晴, coolest 20/18°C) and sunny turning cloudy Tue Dec 22 (晴のち曇, 22/16°C — prime Whale Watching reschedule!), before passing rain Wed Dec 23 (曇一時雨 70%, 22/19°C — 06:00 taxi). Pack umbrellas/rain shell (Sat–Sun & Wed), warm windbreaker/jacket (Sun–Tue), physical passports (RYUBO/OKA), seasickness pills (Tue Whale Watching), collapsible eco-tote, and empty water bottle.',
+      'Updated Dec 19 12:00 forecast: windy cold front Sun Dec 20 (gale-like N 12–13 m/s gusts, cool 20°C→18–19°C, intermittent light drizzle 0.1–1 mm/h, 3→5 m waves — 100% indoor Okimyu/OKA 2F/RYUBO day), completely dry & cool Mon Dec 21 (曇, 0 mm all 24h, 19–20°C / 17°C night, N 8–9 m/s — ideal for Makishi, Yachimun & Shikina-en), sunny turning cloudy Tue Dec 22 (晴のち曇, 22/16°C, 30% — play Whale Watching by ear or sunny Umikaji), then intermittent rain Wed Dec 23 (曇時々雨 70%, 23/19°C — 06:00 taxi). Pack warm windbreaker/jacket (Sun–Tue), sturdy umbrella (Sun & Wed), physical passports (RYUBO/OKA), seasickness pills (if Tue Whale Watching), collapsible eco-tote, and empty water bottle.',
   },
   {
     id: 'home-prep',
